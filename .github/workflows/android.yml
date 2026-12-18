@@ -23,6 +23,16 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
           log-accepted-android-sdk-licenses: false
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: stormborn-android-debug-signing-v1
+      - name: Prepare persistent test signing key
+        run: |
+          mkdir -p ~/.android
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
       - name: Package offline game
         run: |
           mkdir -p /tmp/stormborn-app/www
@@ -38,14 +48,21 @@ jobs:
           npm install --save-exact @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npx cap init "Stormborn Worlds" com.stormborn.worldpuzzles --web-dir www
           npx cap add android
-          sed -i 's/versionCode 1/versionCode 110/;s/versionName "1.0"/versionName "1.0.10"/' android/app/build.gradle
+          sed -i 's/versionCode 1/versionCode 111/;s/versionName "1.0"/versionName "1.0.10"/' android/app/build.gradle
           npx cap sync android
           cd android
           ./gradlew assembleDebug bundleRelease
+      - name: Verify installable APK
+        run: |
+          APK=/tmp/stormborn-app/android/app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK"
+          unzip -t "$APK" | tail -1
+          cp "$APK" "$RUNNER_TEMP/Stormborn-Worlds-v1.0.10-test2.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: Stormborn-World-Puzzles-v1.0.10-test-APK
-          path: /tmp/stormborn-app/android/app/build/outputs/apk/debug/app-debug.apk
+          name: Stormborn-Worlds-v1.0.10-verified-test2
+          path: ${{ runner.temp }}/Stormborn-Worlds-v1.0.10-test2.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
