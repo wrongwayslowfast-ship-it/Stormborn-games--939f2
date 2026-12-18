@@ -3,8 +3,7 @@ countries={'argentina':('ARG','Argentina',24),'bolivia':('BOL','Bolivia',9),'bra
 def get(url):
     with urllib.request.urlopen(url,timeout=120) as r: return json.load(r)
 def boundary(iso,level):
-    meta=get(f'https://www.geoboundaries.org/api/current/gbOpen/{iso}/{level}/')
-    return get(meta['simplifiedGeometryGeoJSON'].replace('https://github.com/wmgeolab/geoBoundaries/raw/','https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/'))
+    return get(f'https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/main/releaseData/gbOpen/{iso}/{level}/geoBoundaries-{iso}-{level}_simplified.geojson')
 def rings(g):
     if g['type']=='Polygon': return g['coordinates']
     if g['type']=='MultiPolygon': return [r for p in g['coordinates'] for r in p]
@@ -37,7 +36,7 @@ for key,(iso,title,expected) in countries.items():
     f=boundary(iso,'ADM1')['features']
     print(title,len(f),'planned',expected,flush=True)
     games.append(make(key,title,f,'region'))
-f=get('https://raw.githubusercontent.com/codeforgermany/click_that_hood/main/public/data/south-america.geojson')['features']
+f=get('https://raw.githubusercontent.com/codeforgermany/click_that_hood/master/public/data/south-america.geojson')['features']
 # Retain twelve sovereign countries and French Guiana; omit other territories from this edition.
 f=[x for x in f if 'falkland' not in x['properties']['name'].lower() and 'south georgia' not in x['properties']['name'].lower()]
 assert len(f)==13, [x['properties']['name'] for x in f]
