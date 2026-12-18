@@ -69,3 +69,5 @@ jobs:
           name: Stormborn-World-Puzzles-v1.0.12-unsigned-AAB
           path: /tmp/stormborn-app/android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
+
+# Build microstate accessibility update from main.
