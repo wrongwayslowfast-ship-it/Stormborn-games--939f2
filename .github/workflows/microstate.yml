@@ -1,0 +1,49 @@
+name: Microstate touch fix
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/microstate.yml
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add accessible microstate targets
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_text()
+          marker='</body>'
+          assert marker in s
+          patch="""<script>
+          (()=>{if(document.body.dataset.game!=='europe')return;
+          const svg=document.querySelector('#map'); if(!svg)return;
+          const game=SGE.get('europe');
+          const ns='http://www.w3.org/2000/svg';
+          function refresh(){
+            const selected=[...document.querySelectorAll('#gameScreen *')].find(e=>e.children.length===0&&e.textContent.trim().startsWith('Selected:'));
+            const name=selected?.textContent.trim().slice(9).trim();
+            const id=Object.keys(game.names).find(k=>game.names[k]===name);
+            const g=game.geometry[id];
+            let target=svg.querySelector('#microstateTarget');
+            if(!g||Math.max(g.b[2],g.b[3])>12){target?.remove();return;}
+            if(!target){target=document.createElementNS(ns,'circle');target.id='microstateTarget';target.setAttribute('fill','#42c9ff');target.setAttribute('fill-opacity','.45');target.setAttribute('stroke','#fff');target.setAttribute('stroke-width','1');svg.appendChild(target);
+            target.addEventListener('click',e=>{e.stopPropagation();const paths=[...svg.querySelectorAll('path')];const path=paths.find(p=>p.getAttribute('d')===game.geometry[target.dataset.piece]?.d);if(path)path.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:e.clientX,clientY:e.clientY}));});}
+            target.dataset.piece=id;target.setAttribute('cx',g.c[0]);target.setAttribute('cy',g.c[1]);target.setAttribute('r',Math.max(1.5,(svg.viewBox.baseVal.width||1000)*18/Math.max(svg.clientWidth,1)));
+          }
+          setInterval(refresh,250);
+          })();
+          </script>"""
+          s=s.replace(marker,patch+marker,1).replace('1.0.11','1.0.12')
+          p.write_text(s)
+          PY
+          sed -i 's/1\.0\.11/1.0.12/g;s/versionCode 112/versionCode 113/g' .github/workflows/android.yml
+          git config user.name "Stormborn build"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html .github/workflows/android.yml
+          git commit -m "Add visible microstate touch targets v1.0.12"
+          git push
