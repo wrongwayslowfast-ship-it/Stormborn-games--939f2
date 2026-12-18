@@ -1,0 +1,8 @@
+# Asia puzzle — SGE 1.0.13
+The existing Stormborn World Puzzles application gains one continental Asia puzzle, not a separate application. 52 playable countries and geographic areas, including Hong Kong and Macao as separate areas, Taiwan and Palestine as separate pieces, and transcontinental countries shown in full (including Russia). Cyprus is grouped geographically. No sovereignty claim is intended. No individual national subdivision puzzles are added by this change.
+
+Source: Natural Earth 1:50m Admin-0 countries, public domain: https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_admin_0_countries.geojson . Simplified equirectangular projection, eastern Russia longitude wrapped at the antimeridian, 0.1 unit coordinate rounding, interior or near-interior focus points. Not intended for navigation. Disputed boundaries are dataset-dependent.
+
+The original 18 MB standalone index remains unchanged in source; the Netlify build compiles the new map into that same HTML, retaining existing puzzles, local storage and no network requirement for gameplay. Run `node tools/test-asia.cjs` followed by `node tools/build-asia.cjs` once on a fresh checkout before Android packaging; the latter produces the updated standalone index in place (or takes an optional output filename). No new hosting or dependencies.
+
+Validation: generated geometry bounds, JavaScript syntax, all placements and save/restore checked in an in-memory test. Build-time test repeats these checks, including all three difficulty modes. Physical browser/touch and Android packaging/installation require separate verification. No production deployment is asserted.
