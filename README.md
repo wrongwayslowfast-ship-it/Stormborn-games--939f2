@@ -1,13 +1,13 @@
 # Stormborn Worlds
 
-## Start playing on Android (1.2.5 test build)
+## Start playing on Android (1.2.6 test build)
 
 Install over the previous Stormborn Worlds app (same app ID, signing test
 certificate and local WebView origin). The Android app opens straight into
 the game and creates a private installation-local player and save. It needs
 no account, website visit, pairing, or manual backup. The game is packaged
 in the app. It saves coins, unlocks, placements, inventory, achievements, and
-unfinished puzzles locally, and resumes them after reopening. Private online
+unfinished puzzles locally, and resumes them after reopening. The Android bundle shows save status directly on the home screen. Private online
 backup starts automatically when the app reaches the service. The sync
 settings let a player pause online backup without pausing local saves. A
 separate opt-in is still required to post online rankings.

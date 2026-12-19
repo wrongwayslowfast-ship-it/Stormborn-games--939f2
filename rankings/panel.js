@@ -300,7 +300,7 @@
  })
  el('File').onchange=async()=>{const f=el('File').files[0];if(f)el('Data').value=await f.text()}
  click('Restore',safe(()=>Backup.restore(val('Data'),maps)))
- const nativeAndroid=window.Capacitor?.getPlatform?.()==='android'&&location.hostname==='localhost'
+ const nativeAndroid=ProgressCloud.android
  const requestedGame=params.get('game')
  const resumable=id=>typeof id==='string'&&(id==='world'?World.totals().earned.length>0:!!SGE.get(id))
  const resumeKey='resume.'+player.id
@@ -317,7 +317,7 @@
   const auto=ProgressCloud.automatic()
   el('CloudEnable').hidden=auto
   el('CloudPause').hidden=!auto
-  el('CloudPaste').hidden=!nativeAndroid
+  el('CloudPaste').hidden=!nativeAndroid||!window.Capacitor?.isPluginAvailable?.('Clipboard')
   el('CloudPair').hidden=!linked||!auto
   el('CloudSync').hidden=!auto
   if(!auto)el('CloudPairText').hidden=el('CloudCopy').hidden=true
@@ -356,12 +356,12 @@
   }))
   click('CloudCopy',cloudWork(async()=>{
    if(!pairingCode)throw Error('Get a new pairing code first.')
-   if(nativeAndroid&&window.Capacitor.isPluginAvailable('Clipboard'))await window.Capacitor.Plugins.Clipboard.write({string:pairingCode})
+   if(nativeAndroid&&window.Capacitor?.isPluginAvailable?.('Clipboard'))await window.Capacitor.Plugins.Clipboard.write({string:pairingCode})
    else await navigator.clipboard.writeText(pairingCode)
    text('MoveStatus','Code copied. Switch to the other device’s Shared game save section.')
   }))
   click('CloudPaste',cloudWork(async()=>{
-   if(!window.Capacitor.isPluginAvailable('Clipboard'))throw Error('Paste or enter the pairing code in the field.')
+   if(!window.Capacitor?.isPluginAvailable?.('Clipboard'))throw Error('Paste or enter the pairing code in the field.')
    const r=await window.Capacitor.Plugins.Clipboard.read()
    if(r?.type!=='text/plain'||!r.value?.trim()||r.value.trim().length>160)throw Error('Copy your one-time pairing code from the website first.')
    el('CloudCode').value=r.value.trim()
@@ -385,7 +385,10 @@
    el('MoveUndo').hidden=!Backup.hasPrevious()
    if(conflict)el('Move').open=true
   })
- }else{el('Move').hidden=true}
+ }else{
+  el('Move').hidden=true
+  if(nativeAndroid)text('SaveBadge','Online sync unavailable: this app is not running at its expected address. Local play is still available.')
+ }
  Sync.reconnectListeners.add(()=>{
   if(Sync.settings()&&filter&&!el('Panel').hidden&&!el('Ranks').hidden)rank()
  })

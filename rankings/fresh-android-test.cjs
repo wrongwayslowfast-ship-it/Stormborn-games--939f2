@@ -27,7 +27,7 @@ const app='https://localhost',service='https://stormborngames.netlify.app'
  const attach=async (dir,isOffline)=>{
   const c=await chromium.launchPersistentContext(dir,{executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox'],viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'})
   await c.setOffline(isOffline)
-  await c.addInitScript(()=>{window.Capacitor={getPlatform:()=>'android',isPluginAvailable:()=>false}})
+  // Deliberately simulate a missing Capacitor bridge on app startup.
   await c.route('**/*',async r=>{
    const q=r.request(),url=new URL(q.url())
    if(url.origin===app&&q.isNavigationRequest())return r.fulfill({body:nativeAsset,contentType:'text/html'})
@@ -65,6 +65,9 @@ const app='https://localhost',service='https://stormborngames.netlify.app'
   const tag=await p.evaluate(()=>League.player.tag)
   assert.match(tag,/^[0-9a-f]{24}$/)
   await shown(p,'Offline.')
+  assert.equal(await p.locator('#swSaveBadge').isVisible(),true)
+  assert.equal(await p.evaluate(()=>typeof window.Capacitor),'undefined')
+  assert.equal(await p.locator('#swCloudPaste').isVisible(),false)
   assert.equal(await p.locator('#swOptionalLink').evaluate(e=>e.open),false)
   assert.equal(await p.evaluate(()=>navigator.onLine),false)
   assert.equal(await p.evaluate(()=>World.totals().s.coins),0)
@@ -154,6 +157,6 @@ const app='https://localhost',service='https://stormborngames.netlify.app'
    await c.close()
   }
   assert.deepEqual(bad,[])
-  console.log('PASS: fresh offline Android-origin player, app-only gameplay, paid-in-coins inventory, world placement, persisted restart, reconnect and idempotent sync, isolated second save, optional family rankings, v1.2.4→v1.2.5 origin upgrade.')
+  console.log('PASS: fresh offline Android-origin player, app-only gameplay, paid-in-coins inventory, world placement, persisted restart, reconnect and idempotent sync, isolated second save, optional family rankings, same-origin APK upgrade without a native bridge.')
  }finally{await c?.close().catch(()=>{})}
 })().catch(e=>{console.error(e);process.exitCode=1})

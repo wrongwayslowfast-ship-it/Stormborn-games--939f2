@@ -43,8 +43,8 @@ jobs:
         run: |
           VERSION=$(node -p "require('./release.json').version")
           CODE=$(node -p "require('./release.json').androidVersionCode")
-          test "$VERSION" = '1.2.5'
-          test "$CODE" -gt 123
+          test "$VERSION" = '1.2.6'
+          test "$CODE" -gt 124
           grep -F "stormborn-worlds-$VERSION" sw.js
           echo "WORLDS_VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "WORLDS_CODE=$CODE" >> "$GITHUB_ENV"
@@ -55,8 +55,9 @@ jobs:
           root=Path('/tmp/stormborn-app')
           web=(root/'web-index.html').read_text()
           app=(root/'www/index.html').read_text()
-          assert app==web.replace("location.href='/?game=usa'", "location.href='/index.html?game=usa'").replace("location.href='/'", "location.href='/index.html'")
-          assert 'OFFLINE EDITION' not in app and 'v1.2.5 · Works offline' in app
+          expected=web.replace('<html lang="en">','<html lang="en" data-worlds-app="android">',1).replace('id="swSaveBadge" hidden','id="swSaveBadge"',1)
+          assert app==expected.replace("location.href='/?game=usa'", "location.href='/index.html?game=usa'").replace("location.href='/'", "location.href='/index.html'")
+          assert 'OFFLINE EDITION' not in app and 'v1.2.6 · Works offline' in app
           PY2
           cd /tmp/stormborn-app
           npm init -y
@@ -104,14 +105,14 @@ jobs:
           grep -F "package: name='com.stormborn.worldpuzzles' versionCode='$WORLDS_CODE' versionName='$WORLDS_VERSION'" "$RUNNER_TEMP/apk-badging.txt"
           grep -F "uses-permission: name='android.permission.INTERNET'" "$RUNNER_TEMP/apk-badging.txt"
           unzip -t "$APK" | tail -1
-          cp "$APK" "$RUNNER_TEMP/Stormborn-Worlds-v1.2.5-update.apk"
+          cp "$APK" "$RUNNER_TEMP/Stormborn-Worlds-v1.2.6-update.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: Stormborn-Worlds-v1.2.5-verified-update
-          path: ${{ runner.temp }}/Stormborn-Worlds-v1.2.5-update.apk
+          name: Stormborn-Worlds-v1.2.6-verified-update
+          path: ${{ runner.temp }}/Stormborn-Worlds-v1.2.6-update.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: Stormborn-Worlds-v1.2.5-unsigned-AAB
+          name: Stormborn-Worlds-v1.2.6-unsigned-AAB
           path: /tmp/stormborn-app/android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error

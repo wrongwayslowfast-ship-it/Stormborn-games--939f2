@@ -43,6 +43,8 @@ def compile_game(android=False):
                f'Stormborn Games · SGE {version} · Play offline. Online rankings are optional.', s)
     s = re.sub(r'v\d+\.\d+\.\d+ · Pinch with two fingers', f'v{version} · Pinch with two fingers', s)
     if android:
+        s = s.replace('<html lang="en">', '<html lang="en" data-worlds-app="android">', 1)
+        s = s.replace('id="swSaveBadge" hidden', 'id="swSaveBadge"', 1)
         s = s.replace("location.href='/?game=usa'", "location.href='/index.html?game=usa'")
         s = s.replace("location.href='/'", "location.href='/index.html'")
     return s

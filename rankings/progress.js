@@ -6,8 +6,9 @@ const ProgressCloud=(()=>{
  const pendingKey='sw.progress.provision.v1'
  const previousLinkKey='sw.progress.previous-link.v1'
  const endpoint='https://stormborngames.netlify.app/.netlify/functions/progress'
- const android=location.origin==='https://localhost'&&window.Capacitor?.getPlatform?.()==='android'
- const trusted=location.origin==='https://stormborngames.netlify.app'||android
+ // The signed bundle identifies itself even if the optional bridge is absent or late.
+ const android=document.documentElement.dataset.worldsApp==='android'
+ const trusted=android?location.origin==='https://localhost':location.origin==='https://stormborngames.netlify.app'
  const read=k=>JSON.parse(localStorage.getItem(k)||'null')
  const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v))
  const linked=()=>!!read(configKey)?.credential
@@ -273,5 +274,5 @@ const ProgressCloud=(()=>{
   setInterval(wake,45000)
   wake()
  }
- return {trusted,linked,start,sync,enable,pair,redeem,keepLocal,useOnline,recover,owns,deleteCloud,automatic,pause}
+ return {android,trusted,linked,start,sync,enable,pair,redeem,keepLocal,useOnline,recover,owns,deleteCloud,automatic,pause}
 })()
