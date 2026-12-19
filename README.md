@@ -1,6 +1,34 @@
 # Stormborn Worlds
 
-## Web and Android parity (1.2.3)
+## Shared game save (1.2.4)
+
+1. On the official website, open **Shared game save** on the home screen
+   where your progress is already visible. Choose **Enable shared save**,
+   then **Get one-time pairing code** and **Copy pairing code**.
+2. In the updated Android app, open **Shared game save**, tap **Paste pairing
+   code**, and choose **Link this device**. Review the named player, coin
+   balance, and placements before applying the save.
+3. From then on the game saves locally first, online or offline. Reconnecting
+   or opening the game again checks the private shared save. Use **Continue**
+   to return to the last puzzle. No JSON file or backup clipboard text is needed.
+
+The one-time pairing code expires in five minutes. It contains no gameplay or
+leaderboard data. Your previous app progress is retained as a recovery copy;
+the browser save stays intact. Both devices can play offline, but if they
+change the same shared save independently, neither copy overwrites the other.
+Choose which progress to continue; the other copy is retained for recovery.
+Independent earn-only wallets can combine by completion ID. Ambiguous spends
+are never added. No duplicated rewards.
+
+Link an additional device while you still have a linked device. This version
+has no email/password recovery. The device that created the shared save can
+delete its online copy without deleting local games. Private family standings continue to have
+their own invite and opt-in. The private save includes player profiles, local
+achievements/records, coin wallets, map unlocks and placements, collectibles,
+and unfinished sessions; it excludes ranking consent/outboxes, invite codes,
+and network credentials. A save exceeding the server limit remains on-device.
+
+## Web and Android parity
 
 The website and APK build from the same compiled game. “Works offline”
 is a capability, not a connection status. In Rankings → Groups, join the

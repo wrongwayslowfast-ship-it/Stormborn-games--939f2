@@ -300,6 +300,80 @@
  })
  el('File').onchange=async()=>{const f=el('File').files[0];if(f)el('Data').value=await f.text()}
  click('Restore',safe(()=>Backup.restore(val('Data'),maps)))
+ const nativeAndroid=window.Capacitor?.getPlatform?.()==='android'&&location.hostname==='localhost'
+ const requestedGame=params.get('game')
+ const resumable=id=>typeof id==='string'&&(id==='world'?World.totals().earned.length>0:!!SGE.get(id))
+ const resumeKey='resume.'+player.id
+ if(!params.has('challenge')&&resumable(requestedGame))put(resumeKey,requestedGame)
+ const resume=get(resumeKey,null)
+ if(nativeAndroid&&!requestedGame&&resumable(resume)){
+  el('Resume').hidden=false
+  text('Resume','Continue '+(resume==='world'?'World Builder':SGE.get(resume).title))
+  click('Resume',()=>{location.href='?game='+encodeURIComponent(resume)})
+ }
+ let pairingCode=''
+ const setupCloud=()=>{
+  const linked=ProgressCloud.linked()
+  el('CloudEnable').hidden=el('CloudJoin').hidden=el('CloudCodeBox').hidden=linked
+  el('CloudPaste').hidden=linked||!nativeAndroid
+  el('CloudPair').hidden=el('CloudSync').hidden=!linked
+  el('MoveUndo').hidden=!Backup.hasPrevious()
+  el('CloudDelete').hidden=!ProgressCloud.owns()
+ }
+ const cloudWork=fn=>async e=>{
+  const button=e.currentTarget
+  button.disabled=true
+  try{await fn();setupCloud()}
+  catch(e){text('MoveStatus',e.message)}
+  finally{button.disabled=false}
+ }
+ if(ProgressCloud.trusted){
+  setupCloud()
+  if(params.has('transferred')){
+   el('Move').open=true
+   text('MoveStatus','Progress loaded. Your game saves locally, even offline.')
+   params.delete('transferred')
+   history.replaceState(null,'',location.pathname+(params.size?'?'+params:''))
+  }
+  click('CloudEnable',cloudWork(async()=>{
+   if(confirm('Save this device’s player profiles and progress privately online? This does not share your progress on the leaderboard.'))await ProgressCloud.enable()
+  }))
+  click('CloudPair',cloudWork(async()=>{
+   const r=await ProgressCloud.pair()
+   pairingCode=r.code
+   text('CloudPairText','One-time code: '+pairingCode+'. Keep it private. Use it promptly in the other device’s Shared game save section.')
+   el('CloudPairText').hidden=el('CloudCopy').hidden=false
+  }))
+  click('CloudCopy',cloudWork(async()=>{
+   if(!pairingCode)throw Error('Get a new pairing code first.')
+   if(nativeAndroid&&window.Capacitor.isPluginAvailable('Clipboard'))await window.Capacitor.Plugins.Clipboard.write({string:pairingCode})
+   else await navigator.clipboard.writeText(pairingCode)
+   text('MoveStatus','Code copied. Switch to the other device’s Shared game save section.')
+  }))
+  click('CloudPaste',cloudWork(async()=>{
+   if(!window.Capacitor.isPluginAvailable('Clipboard'))throw Error('Paste or enter the pairing code in the field.')
+   const r=await window.Capacitor.Plugins.Clipboard.read()
+   if(r?.type!=='text/plain'||!r.value?.trim()||r.value.trim().length>160)throw Error('Copy your one-time pairing code from the website first.')
+   el('CloudCode').value=r.value.trim()
+  }))
+  click('CloudJoin',cloudWork(async()=>{
+   if(!val('CloudCode').trim())throw Error('Enter the one-time pairing code first.')
+   if(!await ProgressCloud.redeem(val('CloudCode')))text('MoveStatus','No changes made. Get a new code if you want to try again.')
+  }))
+  click('CloudSync',cloudWork(()=>ProgressCloud.sync()))
+  click('CloudKeep',cloudWork(()=>ProgressCloud.keepLocal()))
+  click('CloudUse',cloudWork(()=>ProgressCloud.useOnline()))
+  click('CloudDelete',cloudWork(()=>ProgressCloud.deleteCloud()))
+  click('MoveUndo',cloudWork(()=>{
+   if(!ProgressCloud.recover())text('MoveStatus','No changes made.')
+  }))
+  ProgressCloud.start(maps,(message,conflict)=>{
+   text('MoveStatus',message)
+   el('CloudKeep').hidden=el('CloudUse').hidden=!conflict
+   el('MoveUndo').hidden=!Backup.hasPrevious()
+   if(conflict)el('Move').open=true
+  })
+ }else{el('Move').hidden=true}
  Sync.reconnectListeners.add(()=>{
   if(Sync.settings()&&filter&&!el('Panel').hidden&&!el('Ranks').hidden)rank()
  })

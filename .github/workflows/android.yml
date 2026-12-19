@@ -43,8 +43,8 @@ jobs:
         run: |
           VERSION=$(node -p "require('./release.json').version")
           CODE=$(node -p "require('./release.json').androidVersionCode")
-          test "$VERSION" = '1.2.3'
-          test "$CODE" -gt 121
+          test "$VERSION" = '1.2.4'
+          test "$CODE" -gt 122
           grep -F "stormborn-worlds-$VERSION" sw.js
           echo "WORLDS_VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "WORLDS_CODE=$CODE" >> "$GITHUB_ENV"
@@ -56,11 +56,11 @@ jobs:
           web=(root/'web-index.html').read_text()
           app=(root/'www/index.html').read_text()
           assert app==web.replace("location.href='/?game=usa'", "location.href='/index.html?game=usa'").replace("location.href='/'", "location.href='/index.html'")
-          assert 'OFFLINE EDITION' not in app and 'v1.2.3 · Works offline' in app
+          assert 'OFFLINE EDITION' not in app and 'v1.2.4 · Works offline' in app
           PY2
           cd /tmp/stormborn-app
           npm init -y
-          npm install --save-exact @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install --save-exact @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/clipboard@7.0.4
           npx cap init "Stormborn Worlds" com.stormborn.worldpuzzles --web-dir www
           node -e 'const fs=require("node:fs");const f="capacitor.config.json",c=require("./"+f);c.server={hostname:"localhost",androidScheme:"https",cleartext:false};fs.writeFileSync(f,JSON.stringify(c,null,2));'
           npx cap add android
@@ -79,19 +79,20 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" | tee "$RUNNER_TEMP/apk-check.txt"
           grep -F "Signer #1 certificate SHA-256 digest: $(cat "$RUNNER_TEMP/test-cert.txt")" "$RUNNER_TEMP/apk-check.txt"
           unzip -p "$APK" assets/public/index.html | cmp - /tmp/stormborn-app/www/index.html
+          unzip -p "$APK" assets/capacitor.plugins.json | node -e 'const p=JSON.parse(require("node:fs").readFileSync(0,"utf8"));if(!p.some(x=>x.pkg==="@capacitor/clipboard"&&x.classpath==="com.capacitorjs.plugins.clipboard.ClipboardPlugin"))process.exit(1)'
           unzip -p "$APK" assets/capacitor.config.json | node -e 'const c=JSON.parse(require("node:fs").readFileSync(0,"utf8"));if(c.appId!=="com.stormborn.worldpuzzles"||c.server?.hostname!=="localhost"||c.server?.androidScheme!=="https"||c.server?.url||c.server?.cleartext!==false)process.exit(1)'
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee "$RUNNER_TEMP/apk-badging.txt"
           grep -F "package: name='com.stormborn.worldpuzzles' versionCode='$WORLDS_CODE' versionName='$WORLDS_VERSION'" "$RUNNER_TEMP/apk-badging.txt"
           grep -F "uses-permission: name='android.permission.INTERNET'" "$RUNNER_TEMP/apk-badging.txt"
           unzip -t "$APK" | tail -1
-          cp "$APK" "$RUNNER_TEMP/Stormborn-Worlds-v1.2.3-update.apk"
+          cp "$APK" "$RUNNER_TEMP/Stormborn-Worlds-v1.2.4-update.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: Stormborn-Worlds-v1.2.3-verified-update
-          path: ${{ runner.temp }}/Stormborn-Worlds-v1.2.3-update.apk
+          name: Stormborn-Worlds-v1.2.4-verified-update
+          path: ${{ runner.temp }}/Stormborn-Worlds-v1.2.4-update.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: Stormborn-Worlds-v1.2.3-unsigned-AAB
+          name: Stormborn-Worlds-v1.2.4-unsigned-AAB
           path: /tmp/stormborn-app/android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error

@@ -13,11 +13,14 @@ def compile_game(android=False):
     def inject(name, family, value):
         nonlocal s
         marker = "<!-- " + family + ":" + name + " -->"
+        if name == "progress.js" and marker not in s:
+            anchor = "<!-- league:panel.js -->"
+            s = s.replace(anchor, marker + "<!-- /league -->" + anchor, 1)
         start = s.index(marker) + len(marker)
         end = s.index("<!-- /" + family + " -->", start)
         s = s[:start] + value + s[end:]
 
-    for name in ["style.css", "panel.html", "engine.js", "storage.js", "sync.js", "backup.js", "panel.js"]:
+    for name in ["style.css", "panel.html", "engine.js", "storage.js", "sync.js", "backup.js", "progress.js", "panel.js"]:
         content = (root / "rankings" / name).read_text()
         tag = {"css": "style", "js": "script"}.get(name.split(".")[-1])
         if tag:

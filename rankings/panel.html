@@ -2,6 +2,24 @@
  <div class="sw-top"><div><small id="swWho"></small><h2 id="swTitle">Your journey</h2></div><button id="swOpen" aria-expanded="false">Rankings ↗</button></div>
  <div class="sw-track"><i id="swFill"></i></div>
  <div class="sw-top"><span id="swProgress"></span><button id="swDaily"></button></div>
+ <button id="swResume" type="button" hidden>Continue last puzzle</button>
+ <details id="swMove">
+  <summary id="swMoveTitle">Shared game save</summary>
+  <p id="swMoveHelp">Link the website and Android app to one private save. The game always saves on this device first. Nothing syncs until you link.</p>
+  <button id="swCloudEnable" type="button">Enable shared save</button>
+  <button id="swCloudPair" type="button" hidden>Get one-time pairing code</button>
+  <p id="swCloudPairText" hidden></p>
+  <button id="swCloudCopy" type="button" hidden>Copy pairing code</button>
+  <label id="swCloudCodeBox">Pairing code<input id="swCloudCode" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160"></label>
+  <button id="swCloudPaste" type="button" hidden>Paste pairing code</button>
+  <button id="swCloudJoin" type="button">Link this device</button>
+  <button id="swCloudSync" type="button" hidden>Sync now</button>
+  <button id="swCloudKeep" type="button" hidden>Keep this device’s progress</button>
+  <button id="swCloudUse" type="button" hidden>Use online progress</button>
+  <button id="swCloudDelete" type="button" hidden>Delete shared online save</button>
+  <button id="swMoveUndo" type="button" hidden>Switch to recovery save</button>
+  <p id="swMoveStatus" role="status"></p>
+ </details>
  <div id="swPanel" hidden>
   <div class="sw-tabs" id="swTabs"><button>Rankings</button><button>Passport</button><button>Players</button><button>Groups</button></div>
   <section id="swRanks">

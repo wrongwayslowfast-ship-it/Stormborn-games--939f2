@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict'
+import {mkdtempSync,rmSync} from 'node:fs'
+import {BlobsServer} from '@netlify/blobs/server'
+import {getStore,setEnvironmentContext} from '@netlify/blobs'
+import fn,{makeProgress} from '../netlify/functions/progress.mjs'
+
+const directory=mkdtempSync('/tmp/worlds-progress-')
+const server=new BlobsServer({directory,token:'test-only'})
+const {port}=await server.start()
+const host='https://stormborngames.netlify.app/.netlify/functions/progress'
+let timestamp=1000
+// The local emulator reads an ETag and renames in separate async steps.
+ // Serialize emulator writes only, so it models hosted Blobs' documented atomic CAS.
+ // Reads and handler requests still interleave: CAS conflicts and retry handling are exercised.
+let writeTail=Promise.resolve()
+const getProgressStore=()=>{
+ const store=getStore({name:'stormborn-progress-v1',consistency:'strong'})
+ return {getWithMetadata:(...args)=>store.getWithMetadata(...args),setJSON:(...args)=>{
+  const write=writeTail.then(()=>store.setJSON(...args));writeTail=write.catch(()=>{});return write
+ }}
+}
+const api=makeProgress({now:()=>timestamp,isEnabled:()=>true,getProgressStore})
+const clone=n=>({stormborn:1,entries:{'sw.profiles':[{id:'solo',name:'Test',avatar:'🧭',country:'',tag:'test'}],
+ 'sw.active':'solo','sw.resume.solo':'usa','sw.builder.solo':null,'sw.planet.solo':{coins:n}}})
+async function run(action,params={},credential,settings={}){
+ const headers={'content-type':'application/json',origin:'https://localhost',...settings.headers}
+ if(credential)headers.authorization='Bearer '+credential
+ const response=await (settings.handler||api)(new Request(host,{method:'POST',headers,body:JSON.stringify({action,...params})}))
+ return {status:response.status,headers:response.headers,data:await response.json()}
+}
+try{
+ const apiURL='http://127.0.0.1:'+port
+ setEnvironmentContext({apiURL,edgeURL:apiURL,uncachedEdgeURL:apiURL,siteID:'progress-test',token:'test-only'})
+ const prev=process.env.STORMBORN_PROGRESS
+ delete process.env.STORMBORN_PROGRESS
+ assert.equal((await run('create',{snapshot:clone(1)},null,{handler:fn})).status,503)
+ if(prev!==undefined)process.env.STORMBORN_PROGRESS=prev
+ const preflight=await api(new Request(host,{method:'OPTIONS',headers:{origin:'https://localhost','access-control-request-headers':'authorization,content-type'}}))
+ assert.equal(preflight.status,204)
+ assert.equal(preflight.headers.get('access-control-allow-origin'),'https://localhost')
+ assert.equal((await run('create',{snapshot:clone(1)},null,{headers:{origin:'https://unrelated.example'}})).status,403)
+ assert.equal((await run('get')).status,401)
+ for(const k of ['sw.sync.solo','sw.identity.solo','sw.queue.solo','sw.cards.solo','__proto__']){
+  const invalid=clone(1)
+  invalid.entries[k]=true
+  if(k==='__proto__')Object.defineProperty(invalid.entries,k,{value:{},enumerable:true})
+  assert.equal((await run('create',{snapshot:invalid})).status,400)
+ }
+ const groupLeak=clone(1);groupLeak.entries['sw.profiles'][0].group='test-only'
+ assert.equal((await run('create',{snapshot:groupLeak})).status,400)
+ const eventLeak=clone(1);eventLeak.entries['sge.session.v1.usa']={run:{events:[]}}
+ assert.equal((await run('create',{snapshot:eventLeak})).status,400)
+ const huge=clone(1);huge.entries['sw.planet.solo'].payload='x'.repeat(300000)
+ assert.equal((await run('create',{snapshot:huge})).status,413)
+ const created=await run('create',{snapshot:clone(1)})
+ assert.equal(created.status,200)
+ assert.equal(created.headers.get('cache-control'),'no-store')
+ assert.equal(created.data.version,1)
+ const web=created.data.credential
+ assert.deepEqual((await run('get',{},web)).data.snapshot,clone(1))
+ const other=(await run('create',{snapshot:clone(199)})).data.credential
+ assert.equal((await run('get',{},other.split('.')[0]+'.'+web.split('.')[1])).status,401)
+ const {code,expiresAt}=(await run('pair',{},web)).data
+ assert.equal(expiresAt,timestamp+300000)
+ const race=await Promise.all([run('redeem',{code}),run('redeem',{code})])
+ assert.deepEqual(race.map(r=>r.status).sort(),[200,410])
+ const app=race.find(r=>r.status===200).data.credential
+ assert.ok(app&&app!==web)
+ const edits=await Promise.all([run('put',{snapshot:clone(2),baseVersion:1},app),run('put',{snapshot:clone(3),baseVersion:1},web)])
+ assert.deepEqual(edits.map(r=>r.status).sort(),[200,409])
+ const winner=edits.find(r=>r.status===200).data,loser=edits.find(r=>r.status===409).data
+ assert.deepEqual(loser,{error:'conflict',...winner})
+ assert.equal(winner.version,2)
+ for(const device of [app,web])assert.deepEqual((await run('get',{},device)).data,winner)
+ assert.deepEqual((await run('get',{},other)).data.snapshot,clone(199))
+ assert.equal((await run('put',{snapshot:clone(9),baseVersion:1},web)).status,409)
+ const first=(await run('pair',{},app)).data.code
+ const second=(await run('pair',{},web)).data.code
+ assert.equal((await run('redeem',{code:first})).status,410)
+ timestamp+=300000
+ assert.equal((await run('redeem',{code:second})).status,410)
+ const store=getStore({name:'stormborn-progress-v1',consistency:'strong'})
+ const persisted=await store.get('save/'+web.split('.')[0],{type:'json'})
+ assert.equal(persisted.devices.length,2)
+ assert.ok(!JSON.stringify(persisted).includes(web.split('.')[1]))
+ assert.ok(!JSON.stringify(persisted).includes(app.split('.')[1]))
+ assert.ok(!JSON.stringify(persisted).includes(second.split('.')[1]))
+ assert.equal((await run('delete',{},app)).status,403)
+ assert.deepEqual((await run('get',{},app)).data,winner)
+ const unused=(await run('pair',{},web)).data.code
+ const [deleted,possiblyEarlier]=await Promise.all([
+  run('delete',{},web),run('put',{snapshot:clone(144),baseVersion:2},app)
+ ])
+ assert.deepEqual(deleted.data,{deleted:true})
+ assert.ok([200,401].includes(possiblyEarlier.status))
+ for(const device of [app,web])assert.equal((await run('get',{},device)).status,401)
+ assert.equal((await run('redeem',{code:unused})).status,410)
+ assert.equal((await run('put',{snapshot:clone(7),baseVersion:2},app)).status,401)
+ assert.deepEqual(await store.get('save/'+web.split('.')[0],{type:'json'}),{deleted:true})
+ assert.deepEqual((await run('get',{},other)).data.snapshot,clone(199))
+ console.log('PASS: owner-only deletion invalidates devices and outstanding codes; racing writes cannot restore the save.')
+ console.log('PASS: same snapshot on two paired devices; single redemption under contention; concurrent save version conflict; isolated profiles; CORS; expiry; private metadata rejection; no raw secrets persisted.')
+}finally{await server.stop();rmSync(directory,{recursive:true,force:true})}
