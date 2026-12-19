@@ -5,6 +5,10 @@
  const {tiers}=config
  const colors=['#88dfbc','#89ceff','#cca6ff','#ff96ac','#ffd078']
  const registry=new Map([['vn',{first:100001,last:100050,title:'Vietnam · Landscapes & living traditions',load:VietnamPack}],['usa',{first:110001,last:110050,title:'United States · Heritage & landscapes',load:()=>USHeritagePack(SGE.get('usa').names)}]])
+ for(const country of Object.keys(GlobalHeritageEntries)){
+  const m=GlobalCollectionSlots.find(x=>x.country===country)
+  registry.set(country,{first:m.first,last:m.first+m.count-1,title:m.title+' · Regional heritage',load:()=>GlobalHeritagePack(country,SGE.get(country).names)})
+ }
  const packs=new Map()
  function collection(key){
   if(!packs.has(key)){
@@ -77,7 +81,7 @@
   '<p>Earn '+config.reward+' coins for each geography finish, including replays. Coins have no cash value. Only internal country maps unlock Earth pieces.</p>')
  }
  function choosePack(){
-  return '<div class="pbar">'+[...registry].map(([key,v])=>btn(v.title,()=>{pack=key;screen==='shop'?shop():list(screen==='inventory')},key===pack?'chosen':'')).join('')+'</div>'
+  return '<div class="pbar">'+[...registry].map(([key,v])=>btn(v.title,()=>{pack=key;screen==='shop'?shop():list(screen==='inventory')},key===pack?'chosen':'')).join('')+'</div><p>'+registry.size+' of '+GlobalCollectionSlots.length+' country collections available. More regional collections are in development.</p>'
  }
  function shop(){
   screen='shop'
