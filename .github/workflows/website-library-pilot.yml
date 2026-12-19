@@ -1,0 +1,19 @@
+name: Website library pilot verification
+on:
+  push:
+    branches: [ava-website-library-pilot]
+    paths: ['storage/**','.github/workflows/website-library-pilot.yml']
+permissions:
+  contents: read
+jobs:
+  browser-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node storage/website-lab-test.cjs
