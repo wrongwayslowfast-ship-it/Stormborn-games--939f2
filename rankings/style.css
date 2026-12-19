@@ -1,0 +1,20 @@
+#league{margin:20px 0;padding:clamp(14px,3vw,26px);border:1px solid #386580;border-radius:20px;background:linear-gradient(125deg,#13374a,#0c1b30 76%);box-shadow:0 12px 30px #0002}
+#league .sw-top,#league .sw-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#league h2{font-size:clamp(20px,4vw,30px);margin:5px 0}
+#league small,#league label{color:#8edbdc;font-size:13px;font-weight:650;letter-spacing:.03em}
+#league .sw-track{background:#081722;height:7px;border-radius:10px;margin:14px 0;overflow:hidden}
+#swFill{display:block;height:100%;background:linear-gradient(90deg,#55dfbc,#89cdff)}
+#league button,#league input,#league textarea,#league select{color:#eefaff;background:#10273b;border:1px solid #41627c;border-radius:11px;padding:10px;min-height:44px;font:inherit;max-width:100%;margin:4px 0}
+#league input,#league textarea,#league select{width:100%;font-size:16px;display:block}
+#league button{cursor:pointer;font-size:14px;font-weight:650}
+#league button:hover,#league button[aria-pressed=true],#league #swOpen{background:#8aebd1;color:#092431;border-color:transparent}
+#league button:focus-visible,#league select:focus-visible{outline:3px solid #fbc766}
+#league .sw-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0;border-top:1px solid #315069;padding-top:14px}
+#league .sw-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px}
+#league label{display:block;min-width:0;margin:6px 0}
+#league .sw-row{padding:13px 0;border-bottom:1px solid #2b485b;overflow-wrap:anywhere}
+#league .sw-row strong,#league #swMessage{color:#ffdb8d;font-variant-numeric:tabular-nums}
+#league p,#league summary,#swProgress{font-size:14px;line-height:1.5;color:#bcd3e5}
+#league details{margin:10px 0;padding:12px;border-radius:12px;background:#07182488}
+#league summary{cursor:pointer;color:#b4ecff;font-weight:bold}
+#league #swDaily{background:#213e52;color:#ffdc92}

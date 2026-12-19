@@ -1,0 +1,42 @@
+<section id="league">
+ <div class="sw-top"><div><small id="swWho"></small><h2 id="swTitle">Your journey</h2></div><button id="swOpen" aria-expanded="false">Rankings ↗</button></div>
+ <div class="sw-track"><i id="swFill"></i></div>
+ <div class="sw-top"><span id="swProgress"></span><button id="swDaily"></button></div>
+ <div id="swPanel" hidden>
+  <div class="sw-tabs" id="swTabs"><button>Rankings</button><button>Passport</button><button>Players</button><button>Groups</button></div>
+  <section id="swRanks">
+   <div class="sw-fields">
+    <label>Compare<select id="swScope"><option value="me">Personal</option><option value="family">On this device</option><option value="group">Private group</option><option value="world">World · exchanged</option></select></label>
+    <label>Period<select id="swPeriod"><option value="all">All time</option><option value="day">Today</option><option value="week">This week</option><option value="month">This month</option><option value="season">This season · quarter</option></select></label>
+    <label>Map or collection<select id="swMap"><option value="">All maps</option></select></label>
+    <label>Difficulty<select id="swMode"><option value="all">All levels</option><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label>
+   </div>
+   <label>Ranking<select id="swCategory"></select></label>
+   <p id="swRule"></p><div id="swTable" aria-live="polite"></div>
+   <p id="swNote"></p>
+   <details><summary>Scoring guide</summary><p>Times use active play from your first selection. An abandoned start counts as an attempt. Hint, Zoom to hint, Zoom to piece and automatic focus count as assistance. A miss belongs to the piece in your hand.</p>
+   <p>Overall scores average the best result per map and difficulty. Pace compares your time with a target of 3, 4 or 5 seconds per piece on Easy, Normal or Hard. Small pieces add half a piece. Meeting the target earns 50 pace points. Faster times approach 100. Small pieces measure under 45 map units across their narrower side and large ones at least 90.</p>
+   <p>Periods start at midnight UTC, weeks on Monday. Seasonal standings reset quarterly. Older records still appear in your passport. Detailed rankings start with new attempts. Exchanged results are unverified.</p></details>
+  </section>
+  <section id="swPassport" hidden></section>
+  <section id="swPlayers" hidden>
+   <h3>Play on this device</h3><p>Each profile keeps separate saves. Anyone using this browser can switch players. Use a nickname and leave out personal details.</p>
+   <div id="swList"></div>
+   <div class="sw-fields"><label>Nickname<input id="swName" maxlength="22"></label><label>Avatar<select id="swAvatar"></select></label></div>
+   <label>Country code · optional<input id="swCountry" maxlength="2" placeholder="Two letters"></label>
+   <button id="swEdit">Save profile</button> <button id="swNew">Add as new player</button>
+  </section>
+  <section id="swGroups" hidden>
+   <h3>Family tournament</h3><p>Create a code and share it privately. Each player joins with that code and exchanges a score card. Choose Private group in Rankings to compare this week’s scores or pick another period.</p>
+   <div id="swGroupList"></div><label>Invite code<input id="swCode" maxlength="24" autocomplete="off"></label>
+   <button id="swCreate">Create group</button> <button id="swJoin">Join group</button> <button id="swLeave">Leave</button>
+   <h3>Exchange score cards</h3>
+   <p>Cards include your nickname, avatar, optional country, player tag and full finish history with timestamps. Only share with people you trust. A code groups cards together. It doesn’t encrypt them. No automatic uploads or live global rankings.</p>
+   <label>Audience<select id="swAudience"><option value="group">Current group</option><option value="world">World · public card</option></select></label>
+   <button id="swExport">Prepare my card</button> <button id="swCopy">Copy</button>
+   <label>Score card<textarea id="swCard" rows="3" placeholder="Paste a card here to import"></textarea></label>
+   <button id="swImport">Import card</button> <button id="swClear">Remove imported cards</button>
+  </section>
+  <p id="swMessage" role="status"></p>
+ </div>
+</section>

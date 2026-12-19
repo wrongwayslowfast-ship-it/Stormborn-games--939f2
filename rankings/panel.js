@@ -1,0 +1,213 @@
+;(()=>{
+ const {get,put,uid,profiles,player,store}=League
+ const el=id=>document.getElementById('sw'+id)
+ const val=id=>el(id).value
+ const text=(id,s)=>el(id).textContent=s
+ const click=(id,fn)=>el(id).onclick=fn
+ const option=(box,label,value)=>box.append(new Option(label,value))
+ const group=(box,label)=>{const g=document.createElement('optgroup');g.label=label;box.append(g);return g}
+ const row=(box,label,value)=>{
+  const line=document.createElement('div'),b=document.createElement('strong')
+  line.className='sw-row';b.textContent=value;line.append(label,b);box.append(line);return line
+ }
+ const collections={'north-america':['usa','mexico','canada'],'south-america':southIds,asia:[...asiaIds,'vietnam'],europe:europeIds}
+ let active
+ for(const id of regionIds){
+  if(['africa','oceania','central-america','caribbean'].includes(id))collections[active=id]=[]
+  collections[active].push(id)
+ }
+ const maps=SRE.catalog(SGE.list(),collections)
+ const titles=Object.fromEntries(Object.keys(collections).map(k=>[k,maps.get(k)?.title||'North America']))
+ const label=p=>[p.avatar,p.name,p.country].filter(Boolean).join(' ')
+ const runs=p=>get('runs.'+p.id,[]).filter(r=>SRE.valid(r,maps))
+ const avatars=['🧭','🌎','🦉','🦊','🐢','🐋','🦁','🐼','🚀','🏔️']
+ const code=()=>player.group||''
+ const key=scope=>'cards.'+player.id+'.'+(scope==='group'?code():'world')
+ const msg=s=>text('Message',s)
+ const save=(k,v)=>{if(!put(k,v))throw Error('Browser storage is unavailable or full.')}
+ const safe=fn=>()=>{try{fn()}catch(e){msg(e instanceof SyntaxError?'Check the pasted card.':e.message)}}
+ const day=Math.floor(Date.now()/86400000)
+ const daily=[...maps.values()].sort((a,b)=>a.id<b.id?-1:1)[day%maps.size]
+ const dailyMode=SRE.modes[(day+Math.floor(day/maps.size))%3]
+ function start(period){
+  const d=new Date()
+  d.setUTCHours(0,0,0,0)
+  if(period==='all')return 0
+  if(period==='week')d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7)
+  if(period==='month'||period==='season')d.setUTCDate(1)
+  if(period==='season')d.setUTCMonth(Math.floor(d.getUTCMonth()/3)*3)
+  return +d
+ }
+ function records(){
+  const all=new Map()
+  for(const m of maps.values()){
+   const times=SRE.modes.flatMap(d=>{
+    const r=SGE.read(store,'stormborn.record.'+m.id+'.'+d)
+    return r?[d+' '+timeText(r.seconds)]:[]
+   })
+   if(times.length)all.set(m.id,times)
+  }
+  return all
+ }
+ function refresh(){
+  const n=records().size
+  text('Who',label(player))
+  text('Progress',n+' / '+maps.size+' maps completed')
+  el('Fill').style.width=(100*n/maps.size)+'%'
+  text('Daily','Daily · '+daily.title+' · '+dailyMode+' →')
+ }
+ click('Daily',()=>{
+  location.href='?game='+encodeURIComponent(daily.id)+'&challenge='+day
+ })
+ const params=new URLSearchParams(location.search)
+ if(session.challenge===day){
+  const banner=document.createElement('small')
+  banner.textContent='Daily challenge · '+dailyMode+' · UTC'
+  gameScreen.querySelector('header').prepend(banner)
+ }
+ const sections=['Ranks','Passport','Players','Groups']
+ function tab(i){
+  sections.forEach((id,j)=>{
+   el(id).hidden=i!==j
+   el('Tabs').children[j].setAttribute('aria-pressed',String(j===i))
+  })
+  msg('')
+  if(i===0)rank()
+  if(i===1)passport()
+  if(i===3)groupInfo()
+ }
+ Array.from(el('Tabs').children).forEach((b,i)=>b.onclick=()=>tab(i))
+ function open(show){
+  el('Panel').hidden=!show
+  el('Open').setAttribute('aria-expanded',String(show))
+  text('Open',show?'Close ×':'Rankings ↗')
+  if(show)tab(0)
+ }
+ click('Open',()=>open(el('Panel').hidden))
+ const catNames=['Speed and performance','Accuracy and precision','Exploration and completion','Improvement and mastery','Elite and overall']
+ catNames.forEach((title,j)=>{
+  const g=group(el('Category'),title)
+  SRE.names.slice(j*9,j*9+9).forEach((name,i)=>option(g,name,9*j+i+1))
+ })
+ el('Category').value='45'
+ option(el('Map'),'Daily · '+daily.title,'!daily')
+ const regions=group(el('Map'),'Collections')
+ for(const [id,title] of Object.entries(titles)){
+  option(regions,title+' collection','@'+id)
+  const g=group(el('Map'),title)
+  for(const k of collections[id])option(g,maps.get(k).title+(k===id?' board':''),k)
+ }
+ function rank(){
+  const n=Number(val('Category')), map=val('Map'), scope=val('Scope')
+  const filtered=new Map([...maps].filter(([id,m])=>!map||id===map||'@'+m.region===map))
+  const isDaily=map==='!daily'
+  const mode=isDaily?dailyMode:val('Mode'), since=isDaily?start('day'):start(val('Period'))
+  el('Mode').disabled=el('Period').disabled=isDaily
+  if(isDaily){filtered.set(daily.id,daily);el('Mode').value=dailyMode;el('Period').value='day'}
+  const list=scope==='family'?profiles:scope==='group'?profiles.filter(p=>code()&&p.group===code()):[player]
+  const entrants=list.map(p=>({name:label(p),rows:runs(p),tag:p.tag}))
+  if(scope==='world'||(scope==='group'&&code())){
+   for(const card of get(key(scope),[]))if(!entrants.some(x=>x.tag===card.tag))entrants.push(card)
+  }
+  const results=entrants.map(p=>({...p,value:SRE.score(n,isDaily?p.rows.filter(r=>r.challenge===day):p.rows,filtered,mode,since)}))
+   .filter(p=>p.value!=null).sort((a,b)=>(a.value-b.value)*(SRE.low.has(n)?1:-1))
+  text('Rule',SRE.rules[n-1]+'. '+(SRE.low.has(n)?'Lower':'Higher')+' wins.'+(n<=6&&filtered.size>1?' Times adjusted to 10 weighted pieces on Normal. Select one map for actual times.':'')+
+   ([28,29,30,32,35].includes(n)?' Compare the first three and latest three of at least six finishes on the same map and difficulty.':''))
+  const table=el('Table');table.replaceChildren()
+  let position=0
+  results.forEach((p,i)=>{
+   if(!i||SRE.format(n,p.value)!==SRE.format(n,results[i-1].value))position=i+1
+   row(table,(position===1?'🏆 ':'#'+position+' ')+p.name,SRE.format(n,p.value))
+  })
+  if(!results.length)table.textContent=scope==='group'&&!code()?'Join a group in Groups first.':'No qualifying finishes for these filters yet.'
+  text('Note',scope==='world'?'Your results and manually exchanged cards only. No live global placement.':
+    scope==='group'?'Current group · Imported cards are self-reported.':'Stored in this browser. No account required.')
+ }
+ for(const id of ['Scope','Period','Map','Mode','Category'])el(id).onchange=rank
+ function passport(){
+  const box=el('Passport'),all=records(),history=runs(player)
+  box.replaceChildren()
+  row(box,'Maps stamped',all.size+' / '+maps.size)
+  row(box,'Tracked finishes',history.length)
+  row(box,'Placements',history.reduce((a,r)=>a+maps.get(r.id).n,0))
+  row(box,'Misses',history.reduce((a,r)=>a+r.misses.length,0))
+  row(box,'Assists',history.reduce((a,r)=>a+r.hints,0))
+  const h=document.createElement('h3');h.textContent='Trophy room';box.append(h)
+  for(const [title,n] of [['First stamp',all.size],['Explorer',all.size>=10],['Perfect run',history.some(r=>!r.misses.length)],
+    ['Solo navigator',history.some(r=>!r.hints)],['Triple crown',[...all.values()].some(t=>t.length===3)],
+    ['World atlas',all.size===maps.size]])row(box,title,n?'🏅 Earned':'Locked')
+  for(const [region,ids] of Object.entries(collections)){
+   const d=document.createElement('details'),s=document.createElement('summary')
+   s.textContent=titles[region]+' · '+ids.filter(id=>all.has(id)).length+'/'+ids.length
+   d.append(s)
+   for(const id of ids)row(d,maps.get(id).title,all.get(id)?.join(' · ')||'—')
+   box.append(d)
+  }
+  const recent=document.createElement('h3');recent.textContent='Recent finishes';box.append(recent)
+  for(const r of history.slice(-10).reverse())row(box,maps.get(r.id).title+' · '+r.mode,(r.ms/1000).toFixed(2)+'s · '+r.misses.length+' misses · '+r.hints+' assists')
+ }
+ function switchTo(p){
+  save('active',p.id)
+  location.href=location.pathname+'?rankings=1'
+ }
+ for(const p of profiles){
+  const b=document.createElement('button');b.textContent=label(p);b.setAttribute('aria-pressed',String(p===player))
+  b.onclick=safe(()=>switchTo(p));el('List').append(b)
+ }
+ for(const a of avatars)option(el('Avatar'),a,a)
+ el('Name').value=player.name;el('Avatar').value=player.avatar;el('Country').value=player.country
+ for(const id of ['Edit','New'])click(id,safe(()=>{
+  const name=val('Name').trim(),country=val('Country').trim().toUpperCase()
+  if(!name||!/^(?:[A-Z]{2})?$/.test(country))return msg('Enter a nickname and leave the country blank or use two letters.')
+  const p=id==='New'?{id:uid(),tag:uid()}:player
+  if(profiles.some(x=>x!==p&&x.name.toLowerCase()===name.toLowerCase()))return msg('Choose a different nickname for this player.')
+  Object.assign(p,{name,country,avatar:val('Avatar')})
+  if(id==='New')profiles.push(p)
+  save('profiles',profiles);switchTo(p)
+ }))
+ function groupInfo(){
+  text('GroupList',code()?'Current invite code · '+code():'No active group')
+  el('Code').value=code()
+  el('Card').value=''
+ }
+ for(const action of ['Create','Join','Leave'])click(action,safe(()=>{
+  const next=action==='Create'?uid():action==='Join'?val('Code').trim().toLowerCase():''
+  if(action==='Join'&&!/^[a-f0-9]{24}$/.test(next))return msg('Enter the 24-character invite code.')
+  if(code()&&code()!==next&&!confirm('Leave your current group? Imported cards for this group will be cleared on this profile.'))return
+  if(code()&&code()!==next)save(key('group'),[])
+  player.group=next;save('profiles',profiles);groupInfo()
+  msg(next?'Choose Private group in Rankings to see the tournament.':'Group left.')
+ }))
+ const audience=()=>val('Audience')==='world'?'world':code()
+ el('Audience').onchange=()=>{el('Card').value=''}
+ click('Export',safe(()=>{
+  if(!audience())return msg('Create or join a group first.')
+  if(runs(player).length>2500)return msg('History exceeds the 2,500-finish card limit.')
+  if(!confirm('Include your nickname, avatar, country and full finish history in this '+val('Audience')+' card?'))return
+  el('Card').value=JSON.stringify({v:1,audience:audience(),tag:player.tag,name:label(player),rows:runs(player)})
+  if(val('Card').length>500000){el('Card').value='';return msg('History exceeds the card size limit.')}
+  msg('Card prepared on this device. Copy and share it privately.')
+ }))
+ click('Copy',async()=>{
+  el('Card').select()
+  try{await navigator.clipboard.writeText(val('Card'));msg('Copied.')}catch{msg('Use your device’s Copy command on the selected text.')}
+ })
+ click('Import',safe(()=>{
+  if(!audience())return msg('Join a group first.')
+  if(val('Card').length>500000)return msg('Card exceeds 500,000 characters.')
+  const c=JSON.parse(val('Card'))
+  if(!c||c.v!==1||c.audience!==audience()||typeof c.tag!=='string'||!/^[a-f0-9]{24}$/.test(c.tag)||
+    typeof c.name!=='string'||!c.name.trim()||c.name.length>40||!Array.isArray(c.rows)||c.rows.length>2500||
+    !c.rows.every(r=>SRE.valid(r,maps)))return msg('Invalid card or wrong audience.')
+  if(c.tag===player.tag)return msg('Your results are already included.')
+  const k=key(val('Audience')),cards=get(k,[]).filter(x=>x.tag!==c.tag)
+  cards.push({tag:c.tag,name:c.name+' · imported',rows:c.rows})
+  save(k,cards);msg('Card saved. Reimporting replaces this player’s earlier card.')
+ }))
+ click('Clear',safe(()=>{
+  if(audience()&&confirm('Clear imported cards for this audience?')){save(key(val('Audience')),[]);msg('Cards cleared.')}
+ }))
+ refresh()
+ $('library').addEventListener('click',refresh)
+ if(params.has('rankings')){open(true);document.getElementById('league').scrollIntoView()}
+})()
