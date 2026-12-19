@@ -326,25 +326,48 @@
   el('MoveUndo').hidden=!Backup.hasPrevious()
   el('CloudDelete').hidden=!ProgressCloud.owns()
  }
+ const transferStatus=message=>{el('TransferStatus').hidden=false;text('TransferStatus',message)}
  const cloudWork=fn=>async e=>{
   const button=e.currentTarget
   button.disabled=true
   try{await fn();setupCloud()}
-  catch(e){text('MoveStatus',e.message)}
+  catch(e){text('MoveStatus',e.message);transferStatus(e.message)}
   finally{button.disabled=false}
  }
  if(ProgressCloud.trusted){
   if(nativeAndroid){
    el('SaveBadge').hidden=false
    el('RestoreExisting').hidden=false
-   click('RestoreExisting',()=>{el('Move').open=true;el('OptionalLink').open=true;el('CloudCode').focus()})
+   click('RestoreExisting',cloudWork(async()=>{
+    el('Move').open=true;el('OptionalLink').open=true
+    const pending=ProgressCloud.pendingRestore()
+    let code=pending
+    if(window.Capacitor?.isPluginAvailable?.('Clipboard')){
+     try{const r=await window.Capacitor.Plugins.Clipboard.read();const v=r?.value?.trim();if(/^[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{22}$/.test(v))code=v}catch{}
+    }
+    if(code){el('CloudCode').value=code;transferStatus('Checking your existing game save…');if(!await ProgressCloud.redeem(code))transferStatus('Restore cancelled. Your original save is safe. Tap Restore again to retry.')}
+    else{transferStatus('On the website with your existing progress, tap Transfer my progress to Android. Then return here and tap Restore again.');el('CloudCode').focus()}
+   }))
    text('MoveTitle','Game saves and online sync')
    text('MoveHelp','Play now. No account, website, or pairing needed. The app saves on this phone, even offline, and privately syncs when you’re connected. You can pause online sync here. Scores are never shared unless you turn on rankings.')
+  }
+  if(!nativeAndroid){
+   el('SendToApp').hidden=false
+   click('SendToApp',cloudWork(async()=>{
+    if(!confirm('Privately back up this browser’s current game and create a one-time transfer to Android?'))return
+    el('Move').open=true;el('OptionalLink').open=true
+    transferStatus('Saving your existing progress online…')
+    const r=await ProgressCloud.pair();pairingCode=r.code
+    text('CloudPairText','One-time code: '+pairingCode);el('CloudPairText').hidden=el('CloudCopy').hidden=false
+    try{await navigator.clipboard.writeText(pairingCode);transferStatus('Transfer ready. Open the Android app and tap Restore existing game progress.')}
+    catch{transferStatus('Transfer ready. Tap Copy pairing code below, then open the Android app and tap Restore existing game progress.')}
+   }))
   }
   setupCloud()
   if(params.has('transferred')){
    el('Move').open=true
    text('MoveStatus','Progress loaded. Your game saves locally, even offline.')
+   const earth=World.totals();transferStatus('Restored: '+earth.s.coins.toLocaleString()+' coins · '+records().size+' completed maps · '+earth.placed.length+' countries placed.')
    params.delete('transferred')
    history.replaceState(null,'',location.pathname+(params.size?'?'+params:''))
   }
@@ -372,7 +395,8 @@
   }))
   click('CloudJoin',cloudWork(async()=>{
    if(!val('CloudCode').trim())throw Error('Enter the one-time pairing code first.')
-   if(!await ProgressCloud.redeem(val('CloudCode')))text('MoveStatus','No changes made. Get a new code if you want to try again.')
+   transferStatus('Checking your existing game save…')
+   if(!await ProgressCloud.redeem(val('CloudCode')))transferStatus('Restore cancelled. Your original save is safe. Tap Restore again to retry.')
   }))
   click('CloudSync',cloudWork(()=>ProgressCloud.sync()))
   click('CloudKeep',cloudWork(()=>ProgressCloud.keepLocal()))

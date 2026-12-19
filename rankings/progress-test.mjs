@@ -116,6 +116,13 @@ try{
  assert.equal(seeded.version,1)
  const retry=await run('create',{generation,snapshot:clone(13)})
  assert.deepEqual(retry.data,seeded)
+ const retryPair=(await run('pair',{},seeded.credential)).data.code
+ const receiver=randomBytes(32).toString('base64url')
+ const linkedRetry=await run('redeem',{code:retryPair,generation:receiver})
+ assert.equal(linkedRetry.status,200)
+ assert.equal((await run('redeem',{code:retryPair,generation:randomBytes(32).toString('base64url')})).status,410)
+ timestamp+=300001
+ assert.deepEqual((await run('redeem',{code:retryPair,generation:receiver})).data,linkedRetry.data)
  const seededUpdate=await run('put',{baseVersion:1,snapshot:clone(14)},seeded.credential)
  assert.equal(seededUpdate.status,200)
  assert.equal(seededUpdate.data.version,2)

@@ -5,6 +5,7 @@ const ProgressCloud=(()=>{
  const autoKey='sw.progress.automatic.v1'
  const pendingKey='sw.progress.provision.v1'
  const previousLinkKey='sw.progress.previous-link.v1'
+ const restoreKey='sw.progress.restore.v1'
  const endpoint='https://stormborngames.netlify.app/.netlify/functions/progress'
  // The signed bundle identifies itself even if the optional bridge is absent or late.
  const android=document.documentElement.dataset.worldsApp==='android'
@@ -119,6 +120,8 @@ const ProgressCloud=(()=>{
     }
     throw Error('That pairing code expired or was used. Get a new code from your other device.')
    }
+   if(response.status===409&&data?.error==='device-limit')throw Error('This save has reached its linked-device limit. Your existing progress is unchanged.')
+   if(response.status===400&&data?.error==='invalid-snapshot')throw Error('The online service rejected this save format. Your original progress is still on this device.')
    if(response.status===413)throw Error('Online save is too large. Your full save is still on this device.')
    if(!response.ok||!data)throw Error('Online save unavailable. Progress is still on this device.')
    return data
@@ -149,8 +152,9 @@ const ProgressCloud=(()=>{
   return sync()
  }
  async function pair(){
-  if(!linked()||!automatic())throw Error('Turn on private online sync first.')
+  if(!automatic()||!linked())await enable()
   await sync()
+  if(!linked())throw Error('Could not create the online backup. Your original progress is still here.')
   if(conflict)throw Error('Choose which save to use before pairing another device.')
   const base=read(baseKey)
   if(!base||!same(capture(),base.snapshot))throw Error('Your latest progress has not reached the shared save yet. Sync before pairing.')
@@ -173,10 +177,19 @@ const ProgressCloud=(()=>{
   joining=true
   try{
    if(busy)await busy
-   const result=await call('redeem',{code:code.trim()},null)
+   const normalized=code.trim()
+   if(!/^[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{22}$/.test(normalized))throw Error('That is not a valid game transfer code.')
+   let pending=read(restoreKey)
+   if(pending?.code!==normalized){
+    pending={code:normalized,generation:btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+    write(restoreKey,pending)
+   }
+   const result=await call('redeem',{code:normalized,generation:pending.generation},null)
    if(!valid(result)||!result.credential)throw Error('No valid online save was found.')
-   // Review the incoming player and coin count before replacing the local copy.
-   return apply(result,result.credential,true,true)
+   // Preserve the receiving secret until local restore succeeds, including after reload.
+   const applied=apply(result,result.credential,true,true)
+   if(applied)localStorage.removeItem(restoreKey)
+   return applied
   }finally{joining=false}
  }
  async function step(){
@@ -274,5 +287,5 @@ const ProgressCloud=(()=>{
   setInterval(wake,45000)
   wake()
  }
- return {android,trusted,linked,start,sync,enable,pair,redeem,keepLocal,useOnline,recover,owns,deleteCloud,automatic,pause}
+ return {android,trusted,linked,start,sync,enable,pair,redeem,pendingRestore:()=>read(restoreKey)?.code||'',keepLocal,useOnline,recover,owns,deleteCloud,automatic,pause}
 })()

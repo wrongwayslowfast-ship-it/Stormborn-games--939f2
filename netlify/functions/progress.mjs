@@ -130,9 +130,19 @@ export function makeProgress({getProgressStore=productionStore,now=Date.now,isEn
     const data=row.data,options={onlyIfMatch:row.etag}
     if(data.deleted)return fail(action==='redeem'?410:401,action==='redeem'?'pairing-expired':'not-authorized')
     if(action==='redeem'){
+     // Retry the same redemption after a lost response or cancelled local restore.
+     // The code alone is never reusable: only the original receiving device's secret can retry.
+     let deviceSecret
+     if(generation!==undefined){
+      if(typeof generation!=='string'||!generationPattern.test(generation))return fail(400,'invalid-generation')
+      const seed=Buffer.from(generation,'base64url')
+      if(seed.length!==32||seed.toString('base64url')!==generation)return fail(400,'invalid-generation')
+      deviceSecret=generationKey(seed,'redeem:'+code.trim(),32)
+      if(data.devices.some(value=>matches(value,digest(deviceSecret))))return send(200,{credential:id+'.'+deviceSecret,...publicData(data)})
+     }else deviceSecret=random(32)
      if(!data.pairing||data.pairing.expiresAt<=now()||!matches(data.pairing.hash,hash))return fail(410,'pairing-expired')
      if(data.devices.length>=16)return fail(409,'device-limit')
-     const deviceSecret=random(32),devices=[...data.devices,digest(deviceSecret)]
+     const devices=[...data.devices,digest(deviceSecret)]
      const {pairing,...rest}=data
      if((await store.setJSON(blobKey,{...rest,devices},options)).modified)
       return send(200,{credential:id+'.'+deviceSecret,...publicData(data)})

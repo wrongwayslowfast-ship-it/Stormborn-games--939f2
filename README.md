@@ -1,5 +1,9 @@
 # Stormborn Worlds
 
+## Existing-save recovery (1.2.8 test build)
+
+From the website displaying the original progress, tap Transfer my progress to Android. Then tap Restore existing game progress on Android. The app reads a valid transfer code from the clipboard on that explicit action, previews the incoming save, and retains its receiving secret if confirmation is cancelled or a request is interrupted. Other devices cannot replay the code. Existing local and cloud saves are preserved. The build runs server and cross-origin transfer tests before creating the APK; physical-device verification is still required.
+
 ## Online access (1.2.7 test build)
 
 The home-screen Online rankings button opens live standings without requiring score-sharing consent. New players can view worldwide standings; a joined private group can be viewed without publishing scores. Competition and sharing still require explicit consent. Existing players can open Restore existing game progress directly on Android to link their existing private website save. An automatic backup is the current device’s save, not proof of migration from another device. No existing save keys or Android application ID were changed. Physical Android verification remains required.

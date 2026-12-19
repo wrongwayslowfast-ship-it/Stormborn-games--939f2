@@ -39,12 +39,21 @@ jobs:
           keytool -exportcert -keystore "$HOME/.android/debug.keystore" -alias androiddebugkey -storepass android | sha256sum | cut -d' ' -f1 > "$RUNNER_TEMP/test-cert.txt"
           test "$(cat "$RUNNER_TEMP/test-cert.txt")" = '41fa4e0ecacff31a9a39742de22e32d1c4a30d60a69f5e94b4b01df28f545752'
           echo "Verified the retained v1.2.2 Android test certificate."
+      - name: Test save recovery before packaging
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+          export CHROMIUM=$(node -p "require('playwright').chromium.executablePath()")
+          python3 scripts/embed-rankings.py --out /tmp/worlds-web-test.html
+          python3 scripts/embed-rankings.py --android --out /tmp/worlds-android-test.html
+          node rankings/progress-test.mjs
+          node rankings/phone-transfer-test.cjs /tmp/worlds-web-test.html /tmp/worlds-android-test.html
       - name: Package the offline-capable game with optional online rankings
         run: |
           VERSION=$(node -p "require('./release.json').version")
           CODE=$(node -p "require('./release.json').androidVersionCode")
-          test "$VERSION" = '1.2.7'
-          test "$CODE" -gt 125
+          test "$VERSION" = '1.2.8'
+          test "$CODE" -gt 126
           grep -F "stormborn-worlds-$VERSION" sw.js
           echo "WORLDS_VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "WORLDS_CODE=$CODE" >> "$GITHUB_ENV"
@@ -57,7 +66,7 @@ jobs:
           app=(root/'www/index.html').read_text()
           expected=web.replace('<html lang="en">','<html lang="en" data-worlds-app="android">',1).replace('id="swSaveBadge" hidden','id="swSaveBadge"',1)
           assert app==expected.replace("location.href='/?game=usa'", "location.href='/index.html?game=usa'").replace("location.href='/'", "location.href='/index.html'")
-          assert 'OFFLINE EDITION' not in app and 'v1.2.7 · Works offline' in app
+          assert 'OFFLINE EDITION' not in app and 'v1.2.8 · Works offline' in app
           PY2
           cd /tmp/stormborn-app
           npm init -y
@@ -105,14 +114,14 @@ jobs:
           grep -F "package: name='com.stormborn.worldpuzzles' versionCode='$WORLDS_CODE' versionName='$WORLDS_VERSION'" "$RUNNER_TEMP/apk-badging.txt"
           grep -F "uses-permission: name='android.permission.INTERNET'" "$RUNNER_TEMP/apk-badging.txt"
           unzip -t "$APK" | tail -1
-          cp "$APK" "$RUNNER_TEMP/Stormborn-Worlds-v1.2.7-update.apk"
+          cp "$APK" "$RUNNER_TEMP/Stormborn-Worlds-v1.2.8-update.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: Stormborn-Worlds-v1.2.7-verified-update
-          path: ${{ runner.temp }}/Stormborn-Worlds-v1.2.7-update.apk
+          name: Stormborn-Worlds-v1.2.8-verified-update
+          path: ${{ runner.temp }}/Stormborn-Worlds-v1.2.8-update.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: Stormborn-Worlds-v1.2.7-unsigned-AAB
+          name: Stormborn-Worlds-v1.2.8-unsigned-AAB
           path: /tmp/stormborn-app/android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
