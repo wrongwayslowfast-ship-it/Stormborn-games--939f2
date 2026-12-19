@@ -64,7 +64,7 @@ const productionStore=request=>{
 }
 const publicData=data=>({version:data.version,snapshot:data.snapshot})
 const key=id=>'save/'+id
-const enabled=()=>process.env.STORMBORN_PROGRESS==='enabled'
+const enabled=request=>new URL(request.url).origin==='https://stormborngames.netlify.app'&&process.env.STORMBORN_PROGRESS!=='disabled'
 
 export function makeProgress({getProgressStore=productionStore,now=Date.now,isEnabled=enabled}={}){
  return async request=>{

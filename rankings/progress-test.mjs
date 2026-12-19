@@ -32,9 +32,12 @@ try{
  const apiURL='http://127.0.0.1:'+port
  setEnvironmentContext({apiURL,edgeURL:apiURL,uncachedEdgeURL:apiURL,siteID:'progress-test',token:'test-only'})
  const prev=process.env.STORMBORN_PROGRESS
- delete process.env.STORMBORN_PROGRESS
+ process.env.STORMBORN_PROGRESS="disabled"
  assert.equal((await run('create',{snapshot:clone(1)},null,{handler:fn})).status,503)
  if(prev!==undefined)process.env.STORMBORN_PROGRESS=prev
+ else delete process.env.STORMBORN_PROGRESS
+ const preview=await fn(new Request('https://deploy-preview-1--stormborngames.netlify.app/.netlify/functions/progress',{method:'POST',headers:{'content-type':'application/json'},body:'{"action":"get"}'}))
+ assert.equal(preview.status,503)
  const preflight=await api(new Request(host,{method:'OPTIONS',headers:{origin:'https://localhost','access-control-request-headers':'authorization,content-type'}}))
  assert.equal(preflight.status,204)
  assert.equal(preflight.headers.get('access-control-allow-origin'),'https://localhost')
