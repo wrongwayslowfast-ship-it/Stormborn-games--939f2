@@ -74,5 +74,5 @@ function postcard(item){
  repeat(5,i=>line('M'+(i*61+seed*9)%220+' '+(8+(seed*31+i*17)%64)+'h'+(14+i*5),cream,3))+
  p('M0 133L45 77L78 101L150 65L185 113L225 80L240 124V200H0Z',jade)+rect(0,148,240,92,sea)+
  repeat(31,i=>line('M'+((i*41+seed*3)%229)+' '+(151+i*37%87)+'h'+(8+i%6*3),i%2?cream:jade,1.8))+
- frames[a]()+line('M4 4H236V236H4Z',cream,3)+repeat(9,i=>circle(12+27*i,226,2+i%3,gold))
+ frames[a]()+ (item.caption?rect(8,197,224,23,ink)+'<text x="120" y="213" text-anchor="middle" font-size="11" font-weight="bold" fill="'+cream+'">'+item.caption+'</text>'+ '<text x="120" y="190" text-anchor="middle" font-size="9" fill="'+cream+'">'+item.name.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c])+'</text>':'')+line('M4 4H236V236H4Z',cream,3)+repeat(9,i=>circle(12+27*i,226,2+i%3,gold))
 }

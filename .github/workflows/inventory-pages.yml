@@ -1,0 +1,10 @@
+name: Inventory page codec
+on:
+  push:
+    branches: [ava-local-first-integration]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node storage/inventory-pages-test.mjs

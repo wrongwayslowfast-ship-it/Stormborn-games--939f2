@@ -1,0 +1,21 @@
+name: Internal storage prototype (staging)
+on:
+  push:
+    branches: [ava-global-collections-stage]
+    paths:
+      - 'storage/**'
+      - '.github/workflows/storage-prototype.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prototype:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node storage/segmented-save-test.mjs
+      - run: node storage/library-tree-test.mjs

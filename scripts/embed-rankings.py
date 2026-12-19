@@ -16,6 +16,9 @@ def compile_game(android=False):
         if name in ("progress.js", "player-link.js") and marker not in s:
             anchor = "<!-- league:panel.js -->"
             s = s.replace(anchor, marker + "<!-- /league -->" + anchor, 1)
+        if name in ("usa.js", "global-collections.js") and marker not in s:
+            anchor = "<!-- planet:art.js -->"
+            s = s.replace(anchor, marker + "<!-- /planet -->" + anchor, 1)
         start = s.index(marker) + len(marker)
         end = s.index("<!-- /" + family + " -->", start)
         s = s[:start] + value + s[end:]
@@ -27,7 +30,7 @@ def compile_game(android=False):
             content = f"<{tag}>\n{content}</{tag}>"
         inject(name, "league", content)
 
-    for name in ["atlas.json", "style.css", "economy.js", "world.js", "vietnam.js", "art.js", "ui.js"]:
+    for name in ["atlas.json", "style.css", "economy.js", "world.js", "vietnam.js", "usa.js", "global-collections.js", "art.js", "ui.js"]:
         content = (root / "planet" / name).read_text()
         tag = "style" if name.endswith(".css") else "script"
         attrs = ' type="application/json" id="atlas-data"' if name.endswith(".json") else ""
