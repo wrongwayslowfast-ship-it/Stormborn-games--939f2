@@ -1,0 +1,12 @@
+name: Initial cultural release checks
+on:
+  push:
+    branches: [ava-local-first-integration]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node planet/catalog-test.cjs
+      - run: node storage/inventory-pages-test.mjs
+      - run: python3 scripts/embed-rankings.py
