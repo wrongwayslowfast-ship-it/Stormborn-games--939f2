@@ -19,7 +19,13 @@ for(const [k,t] of Economy.config.tiers.entries()){
   assert(item.cultures.length&&item.context&&item.description&&item.version&&item.type)
   assert(Economy.categories[item.category-1])
   assert.equal(new URL(item.sources[0]).hostname,'vietnam.travel')
-  assert(!/undefined|NaN/.test(art(item)))
+  assert(!/const html=fs.readFileSync('index.html','utf8')
+const usaRegistration=html.indexOf("SGE.register({id:'usa'")
+assert(usaRegistration>=0,'USA registration missing')
+const usaScript=html.slice(html.lastIndexOf('<script>',usaRegistration)+8,html.indexOf('</script>',usaRegistration))
+let usa
+vm.runInNewContext(usaScript,{SGE:{register:g=>{usa=g}}},{timeout:2000})
+assert.equal(usa.id,'usa')|NaN/.test(art(item)))
  }
 }
 console.log('Validated 197 unique countries, 50 distinct illustrations, metadata and 5 layouts')
