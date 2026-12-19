@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.stormborn.worldpuzzles",
+      "sha256_cert_fingerprints": [
+        "41:FA:4E:0E:CA:CF:F3:1A:9A:39:74:2D:E2:2E:32:D1:C4:A3:0D:60:A6:9F:5E:94:B4:B0:1D:F2:8F:54:57:52"
+      ]
+    }
+  }
+]

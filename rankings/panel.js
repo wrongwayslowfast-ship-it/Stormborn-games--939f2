@@ -329,6 +329,7 @@
   el('CloudDelete').hidden=!ProgressCloud.owns()
  }
  const transferStatus=message=>{el('TransferStatus').hidden=false;text('TransferStatus',message);text('RestoreStatus',message)}
+ const handoffLink=code=>'https://stormborngames.netlify.app/app-link#restore='+encodeURIComponent(code)
  let restoring=false
  const restoreEntered=async code=>{
   if(restoring)return
@@ -358,7 +359,7 @@
      try{const r=await window.Capacitor.Plugins.Clipboard.read();const v=r?.value?.trim();if(/^[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{22}$/.test(v))code=v}catch{}
     }
     if(code){el('CloudCode').value=code;setupCloud();await restoreEntered(code)}
-    else{transferStatus('On the website with your existing progress, tap Transfer my progress to Android. Then return here and tap Restore again.');el('CloudCode').focus()}
+    else{transferStatus('On the website with your existing progress, tap Transfer my progress to Android, then Open installed Stormborn Worlds app.');el('CloudCode').focus()}
    }))
    text('MoveTitle','Game saves and online sync')
    text('MoveHelp','Play now. No account, website, or pairing needed. The app saves on this phone, even offline, and privately syncs when you’re connected. You can pause online sync here. Scores are never shared unless you turn on rankings.')
@@ -371,8 +372,9 @@
     transferStatus('Saving your existing progress online…')
     const r=await ProgressCloud.pair();pairingCode=r.code
     text('CloudPairText','One-time code: '+pairingCode);el('CloudPairText').hidden=el('CloudCopy').hidden=false
-    try{await navigator.clipboard.writeText(pairingCode);transferStatus('Transfer ready. Open the Android app and tap Restore existing game progress.')}
-    catch{transferStatus('Transfer ready. Tap Copy pairing code below, then open the Android app and tap Restore existing game progress.')}
+    const link=el('OpenApp');link.href=handoffLink(pairingCode);link.hidden=false
+    transferStatus('Transfer ready. Tap Open installed Stormborn Worlds app to review and restore your progress.')
+    try{await navigator.clipboard.writeText(pairingCode)}catch{}
    }))
   }
   setupCloud()
@@ -415,6 +417,35 @@
   click('MoveUndo',cloudWork(()=>{
    if(!ProgressCloud.recover())text('MoveStatus','No changes made.')
   }))
+  // Android App Links deliver a short-lived credential directly into the installed app.
+  // Never navigate the WebView to an untrusted URL; the fragment is processed locally.
+  if(nativeAndroid&&window.Capacitor?.isPluginAvailable?.('App')){
+   const bridge=window.Capacitor.Plugins.App, queuedKey='sw.app.handoff.queued', seenKey='sw.app.handoff.seen'
+   const consume=async code=>{
+    if(!/^[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{22}$/.test(code)||sessionStorage.getItem(seenKey)===code)return
+    if(new URLSearchParams(location.search).has('game')){
+     sessionStorage.setItem(queuedKey,code);location.href=location.pathname;return
+    }
+    sessionStorage.removeItem(queuedKey)
+    sessionStorage.setItem(seenKey,code)
+    el('CloudCode').value=code;setupCloud()
+    el('Move').open=true;el('OptionalLink').open=true
+    document.getElementById('league').scrollIntoView()
+    try{await restoreEntered(code)}catch(e){transferStatus(e.message)}
+   }
+   const receive=event=>{
+    try{
+     const url=new URL(event?.url)
+     if(url.origin!=='https://stormborngames.netlify.app'||url.pathname!=='/app-link'||url.search||url.username||url.password)return
+     const code=new URLSearchParams(url.hash.slice(1)).get('restore')||''
+     void consume(code)
+    }catch{}
+   }
+   Promise.resolve(bridge.addListener('appUrlOpen',receive)).catch(()=>{})
+   Promise.resolve(bridge.getLaunchUrl()).then(receive).catch(()=>{})
+   const queued=sessionStorage.getItem(queuedKey)
+   if(queued)void consume(queued)
+  }
   ProgressCloud.start(maps,(message,conflict)=>{
    text('MoveStatus',message)
    if(nativeAndroid)text('SaveBadge',message==='Progress synced.'?'This device’s progress saved · Online backup up to date':message)

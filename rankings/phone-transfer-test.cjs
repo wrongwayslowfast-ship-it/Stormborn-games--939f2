@@ -38,7 +38,7 @@ const domain='https://stormborngames.netlify.app', app='https://localhost'
   }
   await site.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:v=>window.saveClipboard(v)}}))
   await site.exposeFunction('saveClipboard',v=>{clipboard=v})
-  await phone.addInitScript(()=>{window.Capacitor={getPlatform:()=>'android',isPluginAvailable:n=>n==='Clipboard',Plugins:{Clipboard:{read:async()=>({type:'text/plain',value:await window.readClipboard()})}}}})
+  await phone.addInitScript(()=>{window.Capacitor={getPlatform:()=>'android',isPluginAvailable:n=>['Clipboard','App'].includes(n),Plugins:{Clipboard:{read:async()=>({type:'text/plain',value:await window.readClipboard()})},App:{addListener:async(name,callback)=>{window.deliverAppLink=callback;return {remove:async()=>{}}},getLaunchUrl:async()=>({url:''})}}}})
   await phone.exposeFunction('readClipboard',()=>clipboard)
   const s=await site.newPage(),p=await phone.newPage()
   const watch=page=>{page.on('pageerror',e=>errs.push(e.message));page.on('dialog',d=>confirmOK?d.accept():d.dismiss())}
@@ -72,7 +72,12 @@ const domain='https://stormborngames.netlify.app', app='https://localhost'
   await p.evaluate(()=>{const w=World.totals().s;w.coins=42;League.put('planet.solo',w)})
   // App already has its own automatic cloud save, just like a real fresh installation.
   confirmOK=false
-  await p.locator('#swRestoreExisting').tap()
+  const directLink=await s.locator('#swOpenApp').getAttribute('href')
+  assert.equal(directLink,domain+'/app-link#restore='+clipboard)
+  // Actual web-generated URI is delivered through the simulated native App plugin.
+  await p.evaluate(url=>window.deliverAppLink({url}),directLink.replace('stormborngames.netlify.app','untrusted.invalid'))
+  assert.equal(logins.filter(x=>x==='redeem').length,0)
+  await p.evaluate(url=>window.deliverAppLink({url}),directLink)
   await p.waitForFunction(()=>document.getElementById('swTransferStatus').textContent.includes('cancelled'))
   assert.equal(await p.evaluate(()=>World.totals().s.coins),42)
   confirmOK=true

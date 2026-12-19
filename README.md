@@ -1,5 +1,9 @@
 # Stormborn Worlds
 
+## Direct web-to-Android connection (1.3.0 test build)
+
+The website creates a private, expiring transfer link to the signed app. Android App Links are scoped to the official HTTPS host and exact `/app-link` path; the one-time credential stays in the fragment and is never sent to the website. The app receives it through Capacitor App, validates the origin and path, and shows the existing save confirmation. No copying or entering a code is required when the verified link opens the app. The existing save protocol and storage identity remain intact. The test certificate is registered in `android-links/assetlinks.json`; add the eventual Play app-signing certificate before publishing a production-signed release. Validate native link dispatch on real Android and confirm two-way persistence before resolving issue #2. Existing older APKs do not have the new intent handler.
+
 ## Restore button behavior (1.2.9 test build)
 
 Entering a recovery code changes Sync now to Restore entered code. Either restore button and the keyboard Enter key use the entered code; ordinary synchronization runs only when no code is entered. Recovery status stays visible beside the code. Automated transfer tests include this exact sequence. Existing website restore route and Android app identity remain unchanged.

@@ -16,7 +16,7 @@
  page.id='appRestore'
  page.style.cssText='max-width:580px;margin:0 auto;padding:25px 18px;line-height:1.5'
  for(const element of document.body.children){if(!['STYLE','SCRIPT'].includes(element.tagName))element.hidden=true}
- page.innerHTML='<a href="/">← Back to Stormborn Worlds</a><h1>Restore your game in the Android app</h1><p id="restoreSource"></p><p id="restoreHelp">This uses a one-time code to copy this browser’s player profiles and saved progress. Your browser save stays here, and your scores won’t be shared.</p><button id="restorePrepare" type="button">Prepare and copy restore code</button><p id="restoreInfo" role="status"></p><div id="restoreReady" hidden><label for="restoreCode">One-time code</label> <input id="restoreCode" type="text" readonly autocomplete="off" spellcheck="false"> <button id="restoreCopy" type="button">Copy code</button><p>Open the installed app, tap <strong>Restore existing game progress</strong>, then <strong>Paste pairing code → Link this device</strong>. Confirm that the coins match this page.</p></div>'
+ page.innerHTML='<a href="/">← Back to Stormborn Worlds</a><h1>Restore your game in the Android app</h1><p id="restoreSource"></p><p id="restoreHelp">Connect this browser’s existing game save directly to the installed Android app. Your browser progress stays here, and your scores won’t be shared.</p><button id="restorePrepare" type="button">Prepare Android connection</button><p id="restoreInfo" role="status"></p><div id="restoreReady" hidden><a id="restoreOpenApp" rel="noreferrer" referrerpolicy="no-referrer">Open installed Stormborn Worlds app</a><p>Review and confirm your incoming progress in the app. If your installed version does not support direct opening, the code below is a fallback.</p><label for="restoreCode">One-time code</label> <input id="restoreCode" type="text" readonly autocomplete="off" spellcheck="false"> <button id="restoreCopy" type="button">Copy code</button><p>Open the installed app, tap <strong>Restore existing game progress</strong>, then <strong>Paste pairing code → Link this device</strong>. Confirm that the coins match this page.</p></div>'
  document.body.append(page)
  const by=id=>document.getElementById(id)
  const show=t=>{by('restoreInfo').textContent=t}
@@ -50,8 +50,10 @@
    const result=await work
    expires=result.expiresAt
    by('restoreCode').value=result.code
+   by('restoreOpenApp').href='https://stormborngames.netlify.app/app-link#restore='+encodeURIComponent(result.code)
    by('restoreReady').hidden=false
-   show(await copied?'Code copied. Open the Android app now. This code expires in five minutes.':'Code ready. Tap Copy code, then open the Android app. This code expires in five minutes.')
+   await copied
+   show('Connection ready. Tap Open installed Stormborn Worlds app. The link expires in five minutes.')
   }catch(e){show(e.message+' No app save was changed.')}
   finally{update()}
  }

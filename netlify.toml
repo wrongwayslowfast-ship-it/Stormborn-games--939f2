@@ -1,5 +1,5 @@
 [build]
-  command = "python3 scripts/embed-rankings.py --out dist/index.html && python3 scripts/embed-website-restore.py dist/index.html && cp dist/index.html dist/restore-app.html && sed '1,2s/stormborn-worlds-/stormborn-worlds-web-restore-/' sw.js > dist/sw.js"
+  command = "python3 scripts/embed-rankings.py --out dist/index.html && python3 scripts/embed-website-restore.py dist/index.html && cp dist/index.html dist/restore-app.html && sed '1,2s/stormborn-worlds-/stormborn-worlds-web-restore-/' sw.js > dist/sw.js && mkdir -p dist/.well-known && cp android-links/assetlinks.json dist/.well-known/assetlinks.json && cp android-links/app-link.html dist/app-link.html"
   publish = "dist"
 
 [[redirects]]
@@ -16,3 +16,13 @@
   from = "/restore-app"
   to = "/index.html"
   status = 200
+
+[[redirects]]
+  from = "/app-link"
+  to = "/app-link.html"
+  status = 200
+
+[[headers]]
+  for = "/.well-known/assetlinks.json"
+  [headers.values]
+    Content-Type = "application/json"
