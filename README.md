@@ -1,5 +1,22 @@
-# Stormborn-games-
-Puzzle game of the world in different sections 
+# Stormborn Worlds
+
+## Family leaderboards (1.2.2)
+
+Creating or joining a group preselects private sharing for players who have
+sharing turned off. Sharing still needs explicit confirmation. An existing
+worldwide connection stays worldwide until you stop sharing and choose
+your group. The online table shows pending scores and supports manual
+refresh. Network errors keep the last successful standings visible.
+
+### Verify a GitHub release
+
+Use the existing `wrongwayslowfast-ship-it/Stormborn-games--939f2` repository,
+branch `main`. With a clean checkout of the release, run
+`python3 scripts/verify-production.py` after Netlify publishes.
+This compares the public service worker, homepage and offline entry point
+at https://stormborngames.netlify.app/ with the checkout, then reads the
+worldwide leaderboard. The check requires no account and writes no scores.
+The Android build is a separate check. Its success alone cannot verify the site.
 
 ## Asia expansion (1.0.13)
 
@@ -66,8 +83,8 @@ Use Rankings on the library screen to open:
   Cards contain timestamps, nickname, avatar, optional country, tag, audience,
   map IDs, difficulty, times, missed piece indexes, first-attempt status and
   assist counts. They are plaintext and self-reported. Validation checks
-  structure, not identity or honesty. There is no public server, live
-  worldwide board, remote revocation, anti-cheat verification or cloud backup.
+  structure only. Exchanged cards are independent of optional online
+  standings. Recipients keep their copies after you stop sharing.
   Clearing browser data or uninstalling can remove scores and saves.
 
 The daily map, difficulty and tray order are derived from the UTC day.

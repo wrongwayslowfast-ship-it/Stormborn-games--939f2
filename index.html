@@ -86,8 +86,11 @@ body[data-game=world] #map{aspect-ratio:1000/530}
    </div>
    <label>Ranking<select id="swCategory"></select></label>
    <label id="swVerify" hidden>Eligible scores<select id="swVerified"><option value="all">All accepted · includes offline</option><option value="timed">Server-timed only</option></select></label>
-   <p id="swRule"></p><div id="swTable" aria-live="polite"></div>
-   <p id="swNote"></p>
+   <p id="swRule"></p>
+   <div class="sw-top"><p id="swNote" role="status"></p>
+    <button id="swRefresh" hidden>Refresh standings</button>
+   </div>
+   <div id="swTable" aria-live="polite"></div>
    <details><summary>Scoring guide</summary><p>Times use active play from your first selection. An abandoned start counts as an attempt. Hint, Zoom to hint, Zoom to piece and automatic focus count as assistance. A miss belongs to the piece in your hand.</p>
    <p>Overall scores average the best result per map and difficulty. Pace compares your time with a target of 3, 4 or 5 seconds per piece on Easy, Normal or Hard. Small pieces add half a piece. Meeting the target earns 50 pace points. Faster times approach 100. Small pieces measure under 45 map units across their narrower side and large ones at least 90.</p>
    <p>Periods start at midnight UTC, weeks on Monday. Seasonal standings reset quarterly. Older records still appear in your passport. Detailed rankings start with new attempts. Exchanged results are unverified.</p></details>
@@ -108,7 +111,7 @@ body[data-game=world] #map{aspect-ratio:1000/530}
    </details>
   </section>
   <section id="swGroups" hidden>
-   <h3>Family tournament</h3><p>Create a code and share it privately. Each player joins with that code and exchanges a score card. Choose Private group in Rankings to compare this week’s scores or pick another period.</p>
+   <h3>Family tournament</h3><p>Share an invite code privately. To compete online, each player joins the group and enables sharing with Current private group. Compare scores under Online standings. For offline play, exchange score cards and choose Private group.</p>
    <div id="swGroupList"></div><label>Invite code<input id="swCode" maxlength="24" autocomplete="off"></label>
    <button id="swCreate">Create group</button> <button id="swJoin">Join group</button> <button id="swLeave">Leave</button>
    <details><summary>Optional online competition</summary>
@@ -393,7 +396,7 @@ const Sync=(()=>{
  const pending=p=>get('queue.'+p.id,[])
  const listeners=new Set()
  const notify=()=>listeners.forEach(fn=>fn())
- let status='',busy=false
+ let status='',refreshError='',inFlight=null
  async function call(c,data){
   const controller=new AbortController()
   const timer=setTimeout(()=>controller.abort(),12000)
@@ -427,30 +430,34 @@ const Sync=(()=>{
  }
  // A restored browser may have several game tabs receiving online at once.
  // The server also deduplicates for browsers without the Web Locks API.
- async function flush(){
-  if(!navigator.onLine||busy)return
-  if(navigator.locks)return navigator.locks.request('stormborn-queue',sendPending)
-  return sendPending()
+ function flush(){
+  if(inFlight)return inFlight
+  if(!navigator.onLine)return Promise.resolve()
+  const sending=navigator.locks?navigator.locks.request('stormborn-queue',sendPending):sendPending()
+  inFlight=sending.finally(()=>{inFlight=null;notify()})
+  return inFlight
  }
  async function sendPending(){
-  if(busy||!navigator.onLine)return
-  busy=true
+  if(!navigator.onLine)return
   status=''
-  try{
-   for(const p of profiles){
+  for(const p of profiles){
+   // Keep attempts in order per player. A failed host must not block other profiles.
+   try{
     const c=settings(p)
     if(!audience(p,c))continue
     for(const run of pending(p)){
      if(run.consent!==c.consent||settings(p)?.consent!==c.consent)break
      const name=[p.avatar,p.name,p.country].filter(Boolean).join(' ')
      const response=await call(c,{action:'finish',run,name})
+     if(settings(p)?.consent!==c.consent)break
      if(!['timed','community','duplicate','rejected'].includes(response))throw Error()
      if(response==='rejected')put('rejected.'+p.id,get('rejected.'+p.id,0)+1)
      put('queue.'+p.id,pending(p).filter(x=>x.uid!==run.uid))
     }
+   }catch{
+    if(p.id===player.id)status='Sync paused. Will retry automatically.'
    }
-  }catch{status='Sync paused. Will retry automatically.'}
-  finally{busy=false;notify()}
+  }
  }
  function cached(f){
   const c=settings()
@@ -461,6 +468,9 @@ const Sync=(()=>{
   const c=settings(),ticket=++sequence
   if(!audience(player,c)||!navigator.onLine)return
   try{
+   // Reconnection can take longer than a fixed refresh delay.
+   if(inFlight)await inFlight
+   if(ticket!==sequence||settings()?.consent!==c.consent||!navigator.onLine)return
    const data=await call(c,{action:'rank',filter:f})
    if(!Array.isArray(data?.results)||!Number.isFinite(data.at)||settings()?.consent!==c.consent||
       !data.results.every(r=>typeof r?.name==='string'&&r.name.length<=40&&Number.isFinite(r.value)))throw Error()
@@ -475,8 +485,11 @@ const Sync=(()=>{
     localStorage.removeItem(last.key);bytes-=last.length
    }
    if(bytes>300000||!put(name,data))throw Error()
-   status=''
-  }catch{status='Cannot refresh. Showing saved standings if available.'}
+   refreshError=''
+  }catch{
+   if(ticket!==sequence||settings()?.consent!==c.consent)return
+   refreshError='Cannot refresh. Showing saved standings if available.'
+  }
   notify()
  }
  function configure(url,scope){
@@ -489,6 +502,8 @@ const Sync=(()=>{
   notify()
  }
  function disable(){
+  sequence++
+  refreshError=''
   put('sync.'+player.id,null);put('queue.'+player.id,[])
   for(const key of Object.keys(localStorage))if(key.startsWith('sw.cache.'+player.id+'.'))localStorage.removeItem(key)
   status='Sharing off.'
@@ -500,7 +515,7 @@ const Sync=(()=>{
  }
  addEventListener('online',flush);addEventListener('offline',notify)
  setInterval(()=>{if(profiles.some(p=>pending(p).length))flush()},60000)
- return {start,event,finish,settings,configure,disable,withdraw,refresh,cached,flush,pending,listeners,info:()=>status}
+ return {start,event,finish,settings,configure,disable,withdraw,refresh,cached,flush,pending,listeners,info:()=>[status,refreshError].filter(Boolean).join(' ')}
 })()
 </script><!-- /league --><script>/* Stormborn Gaming Engine 1.2.0 — standalone, no dependencies. */
 (function(root){
@@ -1107,7 +1122,7 @@ if(building){
   const g=group(el('Map'),title)
   for(const k of collections[id])option(g,maps.get(k).title+(k===id?' board':''),k)
  }
- let filter=null, refreshTimer
+ let filter=null, refreshTimer, refreshing=false
  function rank(fetchNew=true){
   const n=Number(val('Category')), map=val('Map'), scope=val('Scope')
   const filtered=map==='!earth'?SRE.worldMaps(maps):new Map([...maps].filter(([id,m])=>!map||id===map||'@'+m.region===map))
@@ -1130,6 +1145,8 @@ if(building){
   if(map==='!earth')text('Rule',n===23?'Percentage of the 197 countries placed.':n===19?'Unique countries placed.':'Placement results only. Each country counts as one piece. Difficulty and replay awards do not apply.')
   const online=scope==='online'
   el('Verify').hidden=!online
+  el('Refresh').hidden=!online||!Sync.settings()
+  el('Refresh').disabled=refreshing||!navigator.onLine
   filter=online?{map,mode,period:val('Period'),n,timed:val('Verified')==='timed'}:null
   const cache=online?Sync.cached(filter):null
   if(online){
@@ -1146,7 +1163,9 @@ if(building){
   if(online){
    const c=Sync.settings()
    if(!cache)table.textContent=c?'No cached standings for these filters.':'Enable optional sharing in Groups to see online rankings.'
-   text('Note',(!c?'Sharing off':c.scope==='world'?'Worldwide':'Private group')+' · '+(cache?'Last sync '+new Date(cache.at).toLocaleString():'Never synced')+(navigator.onLine?'':' · offline'))
+   const pending=Sync.pending(player).length
+   text('Note',(!c?'Sharing off':c.scope==='world'?'Worldwide':'Private group')+' · '+(cache?'Last sync '+new Date(cache.at).toLocaleString():'Never synced')+
+    (pending?' · '+pending+' pending':'')+(navigator.onLine?'':' · offline')+(c&&navigator.onLine?' '+Sync.info():''))
    return
   }
   text('Note',scope==='world'?'Your results and manually exchanged cards only. No live global placement.':
@@ -1209,11 +1228,14 @@ if(building){
  for(const action of ['Create','Join','Leave'])click(action,safe(()=>{
   const next=action==='Create'?uid():action==='Join'?val('Code').trim().toLowerCase():''
   if(action==='Join'&&!/^[a-f0-9]{24}$/.test(next))return msg('Enter the 24-character invite code.')
-  if(code()&&code()!==next&&!confirm('Leave your current group? Imported cards for this group will be cleared on this profile.'))return
-  if(code()&&code()!==next)save(key('group'),[])
   if(Sync.settings()?.scope===code()&&next!==code())return msg('Stop group sharing before changing groups.')
-  player.group=next;save('profiles',profiles);groupInfo()
-  msg(next?'Choose Private group in Rankings to see the tournament.':'Group left.')
+  if(code()&&code()!==next&&!confirm('Leave your current group? Imported cards for this group will be cleared on this profile.'))return
+  const previous=code()&&code()!==next?key('group'):null
+  save('profiles',profiles.map(p=>p===player?{...p,group:next}:p))
+  player.group=next;groupInfo()
+  if(previous)save(previous,[])
+  if(!Sync.settings())el('Share').value=next?'group':'world'
+  msg(!next?'Group left.':Sync.settings()?.scope==='world'?'You are still sharing worldwide. Stop sharing before switching to the group.':'Group ready. Use Online standings for shared scores or Private group for cards.')
  }))
  const audience=()=>val('Audience')==='world'?'world':code()
  el('Audience').onchange=()=>{el('Card').value=''}
@@ -1246,6 +1268,9 @@ if(building){
  }))
  function health(){
   const c=Sync.settings()
+  if(!c&&el('Share').disabled&&code())el('Share').value='group'
+  el('Share').disabled=el('Host').disabled=!!c
+  el('Sync').disabled=refreshing||!navigator.onLine
   text('Health',(c?'Sharing · '+(c.scope==='world'?'World':'Group'):'Sharing off')+' · '+Sync.pending(player).length+' pending · '+get('rejected.'+player.id,0)+' declined. '+Sync.info())
   if(filter)rank(false)
  }
@@ -1257,7 +1282,8 @@ if(building){
   const scope=val('Share')==='world'?'world':code()
   if(!scope)return msg('Create or join a group first.')
   const url=new URL(val('Host'))
-  if(confirm('Send future results and your profile to '+url.origin+' for '+val('Share')+' competition?')){
+  const target=scope==='world'?'worldwide standings':'your current private group'
+  if(confirm('Send future results and your profile to '+url.origin+' for '+target+'?')){
    Sync.configure(url.origin,scope);msg('Choose Online standings in Rankings.')
   }
  }))
@@ -1266,7 +1292,22 @@ if(building){
   if(!Sync.settings()||!confirm('Delete this player’s scores from the selected online board?'))return
   try{await Sync.withdraw();msg('Online scores removed.')}catch{msg('Could not remove scores. Check your connection and retry.')}
  })
- click('Sync',async()=>{await Sync.flush();if(filter)await Sync.refresh(filter);health()})
+ async function syncNow(){
+  if(refreshing||!navigator.onLine)return
+  clearTimeout(refreshTimer)
+  refreshing=true
+  el('Refresh').disabled=el('Sync').disabled=true
+  text('Refresh','Refreshing…')
+  try{await Sync.flush();if(filter)await Sync.refresh(filter)}
+  finally{
+   refreshing=false
+   el('Sync').disabled=false
+   text('Refresh','Refresh standings')
+   health()
+  }
+ }
+ click('Sync',syncNow)
+ click('Refresh',syncNow)
  click('Backup',safe(()=>{el('Data').value=Backup.prepare();msg('Backup ready. Save the file or copy the text somewhere private.')}))
  click('SaveFile',safe(()=>{
   const a=document.createElement('a')
@@ -1281,7 +1322,7 @@ if(building){
  })
  el('File').onchange=async()=>{const f=el('File').files[0];if(f)el('Data').value=await f.text()}
  click('Restore',safe(()=>Backup.restore(val('Data'),maps)))
- addEventListener('online',()=>{if(filter)setTimeout(()=>rank(),1000)})
+ addEventListener('online',()=>{if(filter)rank()})
  health()
  if(profiles.some(p=>Sync.pending(p).length))Sync.flush()
  refresh()

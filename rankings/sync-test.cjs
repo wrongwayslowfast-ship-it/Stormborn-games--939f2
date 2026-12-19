@@ -11,6 +11,8 @@ const server=require('http').createServer(async(req,res)=>{
   for await(const chunk of req)raw+=chunk
   try{
    const q=JSON.parse(raw)
+   // Model a slow connection. The open board must wait for the queued finish.
+   if(q.action==='finish'&&!accepted)await new Promise(resolve=>setTimeout(resolve,1500))
    const result=await handle(db,q)
    if(q.action==='finish'){submissions++;if(result!=='duplicate')accepted++}
    res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(result))
@@ -64,8 +66,13 @@ const server=require('http').createServer(async(req,res)=>{
   assert.equal(submissions,0)
   const other=await browser.newPage()
   await other.goto(url+'/?rankings=1')
+  await other.selectOption('#swScope','online')
+  await other.waitForFunction(()=>document.querySelector('#swNote').textContent.includes('1 pending'))
   await browser.setOffline(false)
   await p.waitForFunction(()=>Sync.pending(League.player).length===0)
+  await other.waitForSelector('#swTable .sw-row')
+  assert.doesNotMatch(await other.innerText('#swNote'),/pending|offline/)
+  await other.close()
   assert.equal(accepted,1);assert.equal(submissions,1)
   await rankings()
   await p.selectOption('#swScope','online')

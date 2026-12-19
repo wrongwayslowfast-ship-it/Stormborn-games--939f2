@@ -13,8 +13,11 @@
    </div>
    <label>Ranking<select id="swCategory"></select></label>
    <label id="swVerify" hidden>Eligible scores<select id="swVerified"><option value="all">All accepted · includes offline</option><option value="timed">Server-timed only</option></select></label>
-   <p id="swRule"></p><div id="swTable" aria-live="polite"></div>
-   <p id="swNote"></p>
+   <p id="swRule"></p>
+   <div class="sw-top"><p id="swNote" role="status"></p>
+    <button id="swRefresh" hidden>Refresh standings</button>
+   </div>
+   <div id="swTable" aria-live="polite"></div>
    <details><summary>Scoring guide</summary><p>Times use active play from your first selection. An abandoned start counts as an attempt. Hint, Zoom to hint, Zoom to piece and automatic focus count as assistance. A miss belongs to the piece in your hand.</p>
    <p>Overall scores average the best result per map and difficulty. Pace compares your time with a target of 3, 4 or 5 seconds per piece on Easy, Normal or Hard. Small pieces add half a piece. Meeting the target earns 50 pace points. Faster times approach 100. Small pieces measure under 45 map units across their narrower side and large ones at least 90.</p>
    <p>Periods start at midnight UTC, weeks on Monday. Seasonal standings reset quarterly. Older records still appear in your passport. Detailed rankings start with new attempts. Exchanged results are unverified.</p></details>
@@ -35,7 +38,7 @@
    </details>
   </section>
   <section id="swGroups" hidden>
-   <h3>Family tournament</h3><p>Create a code and share it privately. Each player joins with that code and exchanges a score card. Choose Private group in Rankings to compare this week’s scores or pick another period.</p>
+   <h3>Family tournament</h3><p>Share an invite code privately. To compete online, each player joins the group and enables sharing with Current private group. Compare scores under Online standings. For offline play, exchange score cards and choose Private group.</p>
    <div id="swGroupList"></div><label>Invite code<input id="swCode" maxlength="24" autocomplete="off"></label>
    <button id="swCreate">Create group</button> <button id="swJoin">Join group</button> <button id="swLeave">Leave</button>
    <details><summary>Optional online competition</summary>

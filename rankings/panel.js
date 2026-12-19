@@ -98,7 +98,7 @@
   const g=group(el('Map'),title)
   for(const k of collections[id])option(g,maps.get(k).title+(k===id?' board':''),k)
  }
- let filter=null, refreshTimer
+ let filter=null, refreshTimer, refreshing=false
  function rank(fetchNew=true){
   const n=Number(val('Category')), map=val('Map'), scope=val('Scope')
   const filtered=map==='!earth'?SRE.worldMaps(maps):new Map([...maps].filter(([id,m])=>!map||id===map||'@'+m.region===map))
@@ -121,6 +121,8 @@
   if(map==='!earth')text('Rule',n===23?'Percentage of the 197 countries placed.':n===19?'Unique countries placed.':'Placement results only. Each country counts as one piece. Difficulty and replay awards do not apply.')
   const online=scope==='online'
   el('Verify').hidden=!online
+  el('Refresh').hidden=!online||!Sync.settings()
+  el('Refresh').disabled=refreshing||!navigator.onLine
   filter=online?{map,mode,period:val('Period'),n,timed:val('Verified')==='timed'}:null
   const cache=online?Sync.cached(filter):null
   if(online){
@@ -137,7 +139,9 @@
   if(online){
    const c=Sync.settings()
    if(!cache)table.textContent=c?'No cached standings for these filters.':'Enable optional sharing in Groups to see online rankings.'
-   text('Note',(!c?'Sharing off':c.scope==='world'?'Worldwide':'Private group')+' · '+(cache?'Last sync '+new Date(cache.at).toLocaleString():'Never synced')+(navigator.onLine?'':' · offline'))
+   const pending=Sync.pending(player).length
+   text('Note',(!c?'Sharing off':c.scope==='world'?'Worldwide':'Private group')+' · '+(cache?'Last sync '+new Date(cache.at).toLocaleString():'Never synced')+
+    (pending?' · '+pending+' pending':'')+(navigator.onLine?'':' · offline')+(c&&navigator.onLine?' '+Sync.info():''))
    return
   }
   text('Note',scope==='world'?'Your results and manually exchanged cards only. No live global placement.':
@@ -200,11 +204,14 @@
  for(const action of ['Create','Join','Leave'])click(action,safe(()=>{
   const next=action==='Create'?uid():action==='Join'?val('Code').trim().toLowerCase():''
   if(action==='Join'&&!/^[a-f0-9]{24}$/.test(next))return msg('Enter the 24-character invite code.')
-  if(code()&&code()!==next&&!confirm('Leave your current group? Imported cards for this group will be cleared on this profile.'))return
-  if(code()&&code()!==next)save(key('group'),[])
   if(Sync.settings()?.scope===code()&&next!==code())return msg('Stop group sharing before changing groups.')
-  player.group=next;save('profiles',profiles);groupInfo()
-  msg(next?'Choose Private group in Rankings to see the tournament.':'Group left.')
+  if(code()&&code()!==next&&!confirm('Leave your current group? Imported cards for this group will be cleared on this profile.'))return
+  const previous=code()&&code()!==next?key('group'):null
+  save('profiles',profiles.map(p=>p===player?{...p,group:next}:p))
+  player.group=next;groupInfo()
+  if(previous)save(previous,[])
+  if(!Sync.settings())el('Share').value=next?'group':'world'
+  msg(!next?'Group left.':Sync.settings()?.scope==='world'?'You are still sharing worldwide. Stop sharing before switching to the group.':'Group ready. Use Online standings for shared scores or Private group for cards.')
  }))
  const audience=()=>val('Audience')==='world'?'world':code()
  el('Audience').onchange=()=>{el('Card').value=''}
@@ -237,6 +244,9 @@
  }))
  function health(){
   const c=Sync.settings()
+  if(!c&&el('Share').disabled&&code())el('Share').value='group'
+  el('Share').disabled=el('Host').disabled=!!c
+  el('Sync').disabled=refreshing||!navigator.onLine
   text('Health',(c?'Sharing · '+(c.scope==='world'?'World':'Group'):'Sharing off')+' · '+Sync.pending(player).length+' pending · '+get('rejected.'+player.id,0)+' declined. '+Sync.info())
   if(filter)rank(false)
  }
@@ -248,7 +258,8 @@
   const scope=val('Share')==='world'?'world':code()
   if(!scope)return msg('Create or join a group first.')
   const url=new URL(val('Host'))
-  if(confirm('Send future results and your profile to '+url.origin+' for '+val('Share')+' competition?')){
+  const target=scope==='world'?'worldwide standings':'your current private group'
+  if(confirm('Send future results and your profile to '+url.origin+' for '+target+'?')){
    Sync.configure(url.origin,scope);msg('Choose Online standings in Rankings.')
   }
  }))
@@ -257,7 +268,22 @@
   if(!Sync.settings()||!confirm('Delete this player’s scores from the selected online board?'))return
   try{await Sync.withdraw();msg('Online scores removed.')}catch{msg('Could not remove scores. Check your connection and retry.')}
  })
- click('Sync',async()=>{await Sync.flush();if(filter)await Sync.refresh(filter);health()})
+ async function syncNow(){
+  if(refreshing||!navigator.onLine)return
+  clearTimeout(refreshTimer)
+  refreshing=true
+  el('Refresh').disabled=el('Sync').disabled=true
+  text('Refresh','Refreshing…')
+  try{await Sync.flush();if(filter)await Sync.refresh(filter)}
+  finally{
+   refreshing=false
+   el('Sync').disabled=false
+   text('Refresh','Refresh standings')
+   health()
+  }
+ }
+ click('Sync',syncNow)
+ click('Refresh',syncNow)
  click('Backup',safe(()=>{el('Data').value=Backup.prepare();msg('Backup ready. Save the file or copy the text somewhere private.')}))
  click('SaveFile',safe(()=>{
   const a=document.createElement('a')
@@ -272,7 +298,7 @@
  })
  el('File').onchange=async()=>{const f=el('File').files[0];if(f)el('Data').value=await f.text()}
  click('Restore',safe(()=>Backup.restore(val('Data'),maps)))
- addEventListener('online',()=>{if(filter)setTimeout(()=>rank(),1000)})
+ addEventListener('online',()=>{if(filter)rank()})
  health()
  if(profiles.some(p=>Sync.pending(p).length))Sync.flush()
  refresh()

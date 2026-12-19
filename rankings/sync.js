@@ -7,7 +7,7 @@ const Sync=(()=>{
  const pending=p=>get('queue.'+p.id,[])
  const listeners=new Set()
  const notify=()=>listeners.forEach(fn=>fn())
- let status='',busy=false
+ let status='',refreshError='',inFlight=null
  async function call(c,data){
   const controller=new AbortController()
   const timer=setTimeout(()=>controller.abort(),12000)
@@ -41,30 +41,34 @@ const Sync=(()=>{
  }
  // A restored browser may have several game tabs receiving online at once.
  // The server also deduplicates for browsers without the Web Locks API.
- async function flush(){
-  if(!navigator.onLine||busy)return
-  if(navigator.locks)return navigator.locks.request('stormborn-queue',sendPending)
-  return sendPending()
+ function flush(){
+  if(inFlight)return inFlight
+  if(!navigator.onLine)return Promise.resolve()
+  const sending=navigator.locks?navigator.locks.request('stormborn-queue',sendPending):sendPending()
+  inFlight=sending.finally(()=>{inFlight=null;notify()})
+  return inFlight
  }
  async function sendPending(){
-  if(busy||!navigator.onLine)return
-  busy=true
+  if(!navigator.onLine)return
   status=''
-  try{
-   for(const p of profiles){
+  for(const p of profiles){
+   // Keep attempts in order per player. A failed host must not block other profiles.
+   try{
     const c=settings(p)
     if(!audience(p,c))continue
     for(const run of pending(p)){
      if(run.consent!==c.consent||settings(p)?.consent!==c.consent)break
      const name=[p.avatar,p.name,p.country].filter(Boolean).join(' ')
      const response=await call(c,{action:'finish',run,name})
+     if(settings(p)?.consent!==c.consent)break
      if(!['timed','community','duplicate','rejected'].includes(response))throw Error()
      if(response==='rejected')put('rejected.'+p.id,get('rejected.'+p.id,0)+1)
      put('queue.'+p.id,pending(p).filter(x=>x.uid!==run.uid))
     }
+   }catch{
+    if(p.id===player.id)status='Sync paused. Will retry automatically.'
    }
-  }catch{status='Sync paused. Will retry automatically.'}
-  finally{busy=false;notify()}
+  }
  }
  function cached(f){
   const c=settings()
@@ -75,6 +79,9 @@ const Sync=(()=>{
   const c=settings(),ticket=++sequence
   if(!audience(player,c)||!navigator.onLine)return
   try{
+   // Reconnection can take longer than a fixed refresh delay.
+   if(inFlight)await inFlight
+   if(ticket!==sequence||settings()?.consent!==c.consent||!navigator.onLine)return
    const data=await call(c,{action:'rank',filter:f})
    if(!Array.isArray(data?.results)||!Number.isFinite(data.at)||settings()?.consent!==c.consent||
       !data.results.every(r=>typeof r?.name==='string'&&r.name.length<=40&&Number.isFinite(r.value)))throw Error()
@@ -89,8 +96,11 @@ const Sync=(()=>{
     localStorage.removeItem(last.key);bytes-=last.length
    }
    if(bytes>300000||!put(name,data))throw Error()
-   status=''
-  }catch{status='Cannot refresh. Showing saved standings if available.'}
+   refreshError=''
+  }catch{
+   if(ticket!==sequence||settings()?.consent!==c.consent)return
+   refreshError='Cannot refresh. Showing saved standings if available.'
+  }
   notify()
  }
  function configure(url,scope){
@@ -103,6 +113,8 @@ const Sync=(()=>{
   notify()
  }
  function disable(){
+  sequence++
+  refreshError=''
   put('sync.'+player.id,null);put('queue.'+player.id,[])
   for(const key of Object.keys(localStorage))if(key.startsWith('sw.cache.'+player.id+'.'))localStorage.removeItem(key)
   status='Sharing off.'
@@ -114,5 +126,5 @@ const Sync=(()=>{
  }
  addEventListener('online',flush);addEventListener('offline',notify)
  setInterval(()=>{if(profiles.some(p=>pending(p).length))flush()},60000)
- return {start,event,finish,settings,configure,disable,withdraw,refresh,cached,flush,pending,listeners,info:()=>status}
+ return {start,event,finish,settings,configure,disable,withdraw,refresh,cached,flush,pending,listeners,info:()=>[status,refreshError].filter(Boolean).join(' ')}
 })()
