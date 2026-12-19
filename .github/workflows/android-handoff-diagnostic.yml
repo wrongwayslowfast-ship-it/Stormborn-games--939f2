@@ -1,0 +1,45 @@
+name: Diagnose installed Android handoff
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/android-handoff-diagnostic.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native-handoff:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Stormborn-Worlds-v1.3.0-verified-update
+          run-id: 50504999226
+          github-token: ${{ github.token }}
+          path: /tmp/worlds-apk
+      - name: Inspect the production association
+        run: |
+          curl --fail --silent --show-error --max-time 30 -D /tmp/association-headers.txt https://stormborngames.netlify.app/.well-known/assetlinks.json -o /tmp/live-assetlinks.json
+          cat /tmp/association-headers.txt
+          python3 - <<'PY'
+          import json
+          live=json.load(open('/tmp/live-assetlinks.json'))
+          expected=json.load(open('android-links/assetlinks.json'))[0]['target']
+          assert any(x.get('target')==expected and 'delegate_permission/common.handle_all_urls' in x.get('relation',[]) for x in live), 'Production association does not match installed signing identity'
+          print('Production association matches APK signing identity')
+          PY
+      - name: Enable hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Test existing signed APK on Android
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash scripts/diagnose-android-handoff.sh
