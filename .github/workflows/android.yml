@@ -89,6 +89,8 @@ jobs:
               <category android:name="android.intent.category.DEFAULT" />
               <category android:name="android.intent.category.BROWSABLE" />
               <data android:scheme="https" android:host="stormborngames.netlify.app" android:path="/app-link" />
+              <!-- Android domain verification expects both schemes. The app accepts restore secrets only over HTTPS URLs. -->
+              <data android:scheme="http" android:host="stormborngames.netlify.app" android:path="/app-link" />
           </intent-filter>'''
           assert '</activity>' in xml
           xml=xml.replace('</activity>',link+'</activity>',1)
@@ -117,6 +119,8 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree "$APK" AndroidManifest.xml > "$RUNNER_TEMP/apk-manifest.txt"
           grep -E 'android:allowBackup.*=\(type 0x12\)0x0$' "$RUNNER_TEMP/apk-manifest.txt"
           grep -F 'android:dataExtractionRules' "$RUNNER_TEMP/apk-manifest.txt"
+          grep -E 'android:scheme.*="http"' "$RUNNER_TEMP/apk-manifest.txt"
+          grep -E 'android:scheme.*="https"' "$RUNNER_TEMP/apk-manifest.txt"
           grep -F 'stormborngames.netlify.app' "$RUNNER_TEMP/apk-manifest.txt"
           grep -F '/app-link' "$RUNNER_TEMP/apk-manifest.txt"
           unzip -p "$APK" assets/capacitor.plugins.json | node -e 'const p=JSON.parse(require("node:fs").readFileSync(0,"utf8"));if(!p.some(x=>x.pkg==="@capacitor/app"&&x.classpath==="com.capacitorjs.plugins.app.AppPlugin"))process.exit(1)'

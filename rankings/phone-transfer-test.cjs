@@ -76,6 +76,8 @@ const domain='https://stormborngames.netlify.app', app='https://localhost'
   assert.equal(directLink,domain+'/app-link#restore='+clipboard)
   // Actual web-generated URI is delivered through the simulated native App plugin.
   await p.evaluate(url=>window.deliverAppLink({url}),directLink.replace('stormborngames.netlify.app','untrusted.invalid'))
+  await p.evaluate(url=>window.deliverAppLink({url}),directLink.replace('https://','http://'))
+  await p.evaluate(url=>window.deliverAppLink({url}),directLink.replace('/app-link','/restore-app.html'))
   assert.equal(logins.filter(x=>x==='redeem').length,0)
   await p.evaluate(url=>window.deliverAppLink({url}),directLink)
   await p.waitForFunction(()=>document.getElementById('swTransferStatus').textContent.includes('cancelled'))
