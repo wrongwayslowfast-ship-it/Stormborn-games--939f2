@@ -48,7 +48,7 @@ jobs:
           npm install --save-exact @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npx cap init "Stormborn Worlds" com.stormborn.worldpuzzles --web-dir www
           npx cap add android
-          sed -i 's/versionCode 1/versionCode 114/;s/versionName "1.0"/versionName "1.0.13"/' android/app/build.gradle
+          sed -i 's/versionCode 1/versionCode 115/;s/versionName "1.0"/versionName "1.0.14"/' android/app/build.gradle
           npx cap sync android
           cd android
           ./gradlew assembleDebug bundleRelease
@@ -58,15 +58,15 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK"
           unzip -t "$APK" | tail -1
-          cp "$APK" "$RUNNER_TEMP/Stormborn-Worlds-v1.0.13-test1.apk"
+          cp "$APK" "$RUNNER_TEMP/Stormborn-Worlds-v1.0.14-test1.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: Stormborn-Worlds-v1.0.13-verified-test1
-          path: ${{ runner.temp }}/Stormborn-Worlds-v1.0.13-test1.apk
+          name: Stormborn-Worlds-v1.0.14-verified-test1
+          path: ${{ runner.temp }}/Stormborn-Worlds-v1.0.14-test1.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: Stormborn-World-Puzzles-v1.0.13-unsigned-AAB
+          name: Stormborn-World-Puzzles-v1.0.14-unsigned-AAB
           path: /tmp/stormborn-app/android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
 
