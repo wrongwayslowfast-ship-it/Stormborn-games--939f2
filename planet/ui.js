@@ -5,10 +5,7 @@
  const {tiers}=config
  const colors=['#88dfbc','#89ceff','#cca6ff','#ff96ac','#ffd078']
  const registry=new Map([['vn',{first:100001,last:100050,title:'Vietnam · Landscapes & living traditions',load:VietnamPack}],['usa',{first:110001,last:110050,title:'United States · Heritage & landscapes',load:()=>USHeritagePack(SGE.get('usa').names)}]])
- for(const country of Object.keys(GlobalHeritageEntries)){
-  const m=GlobalCollectionSlots.find(x=>x.country===country)
-  registry.set(country,{first:m.first,last:m.first+m.count-1,title:m.title+' · Regional heritage',load:()=>GlobalHeritagePack(country,SGE.get(country).names)})
- }
+
  const packs=new Map()
  function collection(key){
   if(!packs.has(key)){
