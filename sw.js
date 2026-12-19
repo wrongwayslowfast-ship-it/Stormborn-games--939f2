@@ -1,5 +1,5 @@
 // The game is a single HTML document. Never cache leaderboard requests.
-const version='stormborn-worlds-1.4.0'
+const version='stormborn-worlds-1.4.0-web-refresh-1'
 const game=new URL('index.html',self.registration.scope).href
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version)
@@ -13,6 +13,13 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 self.addEventListener('fetch',event=>{
  const url=new URL(event.request.url)
  if(event.request.mode==='navigate'&&[self.registration.scope,game].includes(url.origin+url.pathname)){
-  event.respondWith(caches.open(version).then(async c=>(await c.match(game))||fetch(event.request)))
+  event.respondWith((async()=>{
+   const c=await caches.open(version)
+   try{
+    const fresh=await fetch(event.request,{cache:'no-cache'})
+    if(fresh.ok){try{await c.put(game,fresh.clone())}catch{}return fresh}
+   }catch{}
+   return (await c.match(game))||Response.error()
+  })())
  }
 })
