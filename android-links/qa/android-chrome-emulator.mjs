@@ -77,6 +77,18 @@ try{
  },90000)
  web=await connect(page)
  await until('Restore page did not load',()=>web.eval("!!document.querySelector('#restoreSource')"))
+ if(process.env.WORLDS_QA_CUSTOM_TAB==='1'){
+  web.close()
+  shell('am','start','-n','com.stormborn.qa/.MainActivity')
+  const customPage=await until('Custom Tab did not open',async()=>{
+   const top=shell('dumpsys','activity','activities').split('\n').filter(l=>/topResumedActivity|mResumedActivity/.test(l)).join(' ')
+   if(!/CustomTabActivity/i.test(top))return false
+   return devPage(9222,u=>u.startsWith(site)&&u.includes('qa-customtab=1'))
+  },60000)
+  web=await connect(customPage)
+  await until('Custom Tab restore page did not load',()=>web.eval("!!document.querySelector('#restoreSource')"))
+  console.log('Confirmed actual Chrome Custom Tab, matching the embedded browser path.')
+ }
  await web.eval(`(()=>{
   const w=World.totals().s
   for(const name of ['usa','canada','mexico','singapore','vietnam']){
