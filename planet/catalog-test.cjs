@@ -24,7 +24,14 @@ for(const [k,t] of Economy.config.tiers.entries()){
 }
 console.log('Validated 197 unique countries, 50 distinct illustrations, metadata and 5 layouts')
 
-const usa=JSON.parse(fs.readFileSync('index.html','utf8').match(/SGE.register\((\{"id":"usa".*?\})\);/)[1])
+const html=fs.readFileSync('index.html','utf8')
+const usaMarker=html.indexOf("root.SGE.register({id:'usa'")
+assert(usaMarker>=0,'Missing US map registration')
+const usaStart=html.lastIndexOf('<script>',usaMarker)+8
+const usaEnd=html.indexOf('</script>',usaMarker)
+let usa
+vm.runInNewContext(html.slice(usaStart,usaEnd),{SGE:{register:map=>{usa=map}}})
+assert.equal(usa.id,'usa')
 const us=vm.runInNewContext(fs.readFileSync('planet/usa.js','utf8')+'\n;USHeritagePack(names)',{Economy,names:usa.names})
 assert.equal(us.length,50)
 assert.equal(new Set(us.map(i=>i.locations[0].region)).size,50)
