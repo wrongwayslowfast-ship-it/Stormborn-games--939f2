@@ -4,7 +4,7 @@
  const {config,inventory}=Economy
  const {tiers}=config
  const colors=['#88dfbc','#89ceff','#cca6ff','#ff96ac','#ffd078']
- const registry=new Map([['vn',{first:100001,last:100050,title:'Vietnam · Landscapes & living traditions',load:VietnamPack}]])
+ const registry=CountryCollections()
  const packs=new Map()
  function collection(key){
   if(!packs.has(key)){
@@ -23,7 +23,7 @@
  function findItem(id){
   for(const [key,meta] of registry)if(id>=meta.first&&id<=meta.last)return collection(key).find(i=>i.id===+id)
  }
- let pack='vn',tier=0,message='',screen='',selected=null
+ let pack=[...registry.keys()].find(k=>registry.get(k).country===query.get('country'))||registry.keys().next().value,tier=0,message='',screen='',selected=null
  const art=item=>'<svg class="art" viewBox="0 0 240 240" aria-label="'+item.name+'">'+postcard(item)+'</svg>'
  const buttons=[]
  function btn(label,fn,css='',disabled=false){
@@ -67,7 +67,7 @@
    Object.entries(World.game.geometry).filter(([id])=>id!=='canada').map(([id,p])=>'<path fill="'+(s.placed[id]?'#ffc971':'#67bac1')+'" stroke="#163a50" stroke-width=".8" d="'+p.d+'"/>').join('')+'</svg>'
   present('<div class="phero">'+globe+'<div>'+header('MY PLANET')+'<h2>World Builder</h2><p>'+placed.length+' / 197 countries placed · '+objects+' objects</p>'+
    (earned.length?btn(ready.length?'Place countries · '+ready.length:'Explore Earth',()=>goto('world'),'main'):'<p>Finish a country puzzle to unlock Earth.</p>')+
-   ' '+btn('Vietnam collection',()=>list(false))+'</div></div>'+nav(),scroll)
+   ' '+btn('Cultural collections',()=>list(false))+'</div></div>'+nav(),scroll)
  }
  function settings(){
   mount('SETTINGS',()=>btn(World.totals().s.preferences.hide?'Show object clusters':'Hide object clusters',()=>{
@@ -77,7 +77,7 @@
   '<p>Earn '+config.reward+' coins for each geography finish, including replays. Coins have no cash value. Only internal country maps unlock Earth pieces.</p>')
  }
  function choosePack(){
-  return '<div class="pbar">'+[...registry].map(([key,v])=>btn(v.title,()=>{pack=key;screen==='shop'?shop():list(false)},key===pack?'chosen':'')).join('')+'</div>'
+  return '<div class="pbar">'+[...registry].map(([key,v])=>btn(v.title,()=>{pack=key;screen==='shop'?shop():list(screen==='inventory')},key===pack?'chosen':'')).join('')+'</div>'
  }
  function shop(){
   screen='shop'
@@ -110,7 +110,7 @@
  }
  function story(item){
   return '<h3>'+item.name+'</h3><small>'+item.place+' · '+Economy.categories[item.category-1]+'</small><p>'+item.description+'</p><p>'+item.context+'</p><p>'+item.cultures.join(' · ')+'</p><p>Original illustration · '+item.type+'</p>'+
-    item.sources.map(url=>'<a href="'+url+'" rel="noopener noreferrer" target="_blank">Source · Vietnam tourism guide ↗</a>').join('')
+    item.sources.map(url=>'<a href="'+url+'" rel="noopener noreferrer" target="_blank">Source · Regional heritage ↗</a>').join('')
  }
  function puzzle(item,scroll=true){
   selected=null
@@ -164,9 +164,9 @@
    piece.onpointercancel=()=>{start=null;ghost?.remove();ghost=null}
   }
  }
- function myWorld(country=query.get('country')||'vietnam',region=null,toPlace=null){
+ function myWorld(country=query.get('country')||registry.get(pack).country,region=null,toPlace=null){
   const {s,earned,placed}=World.totals()
-  if(!World.names[country])country='vietnam'
+  if(!World.names[country])country=registry.get(pack).country
   const g=SGE.get(country)
   const objects=Object.keys(s.items).filter(id=>s.items[id].location?.country===country).map(findItem).filter(Boolean)
   const inRegion=id=>objects.filter(i=>s.items[i.id].location.region===id)

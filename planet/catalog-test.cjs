@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const Economy=require('./economy.js')
-const {items,art}=vm.runInNewContext(['vietnam','art'].map(n=>fs.readFileSync('planet/'+n+'.js','utf8')).join('\n')+'\n;({items:VietnamPack(),art:postcard})',{Economy})
+const {items,us,registry,art}=vm.runInNewContext(['vietnam','collections','art'].map(n=>fs.readFileSync('planet/'+n+'.js','utf8')).join('\n')+'\n;({items:VietnamPack(),us:UnitedStatesPack(),registry:CountryCollections(),art:postcard})',{Economy})
 const rows=JSON.parse(fs.readFileSync('rankings/catalog.json'))
 const atlas=JSON.parse(fs.readFileSync('planet/atlas.json'))
 assert.equal(Object.keys(atlas.geometry).length,197)
@@ -23,3 +23,28 @@ for(const [k,t] of Economy.config.tiers.entries()){
  }
 }
 console.log('Validated 197 unique countries, 50 distinct illustrations, metadata and 5 layouts')
+
+const usNames=Object.fromEntries([...fs.readFileSync('index.html','utf8').match(/const names=\{AL:'Alabama'[^}]+\}/)[0].matchAll(/([A-Z]{2}):'([^']+)'/g)].map(m=>[m[1],m[2]]))
+assert.equal(registry.size,2)
+assert.equal(us.length,50)
+assert.equal(new Set([...items,...us].map(i=>i.id)).size,100)
+assert.equal(new Set(us.map(i=>i.locations[0].region)).size,50)
+assert.equal(new Set(us.map(art)).size,50)
+for(const [tier,t] of Economy.config.tiers.entries()){
+ const group=us.filter(i=>i.tier===tier);assert.equal(group.length,10)
+ for(const i of group){
+  assert.equal(i.rows*i.cols,t.count);assert(usNames[i.locations[0].region])
+  assert(i.cultures.length&&i.description&&Economy.categories[i.category-1])
+  assert.equal(new URL(i.sources[0]).hostname,'www.nps.gov')
+  assert(!/undefined|NaN/.test(art(i)))
+ }
+}
+const existing=Economy.empty()
+Economy.earn(existing,'vietnam','legacy',true)
+const old=items[0];Economy.buy(existing,items.filter(i=>i.tier===0),0,existing.revision,()=>0)
+const oldBefore=JSON.stringify(existing.items[old.id])
+Economy.earn(existing,'usa','new',true)
+Economy.buy(existing,us.filter(i=>i.tier===0),0,existing.revision,()=>0)
+assert.equal(JSON.stringify(existing.items[old.id]),oldBefore)
+Economy.validate(existing)
+console.log('Validated US 50 states, five tiers, 100 unique IDs, distinct SVGs and existing Vietnam inventory compatibility')

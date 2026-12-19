@@ -1,5 +1,6 @@
 // Original layered postcard illustrations. A single viewBox is cropped into live tiles.
 function postcard(item){
+ if(item.art.startsWith('regional:'))return regionalPostcard(item)
  const ink='#143047',jade='#167977',sea='#46b7b0',gold='#ffc45f',red='#d85440',cream='#fff3cd',green='#98b95a'
  const a=item.art, seed=item.id%100
  const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
@@ -75,4 +76,67 @@ function postcard(item){
  p('M0 133L45 77L78 101L150 65L185 113L225 80L240 124V200H0Z',jade)+rect(0,148,240,92,sea)+
  repeat(31,i=>line('M'+((i*41+seed*3)%229)+' '+(151+i*37%87)+'h'+(8+i%6*3),i%2?cream:jade,1.8))+
  frames[a]()+line('M4 4H236V236H4Z',cream,3)+repeat(9,i=>circle(12+27*i,226,2+i%3,gold))
+}
+
+// Symbolic, original regional postcards. No claim of photographic or exact architectural accuracy.
+// Preserve the existing Vietnam renderer byte-for-byte for previously released puzzle pieces.
+function regionalPostcard(item){
+ const seed=item.id%100, palettes=[
+ ['#b9dbe7','#29485b','#a6bd8e','#f4c36b','#f5eee0'],['#ead4b9','#633d35','#bc7859','#e6ac6f','#fff1d5'],
+ ['#bdcde0','#263d61','#719d9d','#efa85d','#e9edf7'],['#bcdcc2','#30594c','#84a570','#d8ba69','#f7e8cf'],
+ ['#f0cbb9','#57486b','#b18c96','#ffce78','#fff6e2']]
+ const [sky,ink,land,gold,paper]=palettes[seed%palettes.length]
+ const r=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>'
+ const c=(x,y,rad,f)=>'<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+f+'"/>'
+ const p=(d,f)=>'<path d="'+d+'" fill="'+f+'"/>'
+ const l=(d,f=ink,w=4)=>'<path d="'+d+'" fill="none" stroke="'+f+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>'
+ const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+ const trees=seq(6,i=>r(20+i*39,133,5,61,ink)+p('M'+(4+i*39)+' 147l18 -59 18 59Z',land))
+ const house=r(55,91,130,83,paper)+p('M44 91L120 48L196 91Z',ink)+seq(3,i=>r(66+45*i,109,22,35,land))+r(111,132,20,42,ink)
+ const mountain=p('M0 184L65 105L111 143L164 44L240 169V210H0Z',ink)+p('M164 44L130 99L164 85L192 104Z',paper)
+ const water=r(0,161,240,60,land)+seq(9,i=>l('M'+((i*47+seed)%190)+' '+(166+i*6)+'h35',paper,2))
+ const bridge=l('M11 158Q120 33 229 158',ink,12)+l('M0 155H240',ink,9)+seq(8,i=>l('M'+(23+i*28)+' 155v-'+Math.round(10+50*Math.sin(i*Math.PI/7)),ink,3))
+ const motif=item.art.slice(9)
+ let shape
+ switch(motif){
+ case 'bridge':shape=water+bridge;break
+ case 'glacier':shape=mountain+p('M0 184L88 113L122 138L164 96L240 170V220H0Z',paper)+seq(6,i=>l('M'+(30+i*32)+' 169l15 -30',land,3));break
+ case 'canyon':shape=p('M0 77L70 97L102 143L139 130L166 97L240 71V221H0Z',ink)+seq(5,i=>l('M0 '+(93+i*23)+'L67 '+(110+i*20)+'L105 '+(148+i*10)+'L145 '+(146+i*12)+'L178 '+(109+i*20)+'L240 '+(86+i*23),i%2?gold:land,8))+l('M108 213Q78 181 130 162',paper,6);break
+ case 'spring':shape=water+seq(5,i=>'<ellipse cx="120" cy="166" rx="'+(105-i*19)+'" ry="'+(34-i*5)+'" fill="'+[ink,gold,land,paper,sky][i]+'"/>')+seq(3,i=>l('M'+(93+i*27)+' 139q-9 -18 0 -30t0 -29',paper,3));break
+ case 'redwood':case 'forest':shape=seq(7,i=>r(i*38+4,46+(i%3)*13,16,174,ink)+p('M'+(i*38-17)+' 95l29 -80 29 80Z',land))+p('M0 207Q120 170 240 211V221H0Z',gold);break
+ case 'dunes':shape=seq(5,i=>p('M0 '+(123+i*16)+'Q'+(48+i*12)+' '+(43+i*19)+' 240 '+(147+i*14)+'V221H0Z',i%2?land:gold));break
+ case 'house':shape=house;break
+ case 'hall':shape=r(35,91,170,90,paper)+p('M25 91L120 43L215 91Z',ink)+seq(5,i=>r(45+i*35,100,12,76,ink))+r(29,179,182,10,gold);break
+ case 'gator':shape=water+p('M30 151Q65 116 127 144L205 130L229 155L174 164L130 168L61 166L18 189Z',ink)+c(196,145,5,gold)+seq(5,i=>p('M'+(52+i*18)+' 147l8 -12 8 12Z',land));break
+ case 'volcano':shape=p('M0 211L102 83L145 83L240 211Z',ink)+p('M100 83L125 112L147 83L136 149L166 180L148 209H119L132 180L107 146Z',gold)+seq(4,i=>c(116+i*9,67-i*12,11+i*3,paper));break
+ case 'lava':shape=p('M0 120L51 79L110 113L158 68L240 126V221H0Z',ink)+seq(8,i=>l('M'+(i*34)+' 145l-17 26 30 24',land,4));break
+ case 'mounds':shape=seq(4,i=>p('M'+(i*64-10)+' 183q30 -'+(45+i*12)+' 64 0Z',land))+l('M0 184H240',ink,4)+seq(5,i=>l('M'+(22+i*44)+' 195h23',gold,3));break
+ case 'grass':shape=seq(16,i=>l('M'+(8+i*15)+' 210q-11 -'+(25+i%5*12)+' 4 -'+(62+i%4*9),i%2?ink:gold,4));break
+ case 'cave':shape=p('M0 221V0H240V221L193 134L164 78L100 68L48 117Z',ink)+seq(6,i=>p('M'+(i*40)+' 0l20 '+(42+i%3*22)+'l20 -80Z',land))+l('M48 210Q120 161 192 210',paper,5);break
+ case 'trumpet':shape=l('M40 118H155Q176 118 176 93V77M40 132H132Q153 132 153 155Q153 175 131 175H93',gold,15)+p('M175 65L218 35V120L175 93Z',ink)+seq(3,i=>r(78+i*24,98,8,45,ink))+r(29,112,18,26,paper);break
+ case 'lighthouse':shape=water+p('M87 185L100 65H142L153 185Z',paper)+r(97,64,48,24,ink)+p('M91 64L121 40L151 64Z',gold)+p('M121 73L12 48V100Z',gold);break
+ case 'fort':shape=water+r(32,104,176,74,ink)+seq(6,i=>r(32+i*29,91,15,20,ink))+seq(5,i=>r(43+i*32,127,13,25,paper));break
+ case 'mill':shape=r(18,100,189,82,ink)+seq(5,i=>r(29+i*34,111,19,27,paper))+r(174,41,22,72,ink)+seq(3,i=>c(184+i*7,34-i*12,12,paper));break
+ case 'mine':shape=p('M0 215V74L120 24L240 74V215Z',land)+p('M60 215V104Q120 48 180 104V215Z',ink)+l('M78 219L110 137M164 219L130 137',gold,5);break
+ case 'canoe':shape=water+p('M16 145Q120 177 224 145L192 181H48Z',ink)+l('M62 100L173 197',gold,8)+l('M158 181L185 205',paper,16);break
+ case 'arch':shape=l('M42 213Q120 -87 198 213',ink,18)+l('M42 213Q120 -87 198 213',paper,10);break
+ case 'ranch':shape=r(35,104,170,91,ink)+p('M23 104L120 53L217 104Z',gold)+r(92,133,57,62,paper)+l('M0 204H240M0 181H240',ink,3);break
+ case 'plow':shape=c(74,160,41,ink)+c(74,160,26,paper)+l('M74 160L141 103L203 84M141 103L166 169',ink,10)+p('M135 179L194 170L212 199L153 199Z',gold);break
+ case 'peak':shape=mountain;break
+ case 'river':shape=trees+water+l('M0 209Q100 147 240 183',paper,10);break
+ case 'bulb':shape=c(120,100,65,gold)+r(97,153,46,39,ink)+seq(4,i=>l('M98 '+(158+i*8)+'h44',paper,3))+l('M105 145L95 107L120 125L145 107L135 145',ink,4);break
+ case 'cliff':shape=p('M0 50H240V221H0Z',land)+p('M16 180Q120 48 224 180Z',ink)+seq(5,i=>r(44+i*32,136-(i%2)*17,29,38,gold))+seq(5,i=>r(50+i*32,148-(i%2)*17,12,18,ink));break
+ case 'statue':shape=r(79,186,82,26,ink)+p('M99 185L95 129L111 93L104 72L126 57L140 86L137 128L155 185Z',land)+l('M111 100L76 62L76 28',land,17)+p('M64 32L76 8L88 32Z',gold)+seq(5,i=>l('M125 62l'+(i*8-16)+' -16',ink,3));break
+ case 'plane':shape=p('M16 105L100 91L118 48L133 48L145 94L224 109L224 125L143 120L135 174L157 191H82L105 174L101 120L16 125Z',ink)+l('M116 61H134',gold,5);break
+ case 'lake':shape=mountain+water+'<ellipse cx="120" cy="170" rx="99" ry="32" fill="'+sky+'"/>'+l('M31 177Q120 205 209 177',paper,4);break
+ case 'fossil':shape=seq(5,i=>r(0,80+i*26,240,26,[land,gold,ink,paper,land][i]))+seq(13,i=>c(50+i*10,121+Math.sin(i/2)*27,8,paper))+c(50,121,18,paper)+c(44,116,4,ink);break
+ case 'mission':shape=r(42,102,156,86,paper)+r(77,64,86,52,paper)+p('M70 64Q120 8 170 64Z',ink)+l('M120 15V47M106 27H134',ink,5)+p('M98 188V142Q120 116 142 142V188Z',ink);break
+ case 'train':shape=r(34,112,145,55,ink)+r(125,77,57,73,ink)+r(62,79,17,44,ink)+r(45,119,63,17,gold)+seq(4,i=>c(48+i*44,176,18,ink)+c(48+i*44,176,9,gold))+l('M0 205H240',paper,6);break
+ case 'ship':shape=water+p('M18 145L222 145L186 182H54Z',ink)+l('M78 55V152M145 39V152',ink,5)+p('M74 62L25 133H74ZM141 45L94 132H141ZM150 55L204 132H150Z',paper);break
+ case 'islands':shape=water+seq(4,i=>p('M'+(i*60)+' '+(157+i%2*18)+'q24 -43 65 0Z',ink));break
+ case 'geyser':shape=water+p('M76 177Q95 146 111 162Q101 116 113 65Q112 32 120 20Q137 69 128 111Q143 130 130 162Q159 145 164 177Z',paper)+seq(5,i=>c(85+i*18,73+(i%2)*21,5,sky));break
+ default:throw Error('Missing regional illustration '+motif)
+ }
+ // A unique border pattern also distinguishes visually related motifs and preserves tile alignment.
+ return r(0,0,240,240,sky)+c(24+seed*37%192,31,21,gold)+p('M0 145L48 92L97 123L163 83L240 140V221H0Z',land)+shape+r(0,220,240,20,ink)+seq(10,i=>c(12+i*24,230,2+(seed+i)%4,(seed+i)%2?gold:paper))+l('M4 4H236V236H4Z',paper,3)
 }

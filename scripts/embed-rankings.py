@@ -27,7 +27,7 @@ def compile_game(android=False):
             content = f"<{tag}>\n{content}</{tag}>"
         inject(name, "league", content)
 
-    for name in ["atlas.json", "style.css", "economy.js", "world.js", "vietnam.js", "art.js", "ui.js"]:
+    for name in ["atlas.json", "style.css", "economy.js", "world.js", "vietnam.js", "collections.js", "art.js", "ui.js"]:
         content = (root / "planet" / name).read_text()
         tag = "style" if name.endswith(".css") else "script"
         attrs = ' type="application/json" id="atlas-data"' if name.endswith(".json") else ""
