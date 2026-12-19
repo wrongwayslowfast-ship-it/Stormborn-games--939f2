@@ -27,14 +27,18 @@ def main():
     client = build_opener(NoRedirect)
     client.addheaders = [("Cache-Control", "no-cache")]
     # Check the small versioned worker before downloading the large game.
-    for path in ("sw.js", "", "index.html"):
+    for path in ("sw.js", "", "index.html", "restore-app.html", "storage-lab.js"):
         name = path or "index.html"
-        if name == "index.html":
+        if name in ("index.html", "restore-app.html"):
             build = runpy.run_path(str(ROOT / "scripts/embed-rankings.py"))
-            expected = digest(BytesIO(build["compile_game"]().encode()))
+            helper = (ROOT / "scripts/website-restore.js").read_text()
+            contents = build["compile_game"]().replace("</body>", "<script>\n" + helper + "</script></body>", 1)
+            expected = digest(BytesIO(contents.encode()))
+        elif name == "sw.js":
+            contents = (ROOT / name).read_text().replace("stormborn-worlds-", "stormborn-worlds-web-restore-", 1)
+            expected = digest(BytesIO(contents.encode()))
         else:
-            with (ROOT / name).open("rb") as source:
-                expected = digest(source)
+            expected = sha256((ROOT / "storage/website-lab.js").read_bytes()).hexdigest()
         with client.open(f"{ORIGIN}/{path}", timeout=60) as response:
             if response.status != 200 or digest(response) != expected:
                 raise SystemExit(f"/{path} does not match {name} in this checkout")

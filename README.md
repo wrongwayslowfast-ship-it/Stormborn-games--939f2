@@ -1,5 +1,12 @@
 # Stormborn Worlds
 
+## Global field guide and polar puzzles (1.4.0)
+
+The [game](https://stormborngames.netlify.app/) now includes Greenland, the Arctic and Antarctica. Find all three on the geography screen. Under **Cultural collections**, choose from 198 country and territory series and two additional polar series. Every series has 50 playable objects and 650 pieces. Players earn all currency through geography play. For the Arctic and Antarctica, finish the relevant geography board before placing objects in **My World**.
+
+See the [field guide and development checklist](FIELD-GUIDE.md) for sources, page layout, remaining storage limits and instructions to reproduce the tests. This release continues to use the established Android package and certificate. Install over the existing app to keep local data. A backup from the Players panel gives an extra recovery option.
+
+
 ## Direct web-to-Android connection (1.3.0 test build)
 
 The website creates a private, expiring transfer link to the signed app. Android App Links are scoped to the official HTTPS host and exact `/app-link` path; the one-time credential stays in the fragment and is never sent to the website. The app receives it through Capacitor App, validates the origin and path, and shows the existing save confirmation. No copying or entering a code is required when the verified link opens the app. The existing save protocol and storage identity remain intact. The test certificate is registered in `android-links/assetlinks.json`; add the eventual Play app-signing certificate before publishing a production-signed release. Validate native link dispatch on real Android and confirm two-way persistence before resolving issue #2. Existing older APKs do not have the new intent handler.
@@ -83,7 +90,7 @@ refresh. Network errors keep the last successful standings visible.
 Use the existing `wrongwayslowfast-ship-it/Stormborn-games--939f2` repository,
 branch `main`. With a clean checkout of the release, run
 `python3 scripts/verify-production.py` after Netlify publishes.
-This compares the public service worker, homepage and offline entry point
+This compares the public service worker, homepage, offline entry point, restore page and library pilot script
 at https://stormborngames.netlify.app/ with the checkout, then reads the
 worldwide leaderboard. The check requires no account and writes no scores.
 The Android build is a separate check. Its success alone cannot verify the site.

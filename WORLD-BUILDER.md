@@ -1,3 +1,5 @@
+For the current release, see the [1.4.0 field guide, test checklist and storage limits](FIELD-GUIDE.md). The notes below describe the earlier pilot.
+
 # Stormborn Worlds 1.2.0 • Development checklist
 
 ## Implemented and exercised
