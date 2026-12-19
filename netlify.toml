@@ -1,5 +1,5 @@
 [build]
-  command = "mkdir -p dist && cp index.html sw.js dist/"
+  command = "python3 scripts/embed-rankings.py --out dist/index.html && cp sw.js dist/"
   publish = "dist"
 
 [[redirects]]

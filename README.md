@@ -1,5 +1,25 @@
 # Stormborn Worlds
 
+## Web and Android parity (1.2.3)
+
+The website and APK build from the same compiled game. “Works offline”
+is a capability, not a connection status. In Rankings → Groups, join the
+family group and enable sharing to that private group on each device. The
+app offers an Open online standings button after consent. It refreshes when the connection
+returns or the app comes to the foreground, and keeps the last standings
+visible if the service is unreachable. Native and website device saves
+remain separate.
+
+Install the verified test APK as an update without uninstalling or
+clearing data. Its application ID, HTTPS localhost origin, and test
+signing certificate are retained. Take a device backup first if unsure
+which signer your installed APK uses.
+
+Netlify builds the game using `python3 scripts/embed-rankings.py --out dist/index.html`.
+The Android workflow uses the same compiler with only its local navigation
+rewrites. After editing rankings locally, run `python3 scripts/embed-rankings.py`
+to regenerate `index.html` for the existing browser tests.
+
 ## Family leaderboards (1.2.2)
 
 Creating or joining a group preselects private sharing for players who have

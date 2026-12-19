@@ -4,6 +4,11 @@ on:
   push:
     paths:
       - index.html
+      - release.json
+      - sw.js
+      - rankings/**
+      - planet/**
+      - scripts/embed-rankings.py
       - .github/workflows/android.yml
 permissions:
   contents: read
@@ -32,23 +37,34 @@ jobs:
         run: |
           test -s "$HOME/.android/debug.keystore"
           keytool -exportcert -keystore "$HOME/.android/debug.keystore" -alias androiddebugkey -storepass android | sha256sum | cut -d' ' -f1 > "$RUNNER_TEMP/test-cert.txt"
-          echo "Retained certificate $(cat "$RUNNER_TEMP/test-cert.txt")"
-      - name: Package offline game
+          test "$(cat "$RUNNER_TEMP/test-cert.txt")" = '41fa4e0ecacff31a9a39742de22e32d1c4a30d60a69f5e94b4b01df28f545752'
+          echo "Verified the retained v1.2.2 Android test certificate."
+      - name: Package the offline-capable game with optional online rankings
         run: |
-          mkdir -p /tmp/stormborn-app/www
-          cp index.html /tmp/stormborn-app/www/index.html
-          cd /tmp/stormborn-app
-          python - <<'PY'
+          VERSION=$(node -p "require('./release.json').version")
+          CODE=$(node -p "require('./release.json').androidVersionCode")
+          test "$VERSION" = '1.2.3'
+          test "$CODE" -gt 121
+          grep -F "stormborn-worlds-$VERSION" sw.js
+          echo "WORLDS_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "WORLDS_CODE=$CODE" >> "$GITHUB_ENV"
+          python3 scripts/embed-rankings.py --android --out /tmp/stormborn-app/www/index.html
+          python3 scripts/embed-rankings.py --out /tmp/stormborn-app/web-index.html
+          python3 - <<'PY2'
           from pathlib import Path
-          p=Path('www/index.html')
-          s=p.read_text().replace("location.href='/?game=usa'", "location.href='/index.html?game=usa'").replace("location.href='/'", "location.href='/index.html'")
-          p.write_text(s)
-          PY
+          root=Path('/tmp/stormborn-app')
+          web=(root/'web-index.html').read_text()
+          app=(root/'www/index.html').read_text()
+          assert app==web.replace("location.href='/?game=usa'", "location.href='/index.html?game=usa'").replace("location.href='/'", "location.href='/index.html'")
+          assert 'OFFLINE EDITION' not in app and 'v1.2.3 · Works offline' in app
+          PY2
+          cd /tmp/stormborn-app
           npm init -y
           npm install --save-exact @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npx cap init "Stormborn Worlds" com.stormborn.worldpuzzles --web-dir www
+          node -e 'const fs=require("node:fs");const f="capacitor.config.json",c=require("./"+f);c.server={hostname:"localhost",androidScheme:"https",cleartext:false};fs.writeFileSync(f,JSON.stringify(c,null,2));'
           npx cap add android
-          sed -i 's/versionCode 1/versionCode 121/;s/versionName "1.0"/versionName "1.2.2"/' android/app/build.gradle
+          sed -i "s/versionCode 1/versionCode $CODE/;s/versionName \"1.0\"/versionName \"$VERSION\"/" android/app/build.gradle
           npx cap sync android
           cd android
           ./gradlew bundleRelease
@@ -63,16 +79,19 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" | tee "$RUNNER_TEMP/apk-check.txt"
           grep -F "Signer #1 certificate SHA-256 digest: $(cat "$RUNNER_TEMP/test-cert.txt")" "$RUNNER_TEMP/apk-check.txt"
           unzip -p "$APK" assets/public/index.html | cmp - /tmp/stormborn-app/www/index.html
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK"
+          unzip -p "$APK" assets/capacitor.config.json | node -e 'const c=JSON.parse(require("node:fs").readFileSync(0,"utf8"));if(c.appId!=="com.stormborn.worldpuzzles"||c.server?.hostname!=="localhost"||c.server?.androidScheme!=="https"||c.server?.url||c.server?.cleartext!==false)process.exit(1)'
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee "$RUNNER_TEMP/apk-badging.txt"
+          grep -F "package: name='com.stormborn.worldpuzzles' versionCode='$WORLDS_CODE' versionName='$WORLDS_VERSION'" "$RUNNER_TEMP/apk-badging.txt"
+          grep -F "uses-permission: name='android.permission.INTERNET'" "$RUNNER_TEMP/apk-badging.txt"
           unzip -t "$APK" | tail -1
-          cp "$APK" "$RUNNER_TEMP/Stormborn-Worlds-v1.2.2-test2.apk"
+          cp "$APK" "$RUNNER_TEMP/Stormborn-Worlds-v1.2.3-update.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: Stormborn-Worlds-v1.2.2-verified-test2
-          path: ${{ runner.temp }}/Stormborn-Worlds-v1.2.2-test2.apk
+          name: Stormborn-Worlds-v1.2.3-verified-update
+          path: ${{ runner.temp }}/Stormborn-Worlds-v1.2.3-update.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: Stormborn-World-Puzzles-v1.2.2-unsigned-AAB
+          name: Stormborn-Worlds-v1.2.3-unsigned-AAB
           path: /tmp/stormborn-app/android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error

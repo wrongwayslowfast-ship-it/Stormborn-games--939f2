@@ -124,7 +124,28 @@ const Sync=(()=>{
   if(await call(settings(),{action:'withdraw'})!=='removed')throw Error('Removal unsuccessful.')
   disable()
  }
- addEventListener('online',flush);addEventListener('offline',notify)
- setInterval(()=>{if(profiles.some(p=>pending(p).length))flush()},60000)
- return {start,event,finish,settings,configure,disable,withdraw,refresh,cached,flush,pending,listeners,info:()=>[status,refreshError].filter(Boolean).join(' ')}
+ const reconnectListeners=new Set()
+ let reconnectTimer
+ function reconnect(){
+  clearTimeout(reconnectTimer)
+  if(document.hidden||!navigator.onLine){notify();return}
+  reconnectTimer=setTimeout(async()=>{
+   if(document.hidden||!navigator.onLine){notify();return}
+   // Only an explicitly enabled, matching audience may send queued scores.
+   if(profiles.some(p=>pending(p).length&&audience(p,settings(p))))await flush()
+   if(!document.hidden&&navigator.onLine)reconnectListeners.forEach(fn=>fn())
+   notify()
+  },250)
+ }
+ addEventListener('online',reconnect)
+ addEventListener('offline',()=>{clearTimeout(reconnectTimer);notify()})
+ addEventListener('pageshow',reconnect)
+ addEventListener('focus',reconnect)
+ document.addEventListener('visibilitychange',reconnect)
+ // Some WebViews resume with no online event. Retry only while visible,
+ // including an open opted-in board whose network became reachable again.
+ setInterval(()=>{
+  if(profiles.some(p=>pending(p).length&&audience(p,settings(p)))||reconnectListeners.size)reconnect()
+ },60000)
+ return {start,event,finish,settings,configure,disable,withdraw,refresh,cached,flush,pending,listeners,reconnectListeners,info:()=>[status,refreshError].filter(Boolean).join(' ')}
 })()

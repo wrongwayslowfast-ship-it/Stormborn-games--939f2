@@ -1,25 +1,54 @@
-"""Keep the Android and static web game fully self-contained."""
+"""Compile the same self-contained game for the website and Android WebView."""
+import argparse
+import json
+import re
 from pathlib import Path
-root = Path(__file__).resolve().parents[1]
-page = root / 'index.html'
-s = page.read_text()
-for name in ['style.css', 'panel.html', 'engine.js', 'storage.js', 'sync.js', 'backup.js', 'panel.js']:
-    marker = '<!-- league:' + name + ' -->'
-    start = s.index(marker) + len(marker)
-    end = s.index('<!-- /league -->', start)
-    content = (root / 'rankings' / name).read_text()
-    tag = {'css': 'style', 'js': 'script'}.get(name.split('.')[-1])
-    if tag:
-        content = f'<{tag}>\n{content}</{tag}>'
-    s = s[:start] + content + s[end:]
-page.write_text(s)
 
-for name in ['atlas.json','style.css','economy.js','world.js','vietnam.js','art.js','ui.js']:
-    marker = '<!-- planet:' + name + ' -->'
-    start = s.index(marker) + len(marker)
-    end = s.index('<!-- /planet -->', start)
-    content = (root / 'planet' / name).read_text()
-    tag = 'style' if name.endswith('.css') else 'script'
-    attrs = ' type="application/json" id="atlas-data"' if name.endswith('.json') else ''
-    s = s[:start] + f'<{tag}{attrs}>\n{content}</{tag}>' + s[end:]
-page.write_text(s)
+root = Path(__file__).resolve().parents[1]
+
+
+def compile_game(android=False):
+    s = (root / "index.html").read_text()
+
+    def inject(name, family, value):
+        nonlocal s
+        marker = "<!-- " + family + ":" + name + " -->"
+        start = s.index(marker) + len(marker)
+        end = s.index("<!-- /" + family + " -->", start)
+        s = s[:start] + value + s[end:]
+
+    for name in ["style.css", "panel.html", "engine.js", "storage.js", "sync.js", "backup.js", "panel.js"]:
+        content = (root / "rankings" / name).read_text()
+        tag = {"css": "style", "js": "script"}.get(name.split(".")[-1])
+        if tag:
+            content = f"<{tag}>\n{content}</{tag}>"
+        inject(name, "league", content)
+
+    for name in ["atlas.json", "style.css", "economy.js", "world.js", "vietnam.js", "art.js", "ui.js"]:
+        content = (root / "planet" / name).read_text()
+        tag = "style" if name.endswith(".css") else "script"
+        attrs = ' type="application/json" id="atlas-data"' if name.endswith(".json") else ""
+        inject(name, "planet", f"<{tag}{attrs}>\n{content}</{tag}>")
+
+    version = json.loads((root / "release.json").read_text())["version"]
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        raise ValueError("Invalid Worlds version")
+    s = re.sub(r'<span class="brand">(?:OFFLINE EDITION|v\d+\.\d+\.\d+ · Works offline)</span>',
+               f'<span class="brand">v{version} · Works offline</span>', s)
+    s = re.sub(r'Stormborn Games · SGE \d+\.\d+\.\d+ · (?:Mobile offline edition · Records stay on your device\.|'
+               r'Play offline\. Online rankings are optional\.)',
+               f'Stormborn Games · SGE {version} · Play offline. Online rankings are optional.', s)
+    s = re.sub(r'v\d+\.\d+\.\d+ · Pinch with two fingers', f'v{version} · Pinch with two fingers', s)
+    if android:
+        s = s.replace("location.href='/?game=usa'", "location.href='/index.html?game=usa'")
+        s = s.replace("location.href='/'", "location.href='/index.html'")
+    return s
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("--out", type=Path, default=root / "index.html")
+    p.add_argument("--android", action="store_true")
+    args = p.parse_args()
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(compile_game(args.android))

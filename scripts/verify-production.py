@@ -1,6 +1,8 @@
 """Check the public Worlds deployment against this checkout. No login or score writes."""
 from hashlib import sha256
 from pathlib import Path
+from io import BytesIO
+import runpy
 import json
 import secrets
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -27,8 +29,12 @@ def main():
     # Check the small versioned worker before downloading the large game.
     for path in ("sw.js", "", "index.html"):
         name = path or "index.html"
-        with (ROOT / name).open("rb") as source:
-            expected = digest(source)
+        if name == "index.html":
+            build = runpy.run_path(str(ROOT / "scripts/embed-rankings.py"))
+            expected = digest(BytesIO(build["compile_game"]().encode()))
+        else:
+            with (ROOT / name).open("rb") as source:
+                expected = digest(source)
         with client.open(f"{ORIGIN}/{path}", timeout=60) as response:
             if response.status != 200 or digest(response) != expected:
                 raise SystemExit(f"/{path} does not match {name} in this checkout")

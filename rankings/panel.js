@@ -127,7 +127,7 @@
   const cache=online?Sync.cached(filter):null
   if(online){
    results=(cache?.results||[]).map(r=>({...r,name:r.name+(r.self?' · you':'')}))
-   if(fetchNew){clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{if(filter)Sync.refresh(filter)},250)}
+   if(fetchNew){clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{if(filter&&!el('Panel').hidden&&!el('Ranks').hidden)Sync.refresh(filter)},250)}
   }
   const table=el('Table');table.replaceChildren()
   let position=0
@@ -247,6 +247,7 @@
   if(!c&&el('Share').disabled&&code())el('Share').value='group'
   el('Share').disabled=el('Host').disabled=!!c
   el('Sync').disabled=refreshing||!navigator.onLine
+  el('OnlineBoard').hidden=!(c&&(c.scope==='world'||c.scope===code()))
   text('Health',(c?'Sharing · '+(c.scope==='world'?'World':'Group'):'Sharing off')+' · '+Sync.pending(player).length+' pending · '+get('rejected.'+player.id,0)+' declined. '+Sync.info())
   if(filter)rank(false)
  }
@@ -260,7 +261,7 @@
   const url=new URL(val('Host'))
   const target=scope==='world'?'worldwide standings':'your current private group'
   if(confirm('Send future results and your profile to '+url.origin+' for '+target+'?')){
-   Sync.configure(url.origin,scope);msg('Choose Online standings in Rankings.')
+   Sync.configure(url.origin,scope);msg('Sharing is enabled. Tap Open online standings.')
   }
  }))
  click('Stop',()=>{if(confirm('Stop sharing and discard pending uploads? Previously submitted scores stay online.'))Sync.disable()})
@@ -282,6 +283,7 @@
    health()
   }
  }
+ click('OnlineBoard',()=>{el('Scope').value='online';tab(0)})
  click('Sync',syncNow)
  click('Refresh',syncNow)
  click('Backup',safe(()=>{el('Data').value=Backup.prepare();msg('Backup ready. Save the file or copy the text somewhere private.')}))
@@ -298,7 +300,9 @@
  })
  el('File').onchange=async()=>{const f=el('File').files[0];if(f)el('Data').value=await f.text()}
  click('Restore',safe(()=>Backup.restore(val('Data'),maps)))
- addEventListener('online',()=>{if(filter)rank()})
+ Sync.reconnectListeners.add(()=>{
+  if(Sync.settings()&&filter&&!el('Panel').hidden&&!el('Ranks').hidden)rank()
+ })
  health()
  if(profiles.some(p=>Sync.pending(p).length))Sync.flush()
  refresh()

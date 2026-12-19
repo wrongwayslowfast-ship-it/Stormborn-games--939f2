@@ -6,7 +6,7 @@ const db=require('./service-test.cjs')()
 const origin='http://localhost:4198'
 const html=require('node:fs').readFileSync('index.html')
 ;(async()=>{
- const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']})
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox']})
  try{
   const p=await browser.newPage({viewport:{width:360,height:800},hasTouch:true})
   const errors=[],requests=[]
@@ -70,7 +70,8 @@ const html=require('node:fs').readFileSync('index.html')
   assert.equal(await p.locator('#swTable .sw-row').count(),1)
   assert.deepEqual(await queues(),[0,0])
   failRank=false
-  await p.tap('#swRefresh')
+  // Android can return to the foreground without a browser online event.
+  await p.evaluate(()=>window.dispatchEvent(new Event('focus')))
   await p.waitForFunction(()=>document.querySelectorAll('#swTable .sw-row').length===2)
   assert.doesNotMatch(await p.innerText('#swNote'),/Cannot refresh/)
   assert.equal(requests.filter(a=>a==='finish').length,3)
