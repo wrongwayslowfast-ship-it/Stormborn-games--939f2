@@ -152,7 +152,14 @@ try{
  },40000)
  assert.equal(linked,true)
  if(approvalMode){
-  const counts=await native.eval(`[CollectionShelves.length,...['greenland','arctic','antarctica'].map(id=>Object.keys(SGE.get(id).names).length)]`)
+  // World is available earlier in the document than the shelf registry.
+  // Restoration navigates the WebView, so wait for the new page and its UI.
+  const counts=await until('Restored app did not finish loading collections',()=>native.eval(`
+   document.readyState==='complete' &&
+   typeof CollectionShelves!=='undefined' && document.querySelector('#planet .phero') &&
+   World.totals().s.coins===1500 && World.totals().placed.length===5 &&
+   [CollectionShelves.length,...['greenland','arctic','antarctica'].map(id=>Object.keys(SGE.get(id).names).length)]
+  `),60000)
   assert.deepEqual(counts,[200,6,8,8])
   console.log('Bundled Android WebView registered all collections and three new boards.')
  }
