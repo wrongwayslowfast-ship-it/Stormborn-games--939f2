@@ -19,13 +19,7 @@ for(const [k,t] of Economy.config.tiers.entries()){
   assert(item.cultures.length&&item.context&&item.description&&item.version&&item.type)
   assert(Economy.categories[item.category-1])
   assert.equal(new URL(item.sources[0]).hostname,'vietnam.travel')
-  assert(!/const html=fs.readFileSync('index.html','utf8')
-const usaRegistration=html.indexOf("SGE.register({id:'usa'")
-assert(usaRegistration>=0,'USA registration missing')
-const usaScript=html.slice(html.lastIndexOf('<script>',usaRegistration)+8,html.indexOf('</script>',usaRegistration))
-let usa
-vm.runInNewContext(usaScript,{SGE:{register:g=>{usa=g}}},{timeout:2000})
-assert.equal(usa.id,'usa')|NaN/.test(art(item)))
+  assert(!/undefined|NaN/.test(art(item)))
  }
 }
 console.log('Validated 197 unique countries, 50 distinct illustrations, metadata and 5 layouts')
@@ -55,3 +49,22 @@ for(const [k,t] of Economy.config.tiers.entries()){
 }
 console.log('Validated US heritage pack, all 50 states, distinct IDs, art, placement and five tiers')
 
+const global=vm.runInNewContext(fs.readFileSync('planet/global-collections.js','utf8')+'\n;({slots:GlobalCollectionSlots,pack:GlobalHeritagePack})',{Economy})
+assert.equal(global.slots.length,197)
+assert.equal(new Set(global.slots.map(m=>m.country)).size,197)
+const ids=global.slots.flatMap(m=>Array.from({length:m.count},(_,i)=>m.first+i))
+assert.equal(ids.length,9850)
+assert.equal(new Set(ids).size,9850)
+const generated=[...items,...us]
+for(const country of ['canada','mexico']){
+ const map=JSON.parse(fs.readFileSync('index.html','utf8').match(new RegExp('SGE.register\\((\\{"id":"'+country+'".*?\\})\\);'))[1])
+ const pack=global.pack(country,map.names)
+ assert.equal(pack.length,50)
+ assert.equal(new Set(pack.map(i=>i.name)).size,50)
+ assert.equal(new Set(pack.map(art)).size,50)
+ for(const [k,t] of Economy.config.tiers.entries())assert.equal(pack.filter(i=>i.tier===k&&i.count===t.count).length,10)
+ for(const i of pack){assert(map.names[i.locations[0].region]);assert(!/undefined|NaN/.test(art(i)))}
+ generated.push(...pack)
+}
+assert.equal(new Set(generated.map(i=>i.id)).size,200)
+console.log('Validated 9,850 reserved unique IDs and 200 initial named subjects')
