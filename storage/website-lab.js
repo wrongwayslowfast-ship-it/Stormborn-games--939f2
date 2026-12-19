@@ -76,7 +76,7 @@ function show(s,pages){$('result').textContent=JSON.stringify({...summary(s),lib
 async function run(fn){$('status').textContent='Checking…';try{await fn()}catch(e){$('status').textContent=e.message||String(e)}}
 $('copy').onclick=()=>run(async()=>{
  const snapshot=capture()
- if(!snapshot.entries['sw.profiles']||!Object.keys(snapshot.entries).some(k=>/^sw\.planet\.(solo|[a-f0-9]{24})$/.test(k)))throw Error('No existing game save in this browser. Open the game first.')
+ if(!Object.keys(snapshot.entries).some(k=>/^sw\.planet\.(solo|[a-f0-9]{24})$/.test(k)))throw Error('No existing game save in this browser. Open the game first.')
  const result=await copy(snapshot),loaded=await restore()
  if(canonical(snapshot)!==canonical(loaded.snapshot))throw Error('Library copy verification failed')
  show(loaded.snapshot,result.pages);$('status').textContent='Library copy verified. Original game save unchanged.'

@@ -19,6 +19,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   assert.equal(result.items,9850);assert(result.equal&&result.unchanged&&result.privateExcluded);assert(result.pageSize<=10)
   await page.reload();await page.click('#read');await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('reopened'))
   assert.match(await page.locator('#result').innerText(),/9850/)
+  await page.evaluate(()=>localStorage.removeItem('sw.profiles'))
+  await page.click('#copy')
+  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Original game save unchanged'))
+  assert.match(await page.locator('#result').innerText(),/9850/)
   console.log('PASS website IndexedDB library',JSON.stringify(result))
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
