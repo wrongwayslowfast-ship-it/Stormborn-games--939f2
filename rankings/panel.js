@@ -80,8 +80,8 @@
  function open(show){
   el('Panel').hidden=!show
   el('Open').setAttribute('aria-expanded',String(show))
-  text('Open',show?'Close ×':'Rankings ↗')
-  if(show)tab(0)
+  text('Open',show?'Close ×':'Online rankings ↗')
+  if(show){el('Scope').value='online';tab(0)}
  }
  click('Open',()=>open(el('Panel').hidden))
  const catNames=['Speed and performance','Accuracy and precision','Exploration and completion','Improvement and mastery','Elite and overall']
@@ -121,7 +121,8 @@
   if(map==='!earth')text('Rule',n===23?'Percentage of the 197 countries placed.':n===19?'Unique countries placed.':'Placement results only. Each country counts as one piece. Difficulty and replay awards do not apply.')
   const online=scope==='online'
   el('Verify').hidden=!online
-  el('Refresh').hidden=!online||!Sync.settings()
+  el('Refresh').hidden=!online
+  el('Competition').hidden=!online
   el('Refresh').disabled=refreshing||!navigator.onLine
   filter=online?{map,mode,period:val('Period'),n,timed:val('Verified')==='timed'}:null
   const cache=online?Sync.cached(filter):null
@@ -137,11 +138,11 @@
   })
   if(!results.length)table.textContent=scope==='group'&&!code()?'Join a group in Groups first.':'No qualifying finishes for these filters yet.'
   if(online){
-   const c=Sync.settings()
-   if(!cache)table.textContent=c?'No cached standings for these filters.':'Enable optional sharing in Groups to see online rankings.'
+   const c=Sync.settings(),board=Sync.board()
+   if(!cache)table.textContent=navigator.onLine?'Loading live standings, or waiting for the server.':'Offline. Standings will load when you reconnect.'
    const pending=Sync.pending(player).length
-   text('Note',(!c?'Sharing off':c.scope==='world'?'Worldwide':'Private group')+' · '+(cache?'Last sync '+new Date(cache.at).toLocaleString():'Never synced')+
-    (pending?' · '+pending+' pending':'')+(navigator.onLine?'':' · offline')+(c&&navigator.onLine?' '+Sync.info():''))
+   text('Note',(board.scope==='world'?'Worldwide':'Private group')+' · '+(c?'Competing':'Viewing only · scores private')+' · '+(cache?'Last sync '+new Date(cache.at).toLocaleString():'Not yet connected')+
+    (pending?' · '+pending+' pending':'')+(navigator.onLine?'':' · offline')+(navigator.onLine?' '+Sync.info():''))
    return
   }
   text('Note',scope==='world'?'Your results and manually exchanged cards only. No live global placement.':
@@ -247,7 +248,7 @@
   if(!c&&el('Share').disabled&&code())el('Share').value='group'
   el('Share').disabled=el('Host').disabled=!!c
   el('Sync').disabled=refreshing||!navigator.onLine
-  el('OnlineBoard').hidden=!(c&&(c.scope==='world'||c.scope===code()))
+  el('OnlineBoard').hidden=false
   text('Health',(c?'Sharing · '+(c.scope==='world'?'World':'Group'):'Sharing off')+' · '+Sync.pending(player).length+' pending · '+get('rejected.'+player.id,0)+' declined. '+Sync.info())
   if(filter)rank(false)
  }
@@ -284,6 +285,7 @@
   }
  }
  click('OnlineBoard',()=>{el('Scope').value='online';tab(0)})
+ click('Competition',()=>{tab(3);el('CompetitionSettings').open=true})
  click('Sync',syncNow)
  click('Refresh',syncNow)
  click('Backup',safe(()=>{el('Data').value=Backup.prepare();msg('Backup ready. Save the file or copy the text somewhere private.')}))
@@ -334,6 +336,8 @@
  if(ProgressCloud.trusted){
   if(nativeAndroid){
    el('SaveBadge').hidden=false
+   el('RestoreExisting').hidden=false
+   click('RestoreExisting',()=>{el('Move').open=true;el('OptionalLink').open=true;el('CloudCode').focus()})
    text('MoveTitle','Game saves and online sync')
    text('MoveHelp','Play now. No account, website, or pairing needed. The app saves on this phone, even offline, and privately syncs when you’re connected. You can pause online sync here. Scores are never shared unless you turn on rankings.')
   }
@@ -379,7 +383,7 @@
   }))
   ProgressCloud.start(maps,(message,conflict)=>{
    text('MoveStatus',message)
-   if(nativeAndroid)text('SaveBadge',message==='Progress synced.'?'Saved here · Online backup up to date':message)
+   if(nativeAndroid)text('SaveBadge',message==='Progress synced.'?'This device’s progress saved · Online backup up to date':message)
    setupCloud()
    el('CloudKeep').hidden=el('CloudUse').hidden=!conflict
    el('MoveUndo').hidden=!Backup.hasPrevious()
@@ -390,7 +394,7 @@
   if(nativeAndroid)text('SaveBadge','Online sync unavailable: this app is not running at its expected address. Local play is still available.')
  }
  Sync.reconnectListeners.add(()=>{
-  if(Sync.settings()&&filter&&!el('Panel').hidden&&!el('Ranks').hidden)rank()
+  if(filter&&!el('Panel').hidden&&!el('Ranks').hidden)rank()
  })
  health()
  if(profiles.some(p=>Sync.pending(p).length))Sync.flush()

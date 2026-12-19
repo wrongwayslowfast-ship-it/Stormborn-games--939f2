@@ -1,9 +1,12 @@
-// Network is opt-in per player. No requests are required for rendering or play.
+// Reading live rankings is available without publishing scores. Publishing remains opt-in.
 const Sync=(()=>{
  const {player,get,put,uid,profiles}=League
  const settings=(p=player)=>get('sync.'+p.id,null)
  const audience=(p,c)=>c?.scope==='world'||(c?.scope&&p.group===c.scope)
- const filterKey=(c,f)=>'cache.'+player.id+'.'+c.scope+'.'+JSON.stringify(f)
+ const viewToken=uid()+uid()
+ const board=()=>{const c=settings();return audience(player,c)?c:{url:'https://stormborngames.netlify.app',scope:player.group||'world',token:viewToken,consent:'read-only'}}
+ const boardKey=c=>JSON.stringify([c.url,c.scope,c.token,c.consent])
+ const filterKey=(c,f)=>'cache.'+player.id+'.'+c.scope+'.'+(c.consent==='read-only'?'read.':'')+JSON.stringify(f)
  const pending=p=>get('queue.'+p.id,[])
  const listeners=new Set()
  const notify=()=>listeners.forEach(fn=>fn())
@@ -71,19 +74,18 @@ const Sync=(()=>{
   }
  }
  function cached(f){
-  const c=settings()
-  return audience(player,c)?get(filterKey(c,f),null):null
+  return get(filterKey(board(),f),null)
  }
  let sequence=0
  async function refresh(f){
-  const c=settings(),ticket=++sequence
-  if(!audience(player,c)||!navigator.onLine)return
+  const c=board(),ticket=++sequence
+  if(!navigator.onLine)return
   try{
    // Reconnection can take longer than a fixed refresh delay.
    if(inFlight)await inFlight
-   if(ticket!==sequence||settings()?.consent!==c.consent||!navigator.onLine)return
+   if(ticket!==sequence||boardKey(board())!==boardKey(c)||!navigator.onLine)return
    const data=await call(c,{action:'rank',filter:f})
-   if(!Array.isArray(data?.results)||!Number.isFinite(data.at)||settings()?.consent!==c.consent||
+   if(!Array.isArray(data?.results)||!Number.isFinite(data.at)||boardKey(board())!==boardKey(c)||
       !data.results.every(r=>typeof r?.name==='string'&&r.name.length<=40&&Number.isFinite(r.value)))throw Error()
    if(ticket!==sequence)return
    // Bound expendable cache space so it cannot displace puzzle saves.
@@ -98,7 +100,7 @@ const Sync=(()=>{
    if(bytes>300000||!put(name,data))throw Error()
    refreshError=''
   }catch{
-   if(ticket!==sequence||settings()?.consent!==c.consent)return
+   if(ticket!==sequence||boardKey(board())!==boardKey(c))return
    refreshError='Cannot refresh. Showing saved standings if available.'
   }
   notify()
@@ -147,5 +149,5 @@ const Sync=(()=>{
  setInterval(()=>{
   if(profiles.some(p=>pending(p).length&&audience(p,settings(p)))||reconnectListeners.size)reconnect()
  },60000)
- return {start,event,finish,settings,configure,disable,withdraw,refresh,cached,flush,pending,listeners,reconnectListeners,info:()=>[status,refreshError].filter(Boolean).join(' ')}
+ return {start,event,finish,settings,board,configure,disable,withdraw,refresh,cached,flush,pending,listeners,reconnectListeners,info:()=>[status,refreshError].filter(Boolean).join(' ')}
 })()

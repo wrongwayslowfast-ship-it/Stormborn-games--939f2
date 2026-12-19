@@ -122,6 +122,16 @@ const app='https://localhost',service='https://stormborngames.netlify.app'
   assert.equal(cloud()[0]['sw.planet.solo'].unlocked.canada,true)
   assert.equal(cloud()[0]['sw.profiles'][0].tag,tag)
   assert.equal(calls.some(x=>x.startsWith('leaderboard:')),false)
+  // Read live worldwide rankings directly without sharing or visiting the website.
+  await p.locator('#swOpen').tap()
+  await p.waitForFunction(()=>document.getElementById('swNote').textContent.includes('Last sync'))
+  assert(calls.includes('leaderboard:rank'))
+  assert.equal(await p.evaluate(()=>Sync.settings()),null)
+  assert.equal(calls.some(x=>x==='leaderboard:start'||x==='leaderboard:finish'),false)
+  await p.locator('#swOpen').tap()
+  assert.equal(await p.locator('#swRestoreExisting').isVisible(),true)
+  await p.locator('#swRestoreExisting').tap()
+  assert.equal(await p.locator('#swOptionalLink').evaluate(e=>e.open),true)
   // Now intentionally opt into a family leaderboard through the unchanged workflow.
   await p.goto(app+'/index.html?rankings=1')
   await p.locator('#swTabs button').nth(3).tap()

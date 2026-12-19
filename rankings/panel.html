@@ -1,9 +1,10 @@
 <section id="league">
- <div class="sw-top"><div><small id="swWho"></small><h2 id="swTitle">Your journey</h2></div><button id="swOpen" aria-expanded="false">Rankings ↗</button></div>
+ <div class="sw-top"><div><small id="swWho"></small><h2 id="swTitle">Your journey</h2></div><button id="swOpen" aria-expanded="false">Online rankings ↗</button></div>
  <div class="sw-track"><i id="swFill"></i></div>
  <div class="sw-top"><span id="swProgress"></span><button id="swDaily"></button></div>
  <button id="swResume" type="button" hidden>Continue last puzzle</button>
  <p id="swSaveBadge" hidden role="status">Checking online sync. You can play offline.</p>
+ <button id="swRestoreExisting" type="button" hidden>Restore existing game progress</button>
  <details id="swMove">
   <summary id="swMoveTitle">Shared game save</summary>
   <p id="swMoveHelp">Link the website and Android app to one private save. The game always saves on this device first. Nothing syncs until you link.</p>
@@ -30,7 +31,7 @@
   <div class="sw-tabs" id="swTabs"><button>Rankings</button><button>Passport</button><button>Players</button><button>Groups</button></div>
   <section id="swRanks">
    <div class="sw-fields">
-    <label>Compare<select id="swScope"><option value="me">Personal</option><option value="family">On this device</option><option value="group">Private group</option><option value="world">World · exchanged</option><option value="online">Online standings</option></select></label>
+    <label>Compare<select id="swScope"><option value="online">Live online standings</option><option value="me">Personal</option><option value="family">On this device</option><option value="group">Private group</option><option value="world">World · exchanged</option></select></label>
     <label>Period<select id="swPeriod"><option value="all">All time</option><option value="day">Today</option><option value="week">This week</option><option value="month">This month</option><option value="season">This season · quarter</option></select></label>
     <label>Map or collection<select id="swMap"><option value="">All maps</option></select></label>
     <label>Difficulty<select id="swMode"><option value="all">All levels</option><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label>
@@ -40,6 +41,7 @@
    <p id="swRule"></p>
    <div class="sw-top"><p id="swNote" role="status"></p>
     <button id="swRefresh" hidden>Refresh standings</button>
+    <button id="swCompetition" type="button" hidden>Compete online / Family groups</button>
    </div>
    <div id="swTable" aria-live="polite"></div>
    <details><summary>Scoring guide</summary><p>Times use active play from your first selection. An abandoned start counts as an attempt. Hint, Zoom to hint, Zoom to piece and automatic focus count as assistance. A miss belongs to the piece in your hand.</p>
@@ -65,8 +67,8 @@
    <h3>Family tournament</h3><p>Share an invite code privately. To compete online, each player joins the group and enables sharing with Current private group. Compare scores under Online standings. For offline play, exchange score cards and choose Private group.</p>
    <div id="swGroupList"></div><label>Invite code<input id="swCode" maxlength="24" autocomplete="off"></label>
    <button id="swCreate">Create group</button> <button id="swJoin">Join group</button> <button id="swLeave">Leave</button>
-   <details><summary>Optional online competition</summary>
-   <p>Sharing is optional. Choose a nickname without personal details. The official server is filled in for you. New attempts share your display name, avatar, optional country, finish history and placement timing with that server. Anyone with a group code can see group standings. Offline results are queued and marked as community scores.</p>
+   <details id="swCompetitionSettings"><summary>Optional online competition</summary>
+   <p>Sharing is optional. You can view live standings without sharing your scores. Choose a nickname without personal details if you want to compete. The official server is filled in for you. New attempts share your display name, avatar, optional country, finish history and placement timing with that server. Anyone with a group code can see group standings. Offline results are queued and marked as community scores.</p>
    <label>Stormborn server address<input type="url" placeholder="https://…" id="swHost"></label>
    <label>Share new results with<select id="swShare"><option value="group">Current private group</option><option value="world">Worldwide standings</option></select></label>
    <button id="swConnect">Enable sharing</button> <button id="swStop">Stop sharing</button>

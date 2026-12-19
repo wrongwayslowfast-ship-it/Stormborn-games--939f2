@@ -1,5 +1,9 @@
 # Stormborn Worlds
 
+## Online access (1.2.7 test build)
+
+The home-screen Online rankings button opens live standings without requiring score-sharing consent. New players can view worldwide standings; a joined private group can be viewed without publishing scores. Competition and sharing still require explicit consent. Existing players can open Restore existing game progress directly on Android to link their existing private website save. An automatic backup is the current device’s save, not proof of migration from another device. No existing save keys or Android application ID were changed. Physical Android verification remains required.
+
 ## Start playing on Android (1.2.6 test build)
 
 Install over the previous Stormborn Worlds app (same app ID, signing test
