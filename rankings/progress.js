@@ -1,14 +1,38 @@
-// Separate from the public rankings API. Only an explicitly linked device synchronizes.
+// Private progress is independent of optional public/family leaderboard sharing.
 const ProgressCloud=(()=>{
  const configKey='sw.progress.link.v1'
  const baseKey='sw.progress.base.v1'
+ const autoKey='sw.progress.automatic.v1'
+ const pendingKey='sw.progress.provision.v1'
+ const previousLinkKey='sw.progress.previous-link.v1'
  const endpoint='https://stormborngames.netlify.app/.netlify/functions/progress'
- const trusted=location.origin==='https://stormborngames.netlify.app'||
-  (location.origin==='https://localhost'&&window.Capacitor?.getPlatform?.()==='android')
+ const android=location.origin==='https://localhost'&&window.Capacitor?.getPlatform?.()==='android'
+ const trusted=location.origin==='https://stormborngames.netlify.app'||android
  const read=k=>JSON.parse(localStorage.getItem(k)||'null')
  const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v))
  const linked=()=>!!read(configKey)?.credential
  const owns=()=>read(configKey)?.owner===true
+ const automatic=()=>{
+  const preference=read(autoKey)
+  return preference===null?android||linked():preference===true
+ }
+ const pause=()=>{write(autoKey,false);show('Private online sync is paused. Progress keeps saving here.')}
+ function generation(){
+  let value=localStorage.getItem(pendingKey)
+  if(!value){
+   value=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
+   localStorage.setItem(pendingKey,value)
+  }
+  return value
+ }
+ function stashLink(){
+  if(linked())write(previousLinkKey,{config:read(configKey),base:read(baseKey),automatic:read(autoKey)})
+ }
+ function dropLink(){
+  localStorage.removeItem(configKey)
+  localStorage.removeItem(baseKey)
+  localStorage.removeItem(pendingKey)
+ }
  const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v&&typeof v==='object'
   ?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v)
  const same=(a,b)=>canonical(a)===canonical(b)
@@ -74,7 +98,7 @@ const ProgressCloud=(()=>{
  }
  const capture=()=>Backup.cloudSnapshot()
  const valid=r=>r&&Number.isSafeInteger(r.version)&&r.version>0&&r.snapshot?.stormborn===1
- let listener=()=>{}, timer, conflict=null, busy=null, maps
+ let listener=()=>{}, timer, conflict=null, busy=null, joining=false, maps
  async function call(action,body={},credential=read(configKey)?.credential){
   if(!trusted)throw Error('Shared saves are available on the official website and Android app.')
   if(!navigator.onLine)throw Error('Offline. Your progress is saved on this device.')
@@ -86,7 +110,14 @@ const ProgressCloud=(()=>{
    const data=await response.json().catch(()=>null)
    if(response.status===409&&data?.error==='conflict'&&valid(data))return {...data,conflict:true}
    if(response.status===401||response.status===403)throw Error('Save link not accepted. Local progress is unchanged.')
-   if(response.status===404||response.status===410)throw Error('That pairing code expired or was already used. Create a new code on the website.')
+   if(response.status===404||response.status===410){
+    if(action==='create'){
+     pause()
+     localStorage.removeItem(pendingKey)
+     throw Error('This online save was removed. Local progress is still here. Resume sync to start a new online save.')
+    }
+    throw Error('That pairing code expired or was used. Get a new code from your other device.')
+   }
    if(response.status===413)throw Error('Online save is too large. Your full save is still on this device.')
    if(!response.ok||!data)throw Error('Online save unavailable. Progress is still on this device.')
    return data
@@ -102,15 +133,22 @@ const ProgressCloud=(()=>{
   write(configKey,{credential,owner})
  }
  function show(message){listener(message,!!conflict)}
- async function enable(){
-  if(linked())return
+ async function provision(){
   const snapshot=capture()
-  const result=await call('create',{snapshot},null)
+  const result=await call('create',{snapshot,generation:generation()},null)
   accept(result,result.credential,true)
-  show('Shared save enabled on this device.')
+  localStorage.removeItem(pendingKey)
+  // If the first response was lost, or more play happened during setup, don't drop it.
+  if(!same(capture(),result.snapshot))return result
+  show('Progress synced.')
+  return null
+ }
+ async function enable(){
+  write(autoKey,true)
+  return sync()
  }
  async function pair(){
-  if(!linked())throw Error('Enable shared saves first.')
+  if(!linked()||!automatic())throw Error('Turn on private online sync first.')
   await sync()
   if(conflict)throw Error('Choose which save to use before pairing another device.')
   const base=read(baseKey)
@@ -119,26 +157,43 @@ const ProgressCloud=(()=>{
   if(typeof r.code!=='string'||!r.code)throw Error('Pairing is unavailable right now.')
   return r
  }
- function apply(result,credential,joining=false){
+ function apply(result,credential,joining=false,newPeer=false){
   const rec= Backup.restoreCloud(result.snapshot,maps,{joining})
   if(!rec)return false
-  accept(result,credential)
+  if(newPeer)stashLink()
+  accept(result,credential,newPeer?false:owns())
+  if(newPeer){write(autoKey,true);localStorage.removeItem(pendingKey)}
   if(joining)location.href=location.pathname+'?transferred=1'
   else location.reload()
   return true
  }
  async function redeem(code){
-  if(linked())throw Error('This device is already linked. No progress was replaced.')
-  const result=await call('redeem',{code:code.trim()},null)
-  if(!valid(result)||!result.credential)throw Error('No valid online save was found.')
-  return apply(result,result.credential,true)
+  if(joining)throw Error('Another device link is already being checked.')
+  joining=true
+  try{
+   if(busy)await busy
+   const result=await call('redeem',{code:code.trim()},null)
+   if(!valid(result)||!result.credential)throw Error('No valid online save was found.')
+   // Review the incoming player and coin count before replacing the local copy.
+   return apply(result,result.credential,true,true)
+  }finally{joining=false}
  }
  async function step(){
-  if(!linked()||document.hidden)return
+  if(!automatic()||document.hidden||joining)return
   if(!navigator.onLine){show('Offline. Your progress is saved here and will sync when you reconnect.');return}
+  let remote
+  if(!linked()){
+   remote=await provision()
+   if(!remote)return
+  }
+  if(!automatic()||joining)return
   const base=read(baseKey)
-  const remote=await call('get')
+  if(!remote){
+   remote=await call('get',base?{knownVersion:base.version}:{})
+   if(remote?.unchanged===true&&base?.version===remote.version)remote=base
+  }
   if(!valid(remote))throw Error('Invalid online save response.')
+  if(!automatic()||joining)return
   const local=capture()
   if(same(local,remote.snapshot)){accept(remote);conflict=null;show('Progress synced.');return}
   if(base&&same(local,base.snapshot)){
@@ -187,8 +242,8 @@ const ProgressCloud=(()=>{
   if(!confirm('Delete the shared online save and disconnect all devices? The local games on each device will stay.'))return
   const result=await call('delete')
   if(result?.deleted!==true)throw Error('Could not confirm online deletion. Local progress was not touched.')
-  localStorage.removeItem(configKey)
-  localStorage.removeItem(baseKey)
+  write(autoKey,false)
+  dropLink()
   conflict=null
   show('Online save deleted. Progress remains on this device.')
  }
@@ -196,8 +251,15 @@ const ProgressCloud=(()=>{
   if(busy)throw Error('Sync is running. Try again in a moment.')
   if(linked()&&!confirm('Restore the recovery copy on this device and disconnect it from the shared save? The online copy and other devices stay unchanged.'))return false
   if(!Backup.switchPrevious(maps,true))return false
-  localStorage.removeItem(configKey)
-  localStorage.removeItem(baseKey)
+  const prior=read(previousLinkKey)
+  dropLink()
+  write(autoKey,false)
+  const recovered=Backup.cloudSnapshot().entries['sw.profiles']
+  const priorProfiles=prior?.base?.snapshot?.entries?.['sw.profiles']
+  if(prior?.config?.credential&&priorProfiles&&same(recovered.map(p=>p.tag),priorProfiles.map(p=>p.tag))){
+   write(configKey,prior.config);write(baseKey,prior.base)
+  }
+  localStorage.removeItem(previousLinkKey)
   location.href=location.pathname+'?transferred=1'
   return true
  }
@@ -211,5 +273,5 @@ const ProgressCloud=(()=>{
   setInterval(wake,45000)
   wake()
  }
- return {trusted,linked,start,sync,enable,pair,redeem,keepLocal,useOnline,recover,owns,deleteCloud}
+ return {trusted,linked,start,sync,enable,pair,redeem,keepLocal,useOnline,recover,owns,deleteCloud,automatic,pause}
 })()

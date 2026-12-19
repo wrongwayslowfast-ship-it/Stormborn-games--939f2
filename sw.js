@@ -1,5 +1,5 @@
 // The game is a single HTML document. Never cache leaderboard requests.
-const version='stormborn-worlds-1.2.4'
+const version='stormborn-worlds-1.2.5'
 const game=new URL('index.html',self.registration.scope).href
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version)

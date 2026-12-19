@@ -1,3 +1,4 @@
+import {randomBytes} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {mkdtempSync,rmSync} from 'node:fs'
 import {BlobsServer} from '@netlify/blobs/server'
@@ -101,6 +102,38 @@ try{
  assert.equal((await run('put',{snapshot:clone(7),baseVersion:2},app)).status,401)
  assert.deepEqual(await store.get('save/'+web.split('.')[0],{type:'json'}),{deleted:true})
  assert.deepEqual((await run('get',{},other)).data.snapshot,clone(199))
+ const generation=randomBytes(32).toString('base64url')
+ assert.equal((await run('create',{generation:'X'.repeat(43),snapshot:clone(11)})).status,400)
+ assert.equal((await run('create',{generation})).status,400)
+ const beforeRetry=await Promise.all([
+  run('create',{generation,snapshot:clone(11)}),
+  run('create',{generation,snapshot:clone(12)})
+ ])
+ assert.equal(beforeRetry[0].status,200)
+ assert.equal(beforeRetry[1].status,200)
+ const seeded=beforeRetry[0].data
+ assert.deepEqual(beforeRetry[1].data,seeded)
+ assert.equal(seeded.version,1)
+ const retry=await run('create',{generation,snapshot:clone(13)})
+ assert.deepEqual(retry.data,seeded)
+ const seededUpdate=await run('put',{baseVersion:1,snapshot:clone(14)},seeded.credential)
+ assert.equal(seededUpdate.status,200)
+ assert.equal(seededUpdate.data.version,2)
+ assert.deepEqual((await run('create',{generation,snapshot:clone(15)})).data,{credential:seeded.credential,...seededUpdate.data})
+ assert.deepEqual((await run('create',{generation})).data,{credential:seeded.credential,...seededUpdate.data})
+ assert.deepEqual((await run('get',{knownVersion:2},seeded.credential)).data,{version:2,unchanged:true})
+ assert.deepEqual((await run('get',{knownVersion:1},seeded.credential)).data,seededUpdate.data)
+ assert.deepEqual((await run('get',{knownVersion:null},seeded.credential)).data,seededUpdate.data)
+ assert.equal((await run('get',{knownVersion:2},null)).status,401)
+ assert.equal((await run('get',{knownVersion:'2'},seeded.credential)).status,400)
+ const seededRecord=await store.get('save/'+seeded.credential.split('.')[0],{type:'json'})
+ assert.ok(!JSON.stringify(seededRecord).includes(generation))
+ assert.equal((await run('delete',{},seeded.credential)).status,200)
+ const retired=await run('create',{generation,snapshot:clone(9)})
+ assert.equal(retired.status,410)
+ assert.deepEqual(retired.data,{error:'save-deleted'})
+ assert.deepEqual(await store.get('save/'+seeded.credential.split('.')[0],{type:'json'}),{deleted:true})
+ console.log('PASS: concurrent and later provisioning retries keep one credential and latest saved progress; unchanged reads omit snapshots; deletion is not reversed.')
  console.log('PASS: owner-only deletion invalidates devices and outstanding codes; racing writes cannot restore the save.')
  console.log('PASS: same snapshot on two paired devices; single redemption under contention; concurrent save version conflict; isolated profiles; CORS; expiry; private metadata rejection; no raw secrets persisted.')
 }finally{await server.stop();rmSync(directory,{recursive:true,force:true})}

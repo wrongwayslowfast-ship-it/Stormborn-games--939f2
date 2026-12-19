@@ -314,9 +314,13 @@
  let pairingCode=''
  const setupCloud=()=>{
   const linked=ProgressCloud.linked()
-  el('CloudEnable').hidden=el('CloudJoin').hidden=el('CloudCodeBox').hidden=linked
-  el('CloudPaste').hidden=linked||!nativeAndroid
-  el('CloudPair').hidden=el('CloudSync').hidden=!linked
+  const auto=ProgressCloud.automatic()
+  el('CloudEnable').hidden=auto
+  el('CloudPause').hidden=!auto
+  el('CloudPaste').hidden=!nativeAndroid
+  el('CloudPair').hidden=!linked||!auto
+  el('CloudSync').hidden=!auto
+  if(!auto)el('CloudPairText').hidden=el('CloudCopy').hidden=true
   el('MoveUndo').hidden=!Backup.hasPrevious()
   el('CloudDelete').hidden=!ProgressCloud.owns()
  }
@@ -328,6 +332,11 @@
   finally{button.disabled=false}
  }
  if(ProgressCloud.trusted){
+  if(nativeAndroid){
+   el('SaveBadge').hidden=false
+   text('MoveTitle','Game saves and online sync')
+   text('MoveHelp','Play now. No account, website, or pairing needed. The app saves on this phone, even offline, and privately syncs when you’re connected. You can pause online sync here. Scores are never shared unless you turn on rankings.')
+  }
   setupCloud()
   if(params.has('transferred')){
    el('Move').open=true
@@ -338,6 +347,7 @@
   click('CloudEnable',cloudWork(async()=>{
    if(confirm('Save this device’s player profiles and progress privately online? This does not share your progress on the leaderboard.'))await ProgressCloud.enable()
   }))
+  click('CloudPause',cloudWork(()=>ProgressCloud.pause()))
   click('CloudPair',cloudWork(async()=>{
    const r=await ProgressCloud.pair()
    pairingCode=r.code
@@ -369,6 +379,8 @@
   }))
   ProgressCloud.start(maps,(message,conflict)=>{
    text('MoveStatus',message)
+   if(nativeAndroid)text('SaveBadge',message==='Progress synced.'?'Saved here · Online backup up to date':message)
+   setupCloud()
    el('CloudKeep').hidden=el('CloudUse').hidden=!conflict
    el('MoveUndo').hidden=!Backup.hasPrevious()
    if(conflict)el('Move').open=true

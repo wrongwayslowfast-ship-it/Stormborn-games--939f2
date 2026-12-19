@@ -1,4 +1,4 @@
-import {createHash,randomBytes,timingSafeEqual} from 'node:crypto'
+import {createHash,hkdfSync,randomBytes,timingSafeEqual} from 'node:crypto'
 import {getDeployStore,getStore} from '@netlify/blobs'
 
 const maxBytes=250_000
@@ -9,6 +9,10 @@ const localOrigins=new Set(['https://localhost','http://localhost','http://127.0
 const random=n=>randomBytes(n).toString('base64url')
 const digest=secret=>createHash('sha256').update(secret).digest('hex')
 const matches=(a,b)=>typeof a==='string'&&/^[a-f0-9]{64}$/.test(a)&&timingSafeEqual(Buffer.from(a,'hex'),Buffer.from(b,'hex'))
+// A generation seed is a 32-byte client-held secret, persisted before any request.
+// Never store or return it; IDs and bearer credentials have separate HKDF contexts.
+const generationPattern=/^[A-Za-z0-9_-]{43}$/
+const generationKey=(seed,context,bytes)=>Buffer.from(hkdfSync('sha256',seed,'stormborn-worlds-progress-v1',context,bytes)).toString('base64url')
 const credentialPattern=/^([A-Za-z0-9_-]{22})\.([A-Za-z0-9_-]{43})$/
 const pairingPattern=/^([A-Za-z0-9_-]{22})\.([A-Za-z0-9_-]{22})$/
 const allowedKey=/^(sge\.session\.v1\.|stormborn\.record\.|sw\.(?:planet\.|builder\.|profiles$|active$|resume\.|runs\.|tried\.|player\.|daily\.session$))/
@@ -83,14 +87,37 @@ export function makeProgress({getProgressStore=productionStore,now=Date.now,isEn
   try{
    const input=await body(request)
    if(!object(input)||!['create','get','put','pair','redeem','delete'].includes(input.action))return fail(400,'invalid-request')
-   const {action,snapshot,baseVersion,code}=input
-   if((action==='create'||action==='put')&&!validSnapshot(snapshot))return fail(400,'invalid-snapshot')
+   const {action,snapshot,baseVersion,knownVersion,generation,code}=input
+   if(action==='put'&&!validSnapshot(snapshot))return fail(400,'invalid-snapshot')
+   if(action==='get'&&knownVersion!=null&&(!Number.isSafeInteger(knownVersion)||knownVersion<1))return fail(400,'invalid-version')
    if(action==='put'&&(!Number.isSafeInteger(baseVersion)||baseVersion<1))return fail(400,'invalid-version')
    const parsed=action==='redeem'?pairingPattern.exec(typeof code==='string'?code.trim():''):
     credentialPattern.exec(/^Bearer (.+)$/.exec(request.headers.get('authorization')||'')?.[1]||'')
    if(action!=='create'&&!parsed)return fail(action==='redeem'?410:401,action==='redeem'?'pairing-expired':'not-authorized')
    const store=getProgressStore(request)
    if(action==='create'){
+    if(generation!==undefined){
+     if(typeof generation!=='string'||!generationPattern.test(generation))return fail(400,'invalid-generation')
+     const seed=Buffer.from(generation,'base64url')
+     if(seed.length!==32||seed.toString('base64url')!==generation)return fail(400,'invalid-generation')
+     const id=generationKey(seed,'profile-id',16),secret=generationKey(seed,'owner-credential',32)
+     const hash=digest(secret),blobKey=key(id),credential=id+'.'+secret
+     const load=()=>store.getWithMetadata(blobKey,{type:'json',consistency:'strong'})
+     let row=await load()
+     if(!row){
+      if(!validSnapshot(snapshot))return fail(400,'invalid-snapshot')
+      const data={version:1,snapshot,owner:hash,devices:[hash]}
+      if((await store.setJSON(blobKey,data,{onlyIfNew:true})).modified)
+       return send(200,{credential,...publicData(data)})
+      // The other request won the race. Return the existing save, without writing.
+      row=await load()
+     }
+     if(!row)return fail(503,'progress-unavailable')
+     if(row.data.deleted)return fail(410,'save-deleted')
+     if(!matches(row.data.owner,hash))return fail(503,'progress-unavailable')
+     return send(200,{credential,...publicData(row.data)})
+    }
+    if(!validSnapshot(snapshot))return fail(400,'invalid-snapshot')
     const id=random(16),secret=random(32),data={version:1,snapshot,owner:digest(secret),devices:[digest(secret)]}
     if(!(await store.setJSON(key(id),data,{onlyIfNew:true})).modified)return fail(503,'progress-unavailable')
     return send(200,{credential:id+'.'+secret,...publicData(data)})
@@ -112,7 +139,7 @@ export function makeProgress({getProgressStore=productionStore,now=Date.now,isEn
      continue
     }
     if(!data.devices.some(value=>matches(value,hash)))return fail(401,'not-authorized')
-    if(action==='get')return send(200,publicData(data))
+    if(action==='get')return send(200,knownVersion===data.version?{version:data.version,unchanged:true}:publicData(data))
     if(action==='delete'){
      if(!matches(data.owner??data.devices[0],hash))return fail(403,'owner-required')
      // Keep only a non-sensitive tombstone. CAS prevents in-flight older writes from

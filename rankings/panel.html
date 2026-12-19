@@ -3,16 +3,22 @@
  <div class="sw-track"><i id="swFill"></i></div>
  <div class="sw-top"><span id="swProgress"></span><button id="swDaily"></button></div>
  <button id="swResume" type="button" hidden>Continue last puzzle</button>
+ <p id="swSaveBadge" hidden role="status">Progress saves automatically on this device.</p>
  <details id="swMove">
   <summary id="swMoveTitle">Shared game save</summary>
   <p id="swMoveHelp">Link the website and Android app to one private save. The game always saves on this device first. Nothing syncs until you link.</p>
-  <button id="swCloudEnable" type="button">Enable shared save</button>
-  <button id="swCloudPair" type="button" hidden>Get one-time pairing code</button>
-  <p id="swCloudPairText" hidden></p>
-  <button id="swCloudCopy" type="button" hidden>Copy pairing code</button>
-  <label id="swCloudCodeBox">Pairing code<input id="swCloudCode" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160"></label>
-  <button id="swCloudPaste" type="button" hidden>Paste pairing code</button>
-  <button id="swCloudJoin" type="button">Link this device</button>
+  <button id="swCloudEnable" type="button">Enable private online sync</button>
+  <button id="swCloudPause" type="button" hidden>Pause private online sync</button>
+  <details id="swOptionalLink">
+   <summary>Link another device or an existing save (optional)</summary>
+   <p>Skip this if you're playing on one device. To bring progress from another device, get a pairing code there and enter it here.</p>
+   <button id="swCloudPair" type="button" hidden>Get one-time pairing code</button>
+   <p id="swCloudPairText" hidden></p>
+   <button id="swCloudCopy" type="button" hidden>Copy pairing code</button>
+   <label id="swCloudCodeBox">Pairing code<input id="swCloudCode" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160"></label>
+   <button id="swCloudPaste" type="button" hidden>Paste pairing code</button>
+   <button id="swCloudJoin" type="button">Link this device</button>
+  </details>
   <button id="swCloudSync" type="button" hidden>Sync now</button>
   <button id="swCloudKeep" type="button" hidden>Keep this device’s progress</button>
   <button id="swCloudUse" type="button" hidden>Use online progress</button>

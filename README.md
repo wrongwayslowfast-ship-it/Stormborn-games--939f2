@@ -1,32 +1,38 @@
 # Stormborn Worlds
 
-## Shared game save (1.2.4)
+## Start playing on Android (1.2.5 test build)
 
-1. On the official website, open **Shared game save** on the home screen
-   where your progress is already visible. Choose **Enable shared save**,
-   then **Get one-time pairing code** and **Copy pairing code**.
-2. In the updated Android app, open **Shared game save**, tap **Paste pairing
-   code**, and choose **Link this device**. Review the named player, coin
-   balance, and placements before applying the save.
-3. From then on the game saves locally first, online or offline. Reconnecting
-   or opening the game again checks the private shared save. Use **Continue**
-   to return to the last puzzle. No JSON file or backup clipboard text is needed.
+Install over the previous Stormborn Worlds app (same app ID, signing test
+certificate and local WebView origin). The Android app opens straight into
+the game and creates a private installation-local player and save. It needs
+no account, website visit, pairing, or manual backup. The game is packaged
+in the app. It saves coins, unlocks, placements, inventory, achievements, and
+unfinished puzzles locally, and resumes them after reopening. Private online
+backup starts automatically when the app reaches the service. The sync
+settings let a player pause online backup without pausing local saves. A
+separate opt-in is still required to post online rankings.
 
-The one-time pairing code expires in five minutes. It contains no gameplay or
-leaderboard data. Your previous app progress is retained as a recovery copy;
-the browser save stays intact. Both devices can play offline, but if they
-change the same shared save independently, neither copy overwrites the other.
-Choose which progress to continue; the other copy is retained for recovery.
-Independent earn-only wallets can combine by completion ID. Ambiguous spends
-are never added. No duplicated rewards.
+The public website can play and save independently. Use **Shared game save**
+on the website if you want private online backup there. On Android look under
+**Game saves and online sync**. To migrate an existing save or play across
+devices, open **Link another device or an existing save (optional)**, copy a
+one-time pairing code from the source, and confirm the incoming player and coin
+balance on the destination. No JSON file or clipboard save is needed. A pairing
+code expires in five minutes and contains no gameplay or leaderboard data.
 
-Link an additional device while you still have a linked device. This version
-has no email/password recovery. The device that created the shared save can
-delete its online copy without deleting local games. Private family standings continue to have
-their own invite and opt-in. The private save includes player profiles, local
-achievements/records, coin wallets, map unlocks and placements, collectibles,
-and unfinished sessions; it excludes ranking consent/outboxes, invite codes,
-and network credentials. A save exceeding the server limit remains on-device.
+The previous app save is retained for recovery. Independent earn-only wallets
+can combine by completion ID. If both devices have conflicting spends, neither
+overwrites the other automatically. The player chooses which version to
+continue; the other copy is retained. There is no email/password recovery.
+Family standings keep their own invite and sharing setting. Cloud snapshots
+exclude those codes, tokens, consent, and ranking outboxes; the installation
+credential is not shared with rankings. Local profiles on the same unlocked
+device remain switchable by anyone using the game.
+
+Release gate: after local and hosted tests, run the fresh-install test on a
+physical Android phone, including no initial connection, actual app closure
+and phone reboot, reconnection, and an in-place APK update. Do not label the
+build ready for worldwide distribution until that test passes.
 
 ## Web and Android parity
 
