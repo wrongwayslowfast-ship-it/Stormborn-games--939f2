@@ -1,5 +1,9 @@
 # Stormborn Worlds
 
+## Restore button behavior (1.2.9 test build)
+
+Entering a recovery code changes Sync now to Restore entered code. Either restore button and the keyboard Enter key use the entered code; ordinary synchronization runs only when no code is entered. Recovery status stays visible beside the code. Automated transfer tests include this exact sequence. Existing website restore route and Android app identity remain unchanged.
+
 ## Existing-save recovery (1.2.8 test build)
 
 From the website displaying the original progress, tap Transfer my progress to Android. Then tap Restore existing game progress on Android. The app reads a valid transfer code from the clipboard on that explicit action, previews the incoming save, and retains its receiving secret if confirmation is cancelled or a request is interrupted. Other devices cannot replay the code. Existing local and cloud saves are preserved. The build runs server and cross-origin transfer tests before creating the APK; physical-device verification is still required.

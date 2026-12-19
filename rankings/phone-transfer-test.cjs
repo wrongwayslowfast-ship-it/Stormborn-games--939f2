@@ -76,7 +76,9 @@ const domain='https://stormborngames.netlify.app', app='https://localhost'
   await p.waitForFunction(()=>document.getElementById('swTransferStatus').textContent.includes('cancelled'))
   assert.equal(await p.evaluate(()=>World.totals().s.coins),42)
   confirmOK=true
-  await p.locator('#swRestoreExisting').tap()
+  // The old Sync now button must also restore an entered code, not sync an empty profile.
+  assert.equal(await p.locator('#swCloudSync').innerText(),'Restore entered code')
+  await p.locator('#swCloudSync').tap()
   await shown(p,'Progress loaded')
   assert.deepEqual(await p.evaluate(()=>World.totals().s),expected)
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage['sw.builder.vietnam']).ms),124)

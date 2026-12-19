@@ -321,12 +321,24 @@
   el('CloudPause').hidden=!auto
   el('CloudPaste').hidden=!nativeAndroid||!window.Capacitor?.isPluginAvailable?.('Clipboard')
   el('CloudPair').hidden=!linked||!auto
-  el('CloudSync').hidden=!auto
+  const hasCode=!!val('CloudCode').trim()
+  el('CloudSync').hidden=!auto&&!hasCode
+  text('CloudSync',hasCode?'Restore entered code':'Sync now')
   if(!auto)el('CloudPairText').hidden=el('CloudCopy').hidden=true
   el('MoveUndo').hidden=!Backup.hasPrevious()
   el('CloudDelete').hidden=!ProgressCloud.owns()
  }
- const transferStatus=message=>{el('TransferStatus').hidden=false;text('TransferStatus',message)}
+ const transferStatus=message=>{el('TransferStatus').hidden=false;text('TransferStatus',message);text('RestoreStatus',message)}
+ let restoring=false
+ const restoreEntered=async code=>{
+  if(restoring)return
+  if(!code.trim())throw Error('Enter the one-time pairing code first.')
+  restoring=true
+  el('Move').open=true;el('OptionalLink').open=true
+  transferStatus('Checking your existing game save…')
+  try{if(!await ProgressCloud.redeem(code.trim()))transferStatus('Restore cancelled. Your original save is safe. Retry with Restore entered code.')}
+  finally{restoring=false}
+ }
  const cloudWork=fn=>async e=>{
   const button=e.currentTarget
   button.disabled=true
@@ -341,11 +353,11 @@
    click('RestoreExisting',cloudWork(async()=>{
     el('Move').open=true;el('OptionalLink').open=true
     const pending=ProgressCloud.pendingRestore()
-    let code=pending
-    if(window.Capacitor?.isPluginAvailable?.('Clipboard')){
+    let code=val('CloudCode').trim()||pending
+    if(!code&&window.Capacitor?.isPluginAvailable?.('Clipboard')){
      try{const r=await window.Capacitor.Plugins.Clipboard.read();const v=r?.value?.trim();if(/^[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{22}$/.test(v))code=v}catch{}
     }
-    if(code){el('CloudCode').value=code;transferStatus('Checking your existing game save…');if(!await ProgressCloud.redeem(code))transferStatus('Restore cancelled. Your original save is safe. Tap Restore again to retry.')}
+    if(code){el('CloudCode').value=code;setupCloud();await restoreEntered(code)}
     else{transferStatus('On the website with your existing progress, tap Transfer my progress to Android. Then return here and tap Restore again.');el('CloudCode').focus()}
    }))
    text('MoveTitle','Game saves and online sync')
@@ -391,14 +403,12 @@
    if(!window.Capacitor?.isPluginAvailable?.('Clipboard'))throw Error('Paste or enter the pairing code in the field.')
    const r=await window.Capacitor.Plugins.Clipboard.read()
    if(r?.type!=='text/plain'||!r.value?.trim()||r.value.trim().length>160)throw Error('Copy your one-time pairing code from the website first.')
-   el('CloudCode').value=r.value.trim()
+   el('CloudCode').value=r.value.trim();setupCloud();transferStatus('Code entered. Tap Restore this game save or Restore entered code.')
   }))
-  click('CloudJoin',cloudWork(async()=>{
-   if(!val('CloudCode').trim())throw Error('Enter the one-time pairing code first.')
-   transferStatus('Checking your existing game save…')
-   if(!await ProgressCloud.redeem(val('CloudCode')))transferStatus('Restore cancelled. Your original save is safe. Tap Restore again to retry.')
-  }))
-  click('CloudSync',cloudWork(()=>ProgressCloud.sync()))
+  el('CloudCode').addEventListener('input',()=>{setupCloud();if(val('CloudCode').trim())transferStatus('Code entered. Tap Restore this game save or Restore entered code.')})
+  el('CloudCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();el('CloudJoin').click()}})
+  click('CloudJoin',cloudWork(()=>restoreEntered(val('CloudCode'))))
+  click('CloudSync',cloudWork(()=>val('CloudCode').trim()?restoreEntered(val('CloudCode')):ProgressCloud.sync()))
   click('CloudKeep',cloudWork(()=>ProgressCloud.keepLocal()))
   click('CloudUse',cloudWork(()=>ProgressCloud.useOnline()))
   click('CloudDelete',cloudWork(()=>ProgressCloud.deleteCloud()))
