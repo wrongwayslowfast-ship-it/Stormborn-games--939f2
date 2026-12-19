@@ -1,5 +1,5 @@
 [build]
-  command = "python3 scripts/embed-rankings.py --out dist/index.html && cp sw.js dist/"
+  command = "python3 scripts/embed-rankings.py --out dist/index.html && python3 scripts/embed-website-restore.py dist/index.html && cp sw.js dist/"
   publish = "dist"
 
 [[redirects]]
@@ -9,5 +9,10 @@
 
 [[redirects]]
   from = "/usa/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/restore-app"
   to = "/index.html"
   status = 200
