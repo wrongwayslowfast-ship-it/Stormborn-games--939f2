@@ -4,6 +4,9 @@ const Backup=(()=>{
  function snapshot(){
   const entries={}
   for(const k of Object.keys(localStorage).filter(allowed))entries[k]=JSON.parse(localStorage[k])
+  for(const [k,v] of Object.entries(entries)){
+   if(k.startsWith('sw.planet.')&&v?.library)InventoryLibrary.expand(k.split('.')[2],v)
+  }
   // Never export invite codes or connection credentials.
   for(const p of entries['sw.profiles']||[])delete p.group
   return entries
@@ -46,7 +49,7 @@ const Backup=(()=>{
     delete v.run.consent
     delete v.run.events
    }
-   if(k.startsWith('sw.planet.'))Economy.validate(v)
+   if(k.startsWith('sw.planet.')){check(!v?.library);Economy.validate(v)}
    if(k.startsWith('sw.runs.'))check(ids.has(k.slice(8))&&Array.isArray(v)&&v.every(r=>SRE.valid(r,maps)))
    if(k.includes('stormborn.record.'))check(Number.isFinite(v.seconds)&&v.seconds>=0)
    if(k.includes('session.')){
@@ -89,6 +92,8 @@ const Backup=(()=>{
    for(const [k,v] of old)localStorage.setItem(k,v)
    throw e
   }
+  // The validated portable save contains the full inventory for all profiles.
+  for(const k of Object.keys(localStorage))if(k.startsWith('sw.library.profiles/'))localStorage.removeItem(k)
   if(!noReload)location.href=location.pathname+(recovery?'?transferred=1':'?rankings=1')
   return true
  }

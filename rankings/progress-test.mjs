@@ -56,6 +56,20 @@ try{
  assert.equal((await run('create',{snapshot:eventLeak})).status,400)
  const huge=clone(1);huge.entries['sw.planet.solo'].payload='x'.repeat(300000)
  assert.equal((await run('create',{snapshot:huge})).status,413)
+ const root=clone(300)
+ root.entries['sw.planet.solo'].items={100001:{owned:[1],fixed:[]}}
+ const credential=(await run('create',{snapshot:root})).data.credential
+ const putDelta=(changes,baseVersion=1)=>run('put',{changes,baseVersion},credential)
+ for(const path of [['__proto__'],['sw.planet.solo','__proto__'],['sw.planet.solo','items','x'],['sw.progress.link.v1']])
+  assert.equal((await putDelta([[path,1]])).status,400)
+ const change=[[['sw.planet.solo','items','397001'],{owned:[2],fixed:[2]}],[['sw.planet.solo','coins'],280]]
+ const edited=await putDelta(change)
+ assert.equal(edited.status,200)
+ assert.deepEqual(edited.data.snapshot.entries['sw.planet.solo'],{coins:280,items:{100001:{owned:[1],fixed:[]},397001:{owned:[2],fixed:[2]}}})
+ assert.equal((await putDelta(change)).status,409)
+ assert.equal((await putDelta([[['sw.profiles']]],2)).status,400)
+ assert.equal((await run('get',{},credential)).data.version,2)
+ console.log('PASS authenticated changed-item upload, retained sibling, rejected stale retry and invalid paths')
  const created=await run('create',{snapshot:clone(1)})
  assert.equal(created.status,200)
  assert.equal(created.headers.get('cache-control'),'no-store')

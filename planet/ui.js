@@ -6,6 +6,17 @@
  const colors=['#88dfbc','#89ceff','#cca6ff','#ff96ac','#ffd078']
  const registry=new Map([['vn',{first:100001,last:100050,title:'Vietnam · Landscapes & living traditions',load:VietnamPack}],['usa',{first:110001,last:110050,title:'United States · Heritage & landscapes',load:()=>USHeritagePack(SGE.get('usa').names)}]])
 
+ const packKey=country=>country==='vietnam'?'vn':country
+ for(const meta of CollectionShelves){
+  const key=packKey(meta.country)
+  if(registry.has(key))continue
+  registry.set(key,{...meta,last:meta.first+meta.count-1,load:()=>{
+   const names=SGE.get(meta.country).names
+   return ['canada','mexico'].includes(key)?GlobalHeritagePack(key,names):
+    tiers.flatMap((_,i)=>FieldGuide.page(meta,i,names))
+  }})
+ }
+ const destinations=Object.fromEntries(CollectionShelves.map(m=>[m.country,m.title]))
  const packs=new Map()
  function collection(key){
   if(!packs.has(key)){
@@ -16,15 +27,15 @@
        !Economy.categories[item.category-1]||!item.cultures.length)throw Error('Invalid collection '+item.name)
    }
    if(new Set(items.map(i=>i.id)).size!==items.length)throw Error('Duplicate collectible')
+   if(packs.size>=2)packs.delete(packs.keys().next().value)
    packs.set(key,items)
   }
   return packs.get(key)
  }
  const query=new URLSearchParams(location.search)
- function findItem(id){
-  for(const [key,meta] of registry)if(id>=meta.first&&id<=meta.last)return collection(key).find(i=>i.id===+id)
- }
- let pack='vn',tier=0,message='',screen='',selected=null
+ const preference='collection.'+League.player.id
+ const requested=packKey(query.get('collection')||League.get(preference,'vn'))
+ let pack=registry.has(requested)?requested:'vn',tier=0,message='',screen='',selected=null
  const art=item=>'<svg class="art" viewBox="0 0 240 240" aria-label="'+item.name+'">'+postcard(item)+'</svg>'
  const buttons=[]
  function btn(label,fn,css='',disabled=false){
@@ -40,6 +51,11 @@
  }
  function present(html,scroll=true){
   root.innerHTML=html
+  const picker=$('packPick')
+  if(picker)picker.onchange=()=>{
+   pack=picker.value;League.put(preference,pack)
+   screen==='shop'?shop():list(screen==='inventory')
+  }
   if(scroll)root.scrollIntoView({block:'start'})
   notice(message)
  }
@@ -63,22 +79,35 @@
  function home(scroll=true){
   buttons.length=0
   const {s,ready,earned,placed}=World.totals()
-  const objects=Object.values(s.items).filter(a=>a.location).length
+  const {placed:objects,groups}=InventoryLibrary.stats(s)
   const globe='<svg viewBox="0 0 1000 530" aria-hidden="true"><path fill="#6babc2" d="'+World.game.geometry.canada.d+'"/>'+
    Object.entries(World.game.geometry).filter(([id])=>id!=='canada').map(([id,p])=>'<path fill="'+(s.placed[id]?'#ffc971':'#67bac1')+'" stroke="#163a50" stroke-width=".8" d="'+p.d+'"/>').join('')+'</svg>'
-  present('<div class="phero">'+globe+'<div>'+header('MY PLANET')+'<h2>World Builder</h2><p>'+placed.length+' / 197 countries placed · '+objects+' objects</p>'+
+  present('<div class="phero">'+globe+'<div>'+header('MY PLANET')+'<h2>World Builder</h2><p>'+placed.length+' / 198 countries and territories placed · '+objects+' objects</p>'+
    (earned.length?btn(ready.length?'Place countries · '+ready.length:'Explore Earth',()=>goto('world'),'main'):'<p>Finish a country puzzle to unlock Earth.</p>')+
-   ' '+btn('Cultural collections',()=>list(false))+' <a href="/storage-lab.html" target="_blank" rel="noopener">Storage laboratory (website)</a>'+'</div></div>'+nav(),scroll)
+   '<div class="pbar">'+btn('Cultural collections',()=>list(false))+
+   ['arctic','antarctica'].map(id=>btn(destinations[id]+' · '+(groups[id]||0)+'/50',()=>myWorld(id))).join('')+'</div>'+
+   (ProgressCloud.android?'':'<a href="/storage-lab.html" target="_blank" rel="noopener">Storage laboratory (website)</a>')+'</div></div>'+nav(),scroll)
  }
  function settings(){
   mount('SETTINGS',()=>btn(World.totals().s.preferences.hide?'Show object clusters':'Hide object clusters',()=>{
    World.change(s=>s.preferences.hide=!s.preferences.hide);settings()
   })+'<p>These settings belong to this player. Use Rankings → Players for backups and profile switching.</p>'+
   btn('Players and backups',()=>{if($('swPanel').hidden)$('swOpen').click();$('swTabs').children[2].click();$('league').scrollIntoView()})+
-  '<p>Earn '+config.reward+' coins for each geography finish, including replays. Coins have no cash value. Only internal country maps unlock Earth pieces.</p>')
+  '<p>Earn '+config.reward+' coins for each geography finish, including replays. Coins have no cash value. Country maps unlock Earth pieces. Finish a polar board to place its objects in My World.</p>')
  }
  function choosePack(){
-  return '<div class="pbar">'+[...registry].map(([key,v])=>btn(v.title,()=>{pack=key;screen==='shop'?shop():list(screen==='inventory')},key===pack?'chosen':'')).join('')+'</div><p>'+registry.size+' of '+GlobalCollectionSlots.length+' country collections available. More regional collections are in development.</p>'
+  const groups=new Map()
+  for(const {country,title,region} of CollectionShelves){
+   if(!groups.has(region))groups.set(region,[])
+   groups.get(region).push([packKey(country),title])
+  }
+  const choices=[...groups].sort().map(([region,rows])=>{
+   const label=region.replaceAll('-',' ').replace(/\b[a-z]/g,c=>c.toUpperCase())
+   return '<optgroup label="'+label+'">'+rows.sort((a,b)=>a[1].localeCompare(b[1])).map(([id,title])=>
+    '<option value="'+id+'" '+(pack===id?'selected':'')+'>'+title+'</option>').join('')+'</optgroup>'
+  }).join('')
+  return '<label class="pack-choice">Collection <select id="packPick">'+choices+'</select></label>'+
+    '<small>'+registry.size+' collections · 50 puzzles each</small>'
  }
  function shop(){
   screen='shop'
@@ -88,7 +117,7 @@
    const contents=rate===1?d+' new pieces':d+' draws · first new, then '+(rate*100)+'% new · repeats return '+t.duplicateRefund+' coins'
    return btn('<small style="color:'+colors[k]+'">'+t.name+'</small><h3>◉ '+t.price.toLocaleString()+'</h3>'+(n?contents+' · '+n+' missing<br>Chance per missing piece '+Number((chance).toFixed(2))+'%':'Tier complete'),()=>{
     if(s.coins<t.price)return notice('Finish another geography puzzle for '+config.reward+' coins.')
-    if(!confirm('Spend '+t.price+' coins for '+t.name+' · '+contents+'? Each missing piece has a '+(chance).toFixed(2)+'% chance.'))return
+    if(!confirm('Spend '+t.price+' coins for '+registry.get(pack).title+' · '+t.name+' · '+contents+'? Each missing piece has a '+(chance).toFixed(2)+'% chance.'))return
     const won=World.change(state=>Economy.buy(state,items,k,s.revision))
     tier=k;shop()
     notice('Received '+won.map(([item,i,refund])=>item.name+' #'+(i+1)+(refund==null?'':' · repeat +'+refund)).join(' · '))
@@ -116,6 +145,7 @@
  function puzzle(item,scroll=true){
   selected=null
   const {s}=World.totals(),slot=inventory(s,item),{rows,cols,count}=item
+  const destination=item.locations[0].country
   const tile=i=>'<svg viewBox="'+[i%cols*240/cols,Math.floor(i/cols)*240/rows,240/cols,240/rows].join(' ')+'" preserveAspectRatio="none"><use href="#postcard"/></svg>'
   const indices=Array.from({length:count},(_,i)=>i)
   const missing=indices.filter(i=>!slot.owned.includes(i))
@@ -125,8 +155,8 @@
    const tray='<div class="loose">'+slot.owned.filter(i=>!slot.fixed.includes(i)).map(i=>'<button data-tile="'+i+'" aria-label="Piece '+(i+1)+'">'+tile(i)+'</button>').join('')+'</div>'
    return source+'<div class="playarea"><div>'+board+'</div><div><strong>'+slot.fixed.length+' / '+count+' fitted · '+slot.owned.length+' owned</strong>'+
    (slot.completed?(slot.location?'<p>Placed in '+SGE.get(slot.location.country).names[slot.location.region]+' ✓</p>'+btn('View in My World',()=>myWorld(slot.location.country,slot.location.region)) :
-    s.placed[item.countries[0]]?btn('Place in '+item.place,()=>myWorld(item.countries[0],null,item),'main'):
-    s.unlocked[item.countries[0]]?btn('Place '+World.names[item.countries[0]]+' on Earth',()=>location.href='?game=world&place='+encodeURIComponent(item.countries[0]),'main'):btn('Complete '+World.names[item.countries[0]]+' first',()=>goto(item.countries[0]),'main')):
+    Economy.canPlace(s,destination)?btn('Place in '+item.place,()=>myWorld(destination,null,item),'main'):
+    s.unlocked[destination]?btn('Place '+destinations[destination]+' on Earth',()=>location.href='?game=world&place='+encodeURIComponent(destination),'main'):btn('Complete '+destinations[destination]+' first',()=>goto(destination),'main')):
     '<p>Drag a piece or tap it and then its position.</p>'+tray+'<p>Missing pieces · '+(missing.map(i=>i+1).join(', ')||'None')+'</p><details><summary>Picture guide</summary>'+art(item)+'</details>')+
     '</div></div>'+story(item)
   },scroll)
@@ -165,20 +195,21 @@
    piece.onpointercancel=()=>{start=null;ghost?.remove();ghost=null}
   }
  }
- function myWorld(country=query.get('country')||World.totals().placed[0]||collection(pack)[0].countries[0],region=null,toPlace=null){
+ function myWorld(country=query.get('country')||World.totals().placed[0]||collection(pack)[0].locations[0].country,region=null,toPlace=null){
   const {s,earned,placed}=World.totals()
-  if(!World.names[country])country=collection(pack)[0].countries[0]
+  if(!Object.hasOwn(destinations,country))country=collection(pack)[0].locations[0].country
   const g=SGE.get(country)
-  const objects=Object.keys(s.items).filter(id=>s.items[id].location?.country===country).map(findItem).filter(Boolean)
+  const objects=collection(packKey(country)).filter(i=>s.items[i.id]?.location?.country===country)
   const inRegion=id=>objects.filter(i=>s.items[i.id].location.region===id)
   const chosen=region?inRegion(region):objects
   const counts=Object.keys(g.names).filter(id=>inRegion(id).length)
   mount('MY WORLD',()=>'<div class="pbar">'+btn('Planet Earth',()=>goto('world'),'',!earned.length)+
    btn('Choose a continent',()=>{home(false);document.querySelector('.collections').scrollIntoView()})+
-   '<select id="countryPick" aria-label="Explore a country">'+Object.keys(World.names).sort((a,b)=>World.names[a].localeCompare(World.names[b])).map(id=>'<option value="'+id+'" '+(id===country?'selected':'')+'>'+World.names[id]+'</option>').join('')+'</select></div>'+
+   '<select id="countryPick" aria-label="Explore a country">'+Object.keys(destinations).sort((a,b)=>destinations[a].localeCompare(destinations[b])).map(id=>'<option value="'+id+'" '+(id===country?'selected':'')+'>'+destinations[id]+'</option>').join('')+'</select></div>'+
    '<h2>'+g.title+' · '+objects.length+' objects</h2><p>'+counts.length+' of '+Object.keys(g.names).length+' regions decorated · '+placed.length+' countries on Earth</p>'+
+   (polarIds.includes(country)?'<p>'+(Economy.canPlace(s,country)?'Polar collection unlocked.':'Finish this polar puzzle to place its objects.')+'</p>':'')+
    (toPlace?'<p>Choose the region for '+toPlace.name+' · '+toPlace.place+'.</p>':
-    '<div class="pbar">'+btn('Visit geography puzzle',()=>goto(country))+(s.unlocked[country]&&!s.placed[country]?btn('Place country',()=>location.href='?game=world&place='+encodeURIComponent(country)):'')+'</div>')+
+    '<div class="pbar">'+btn('Visit geography puzzle',()=>goto(country))+btn('View collection',()=>{pack=packKey(country);League.put(preference,pack);list(false)})+(s.unlocked[country]&&!s.placed[country]?btn('Place country',()=>location.href='?game=world&place='+encodeURIComponent(country)):'')+'</div>')+
    '<div class="playarea"><div><svg class="regionMap" viewBox="0 0 1000 635" aria-label="Regional object map" id="regionalMap">'+
    Object.keys(g.names).map(id=>'<path tabindex="0" role="button" aria-label="'+g.names[id]+'" data-region="'+id+'" fill="'+(id===region?'#eba951':inRegion(id).length?'#208b86':'#214761')+'" fill-rule="evenodd" d="'+g.geometry[id].d+'"/>').join('')+
    (s.preferences.hide?'':counts.map(id=>{
@@ -235,6 +266,7 @@
  $('library').addEventListener('click',()=>{if(game.id==='usa')home(false)})
  if(!gameScreen.hidden)return
  if(query.get('planet')==='my')myWorld()
+ else if(query.get('planet')==='collections')list(false)
  else if(query.get('planet')==='inventory')list(true)
  else home(false)
 })()

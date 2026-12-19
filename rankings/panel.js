@@ -10,7 +10,7 @@
   const line=document.createElement('div'),b=document.createElement('strong')
   line.className='sw-row';b.textContent=value;line.append(label,b);box.append(line);return line
  }
- const collections={'north-america':['usa','mexico','canada'],'south-america':southIds,asia:[...asiaIds,'vietnam'],europe:europeIds}
+ const collections={'arctic':['arctic'],'antarctica':['antarctica'],'north-america':['usa','mexico','canada','greenland'],'south-america':southIds,asia:[...asiaIds,'vietnam'],europe:europeIds}
  let active
  for(const id of regionIds){
   if(['africa','oceania','central-america','caribbean'].includes(id))collections[active=id]=[]
@@ -118,7 +118,7 @@
    .filter(p=>p.value!=null).sort((a,b)=>(a.value-b.value)*(SRE.low.has(n)?1:-1))
   text('Rule',SRE.rules[n-1]+'. '+(SRE.low.has(n)?'Lower':'Higher')+' wins.'+(n<=6&&filtered.size>1?' Times adjusted to 10 weighted pieces on Normal. Select one map for actual times.':'')+
    ([28,29,30,32,35].includes(n)?' Compare the first three and latest three of at least six finishes on the same map and difficulty.':''))
-  if(map==='!earth')text('Rule',n===23?'Percentage of the 197 countries placed.':n===19?'Unique countries placed.':'Placement results only. Each country counts as one piece. Difficulty and replay awards do not apply.')
+  if(map==='!earth')text('Rule',n===23?'Percentage of the 198 countries placed.':n===19?'Unique countries placed.':'Placement results only. Each country counts as one piece. Difficulty and replay awards do not apply.')
   const online=scope==='online'
   el('Verify').hidden=!online
   el('Refresh').hidden=!online
@@ -154,8 +154,8 @@
   box.replaceChildren()
   const earth=World.totals()
   row(box,'Stormborn Coins',earth.s.coins.toLocaleString())
-  row(box,'Earth assembled',earth.placed.length+' / 197')
-  row(box,'Cultural objects',Object.values(earth.s.items).filter(i=>i.completed).length)
+  row(box,'Earth assembled',earth.placed.length+' / 198')
+  row(box,'Cultural objects',InventoryLibrary.stats(earth.s).completed)
   row(box,'Maps stamped',all.size+' / '+maps.size)
   row(box,'Tracked finishes',history.length)
   row(box,'Placements',history.reduce((a,r)=>a+maps.get(r.id).n,0))
@@ -167,7 +167,7 @@
   const h=document.createElement('h3');h.textContent='Trophy room';box.append(h)
   for(const [title,n] of [['First stamp',all.size],['Explorer',all.size>=10],['Perfect run',history.some(r=>!r.misses.length)],
     ['Solo navigator',history.some(r=>!r.hints)],['Triple crown',[...all.values()].some(t=>t.length===3)],
-    ['World atlas',all.size===maps.size],['Planet builder',earth.placed.length===197],['Curator',Object.values(earth.s.items).some(i=>i.location)]])row(box,title,n?'🏅 Earned':'Locked')
+    ['World atlas',all.size===maps.size],['Planet builder',earth.placed.length===198],['Curator',InventoryLibrary.stats(earth.s).placed>0]])row(box,title,n?'🏅 Earned':'Locked')
   for(const [region,ids] of Object.entries(collections)){
    const d=document.createElement('details'),s=document.createElement('summary')
    s.textContent=titles[region]+' · '+ids.filter(id=>all.has(id)).length+'/'+ids.length

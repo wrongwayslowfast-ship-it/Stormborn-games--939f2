@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'), assert=require('assert');
 (async()=>{
-const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox']});
 try{
 const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true});
 p.setDefaultTimeout(5000)
@@ -9,7 +9,7 @@ const server=require('http').createServer((q,r)=>{if(q.url==='/sw.js'){r.writeHe
 const data=require('fs').readFileSync('index.html'),url='http://127.0.0.1:4169/'
 await p.goto(url)
 const levels=await p.evaluate(()=>[...document.querySelectorAll('a[href^="?game"]')].map(a=>a.href).concat(location.origin+'/?game=usa'))
-assert.equal(new Set(levels).size,204)
+assert.equal(new Set(levels).size,207)
 await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
 await p.context().setOffline(true)
 const play=async (page,link)=>{
@@ -30,14 +30,14 @@ const play=async (page,link)=>{
 }
 p.on('console',m=>{if(m.type()==='warning') console.log(m.text())})
 for(const link of levels) console.log(...await play(p,link))
-assert.equal(await p.evaluate(()=>League.get('runs.solo',[]).length),204)
-assert.equal(await p.evaluate(()=>World.totals().earned.length),197)
-assert.equal(await p.evaluate(()=>World.totals().s.coins),51000)
+assert.equal(await p.evaluate(()=>League.get('runs.solo',[]).length),207)
+assert.equal(await p.evaluate(()=>World.totals().earned.length),198)
+assert.equal(await p.evaluate(()=>World.totals().s.coins),51750)
 await play(p,url+'?game=world')
 await p.reload()
-assert.equal(await p.innerText('#count'),'197/197')
-assert.equal(await p.evaluate(()=>World.totals().s.coins),51000)
-assert.equal(await p.evaluate(()=>League.get('runs.solo',[]).length),204)
+assert.equal(await p.innerText('#count'),'198/198')
+assert.equal(await p.evaluate(()=>World.totals().s.coins),51750)
+assert.equal(await p.evaluate(()=>League.get('runs.solo',[]).length),207)
 console.log('World completed and restored without duplicate rewards')
 }finally{await b.close()}
 })()

@@ -24,7 +24,28 @@ const clean=(o,depth=0)=>{
  if(!o||typeof o!=='object')return true
  return Object.entries(o).every(([k,v])=>!forbidden.has(k)&&clean(v,depth+1))
 }
-function validSnapshot(s){
+// Patches are accepted only against an exact, authenticated base version.
+// Paths are bounded to entries, wallet fields, and individual item IDs.
+function applyDelta(base,changes){
+ if(!Array.isArray(changes)||!changes.length||changes.length>10000||!clean(changes))return null
+ const next=structuredClone(base)
+ for(const change of changes){
+  if(!Array.isArray(change)||change.length<1||change.length>2)return null
+  const [path,v]=change
+  if(!Array.isArray(path)||!path.length||path.length>3||path.some(k=>typeof k!=='string'||forbidden.has(k)||k.length>200))return null
+  if(!allowedKey.test(path[0])||path.length>1&&!/^sw\.planet\.(solo|[0-9a-f]{24})$/.test(path[0]))return null
+  if(path.length===3&&(path[1]!=='items'||!/^\d{1,12}$/.test(path[2])))return null
+  let node=next.entries
+  for(const k of path.slice(0,-1)){
+   if(!Object.hasOwn(node,k)||!object(node[k]))return null
+   node=node[k]
+  }
+  if(change.length===1)delete node[path.at(-1)]
+  else node[path.at(-1)]=v
+ }
+ return next
+}
+function validSnapshot(s,limit=maxBytes){
  if(!object(s)||Object.keys(s).length!==2||s.stormborn!==1||!object(s.entries)||!clean(s))return false
  const entries=Object.entries(s.entries)
  if(entries.length>1000||!entries.every(([k])=>k.length<=200&&allowedKey.test(k)))return false
@@ -38,7 +59,7 @@ function validSnapshot(s){
  }
  if(!ids.has('solo')||('sw.active'in s.entries&&!ids.has(s.entries['sw.active'])))return false
  if(entries.some(([k,v])=>(k.includes('session')||k.includes('builder.'))&&object(v?.run)&&('consent'in v.run||'events'in v.run)))return false
- return Buffer.byteLength(JSON.stringify(s))<=maxBytes-1024
+ return Buffer.byteLength(JSON.stringify(s))<=limit-1024
 }
 class Failure extends Error{
  constructor(status,code){super(code);this.status=status;this.code=code}
@@ -88,7 +109,7 @@ export function makeProgress({getProgressStore=productionStore,now=Date.now,isEn
    const input=await body(request)
    if(!object(input)||!['create','get','put','pair','redeem','delete'].includes(input.action))return fail(400,'invalid-request')
    const {action,snapshot,baseVersion,knownVersion,generation,code}=input
-   if(action==='put'&&!validSnapshot(snapshot))return fail(400,'invalid-snapshot')
+   if(action==='put'&&(input.changes===undefined?!validSnapshot(snapshot):snapshot!==undefined))return fail(400,'invalid-snapshot')
    if(action==='get'&&knownVersion!=null&&(!Number.isSafeInteger(knownVersion)||knownVersion<1))return fail(400,'invalid-version')
    if(action==='put'&&(!Number.isSafeInteger(baseVersion)||baseVersion<1))return fail(400,'invalid-version')
    const parsed=action==='redeem'?pairingPattern.exec(typeof code==='string'?code.trim():''):
@@ -165,7 +186,9 @@ export function makeProgress({getProgressStore=productionStore,now=Date.now,isEn
      continue
     }
     if(baseVersion!==data.version)return send(409,{error:'conflict',...publicData(data)})
-    const updated={...data,version:data.version+1,snapshot}
+    const next=input.changes===undefined?snapshot:applyDelta(data.snapshot,input.changes)
+    if(!validSnapshot(next,3_000_000))return fail(400,'invalid-snapshot')
+    const updated={...data,version:data.version+1,snapshot:next}
     if((await store.setJSON(blobKey,updated,options)).modified)return send(200,publicData(updated))
    }
    return fail(503,'progress-unavailable')

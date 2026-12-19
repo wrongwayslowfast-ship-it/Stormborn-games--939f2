@@ -26,7 +26,7 @@ const server=require('http').createServer((req,res)=>{
  await p.waitForSelector('body[data-game=world]')
  await p.click('#hint')
  await p.click('#microstateTarget')
- assert.equal(await p.innerText('#count'),'1/197')
+ assert.equal(await p.innerText('#count'),'1/198')
  await p.click('#library')
  await p.locator('#planet').getByText('Boxes',{exact:true}).click()
  await p.locator('#planet .pgrid button').first().click()

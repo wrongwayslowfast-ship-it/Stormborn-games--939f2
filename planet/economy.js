@@ -74,12 +74,16 @@ const Economy=(()=>{
   if(slot.fixed.length===item.count)slot.completed=Date.now()
   return true
  }
+ function canPlace(s,country){
+  if(country==='arctic'||country==='antarctica')return Object.values(s.earned).includes(country)
+  return !!s.placed[country]
+ }
  function place(s,item,country,region){
   const slot=inventory(s,item)
   check(slot.fixed.length===item.count&&slot.completed&&!slot.location,'Finish the puzzle first or visit its existing location.')
-  check(s.placed[country]&&item.locations.some(l=>l.country===country&&l.region===region),'Choose a matching region in a placed country.')
+  check(canPlace(s,country)&&item.locations.some(l=>l.country===country&&l.region===region),'Choose a matching region after placing its country or completing its polar puzzle.')
   slot.location={country,region,at:Date.now()}
  }
- return {config,categories,empty,validate,earn,inventory,missing,odds,buy,fit,place}
+ return {config,categories,empty,validate,earn,inventory,missing,odds,buy,fit,place,canPlace}
 })()
 if(typeof module!=='undefined')module.exports=Economy

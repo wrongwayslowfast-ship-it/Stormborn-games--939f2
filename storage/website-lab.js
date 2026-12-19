@@ -10,6 +10,15 @@ function capture(storage=localStorage){
   const k=storage.key(i)
   if(!allowed.test(k)||k.endsWith('.previous'))continue
   const v=JSON.parse(storage.getItem(k))
+  if(k.startsWith('sw.planet.')&&v?.library){
+   for(const d of Object.values(v.library)){
+    if(!d.key.startsWith('sw.library.profiles/'+k.split('.')[2]+'/inventory/'))throw Error('Invalid inventory page')
+    const page=JSON.parse(storage.getItem(d.key))
+    if(!page)throw Error('Missing inventory page')
+    Object.assign(v.items,page)
+   }
+   delete v.library
+  }
   if(k==='sw.profiles')for(const p of v||[])delete p.group
   if((k.includes('session')||k.includes('builder.'))&&v?.run){delete v.run.events;delete v.run.consent}
   entries[k]=v
@@ -27,7 +36,7 @@ function organize(snapshot){
    pages.set('profiles/'+profile+'/world',{key,value:world,kind:'world'})
    for(const [id,item] of Object.entries(items)){
     if(!/^\d+$/.test(id)||!Number.isSafeInteger(+id))throw Error('Invalid collectible ID')
-    const n=+id,country=Math.floor(n/1000),volume=Math.floor((n%1000)/100),page=Math.floor((n%100)/PAGE_SIZE)
+    const n=Math.max(0,+id-1),country=Math.floor(n/1000),volume=Math.floor((n%1000)/100),page=Math.floor((n%100)/PAGE_SIZE)
     const path='profiles/'+profile+'/inventory/'+country+'/v-'+volume+'/p-'+page
     if(!pages.has(path))pages.set(path,{key,kind:'inventory',value:{}})
     pages.get(path).value[id]=item

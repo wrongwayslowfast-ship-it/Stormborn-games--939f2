@@ -12,14 +12,11 @@ const World=(()=>{
   return null
  }
  function change(fn){
-  const s=read()||Economy.empty()
-  const old=JSON.stringify(s)
-  const result=fn(s)
-  if(JSON.stringify(s)!==old){
-   Economy.validate(s)
-   put(key+'.previous',JSON.parse(old))
-   if(!put(key,s))throw Error('Device storage full. Back up your game and free space.')
-  }
+  const raw=read()||Economy.empty()
+  const old=JSON.stringify(raw)
+  const {state,commit}=InventoryLibrary.open(player.id,raw)
+  const result=fn(state)
+  commit(key,old)
   return result
  }
  if(!read()){
@@ -36,7 +33,7 @@ const World=(()=>{
   catch{s.saveWarning=true}
  }
  function totals(){
-  const s=read()||Economy.empty(),earned=Object.keys(s.unlocked),placed=Object.keys(s.placed)
+  const s=InventoryLibrary.open(player.id,read()||Economy.empty()).state,earned=Object.keys(s.unlocked),placed=Object.keys(s.placed)
   return {s,earned,placed,ready:earned.filter(k=>!s.placed[k])}
  }
  const active=new URLSearchParams(location.search).get('game')==='world'&&totals().earned.length>0
@@ -118,13 +115,12 @@ const World=(()=>{
   select.onchange=()=>{if(select.value)card(select.value);select.value=''}
   if(!ready.length&&!session.complete)say('All earned countries placed. Complete another country puzzle to add it here.')
   if(session.complete)say('Your world is complete. Keep building with cultural objects.')
-  const count=Object.values(totals().s.items).filter(i=>i.location).length
+  const s=totals().s,{groups,placed:count}=InventoryLibrary.stats(s)
   const layer=document.getElementById('objectLayer')
   layer.replaceChildren()
-  if(count&&!totals().s.preferences.hide){
-   const groups={}
-   for(const item of Object.values(totals().s.items))if(item.location)groups[item.location.country]=(groups[item.location.country]||0)+1
+  if(count&&!s.preferences.hide){
    for(const [id,n] of Object.entries(groups)){
+    if(!atlas.geometry[id])continue
     const [x,y]=atlas.geometry[id].c
     const badge=svgEl('g',{transform:'translate('+x+' '+y+')',role:'button','aria-label':names[id]+' objects',tabindex:0})
     badge.append(svgEl('circle',{r:10,fill:'#ffc25b',stroke:'#06253a'}))

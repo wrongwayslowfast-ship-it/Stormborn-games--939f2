@@ -1,5 +1,6 @@
 // Original layered postcard illustrations. A single viewBox is cropped into live tiles.
 function postcard(item){
+ if(item.field)return fieldArt(item)
  const ink='#143047',jade='#167977',sea='#46b7b0',gold='#ffc45f',red='#d85440',cream='#fff3cd',green='#98b95a'
  const a=item.art, seed=item.id%100
  const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')

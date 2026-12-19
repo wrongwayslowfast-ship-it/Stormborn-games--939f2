@@ -20,7 +20,7 @@ jobs:
           node-version: '22'
       - uses: actions/download-artifact@v4
         with:
-          name: Stormborn-Worlds-v1.3.1-verified-update
+          name: Stormborn-Worlds-v1.4.0-verified-update
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
           path: /tmp/worlds-approval-apk

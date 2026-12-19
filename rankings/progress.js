@@ -192,6 +192,23 @@ const ProgressCloud=(()=>{
    return apply(result,result.credential,true,true,onApplied)
   }finally{joining=false}
  }
+ // Keep legacy snapshots for initial pairing. For subsequent uploads send
+ // changed entries and collectible records, preserving version conflict checks.
+ function upload(remote,next){
+  const changes=[]
+  function compare(a,b,path){
+   for(const key of new Set([...Object.keys(a),...Object.keys(b)])){
+    const branch=path.concat(key)
+    if(!Object.hasOwn(b,key)){changes.push([branch]);continue}
+    if(same(a[key],b[key]))continue
+    if(a[key]&&b[key]&&(!path.length&&key.startsWith('sw.planet.')||path.length===1&&key==='items')){
+     compare(a[key],b[key],branch)
+    }else changes.push([branch,b[key]])
+   }
+  }
+  compare(remote.snapshot.entries,next.entries,[])
+  return call('put',{baseVersion:remote.version,changes})
+ }
  async function step(){
   if(!automatic()||document.hidden||joining)return
   if(!navigator.onLine){show('Offline. Your progress is saved here and will sync when you reconnect.');return}
@@ -216,13 +233,13 @@ const ProgressCloud=(()=>{
    apply(remote);return
   }
   if(base&&same(remote.snapshot,base.snapshot)){
-   const r=await call('put',{baseVersion:remote.version,snapshot:local})
+   const r=await upload(remote,local)
    if(!r.conflict){accept(r);conflict=null;show('Progress synced.');return}
    conflict=r
   }else{
    const merged=combine(base?.snapshot,local,remote.snapshot)
    if(merged&&!new URLSearchParams(location.search).has('game')){
-    const result=await call('put',{baseVersion:remote.version,snapshot:merged})
+    const result=await upload(remote,merged)
     if(!result.conflict){
      if(same(local,capture())){apply(result);return}
      // Keep any progress made while the request was in flight.
@@ -242,7 +259,7 @@ const ProgressCloud=(()=>{
   const remote=conflict
   if(!confirm('Continue with the progress on this device? The other progress stays available as a recovery save here.'))return
   Backup.keepRecovery(remote.snapshot)
-  const result=await call('put',{baseVersion:remote.version,snapshot:capture()})
+  const result=await upload(remote,capture())
   if(result.conflict){conflict=result;show('The online save changed again. Both copies are still intact. Review before choosing.');return}
   accept(result);conflict=null;show('This device’s progress is now the shared save.')
  }

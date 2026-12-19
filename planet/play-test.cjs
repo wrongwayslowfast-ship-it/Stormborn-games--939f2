@@ -11,7 +11,7 @@ let ctx,p
 const errors=[]
 async function open(offline=false){
  if(ctx)await ctx.close()
- ctx=await chromium.launchPersistentContext(dir,{executablePath:'/usr/bin/chromium',args:['--no-sandbox'],viewport:{width:390,height:844},hasTouch:true})
+ ctx=await chromium.launchPersistentContext(dir,{executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox'],viewport:{width:390,height:844},hasTouch:true})
  p=ctx.pages()[0]
  p.setDefaultTimeout(15000)
  p.on('dialog',d=>d.accept())
@@ -57,9 +57,9 @@ const play=async count=>p.evaluate(count=>{
  await p.tap('#hint')
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
  await p.locator('#microstateTarget').tap()
- assert.equal(await p.innerText('#count'),'1/197')
+ assert.equal(await p.innerText('#count'),'1/198')
  await p.reload()
- assert.equal(await p.innerText('#count'),'1/197')
+ assert.equal(await p.innerText('#count'),'1/198')
  await p.selectOption('#visitCountry','vietnam')
  assert.match(await p.innerText('#countryInfo'),/Placed/)
  console.log('Regional reward, unlock, replay, deferral, world placement, restart and revisit passed')
@@ -133,6 +133,7 @@ const play=async count=>p.evaluate(count=>{
  await p.locator('.placed button').first().tap()
  await p.waitForSelector('#planet a')
  await go('?rankings=1')
+ await p.selectOption('#swScope','me')
  await p.selectOption('#swMap','!earth')
  await p.selectOption('#swCategory','19')
  assert.match(await p.innerText('#swTable'),/1/)
