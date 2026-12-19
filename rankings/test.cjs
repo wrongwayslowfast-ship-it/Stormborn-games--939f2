@@ -21,3 +21,18 @@ assert.equal(S.score(2,rows,new Map([['a',maps.get('a')]])),60)
 assert.equal(S.score(45,rows,maps),S.score(45,[...rows,...rows],maps))
 assert(!S.valid({...rows[0],misses:[30]},maps))
 console.log('45 categories passed')
+// Every board takes exactly its reference time. Pace is 50 and skill is 72.5.
+// Three maps, one multi-map collection, perfect placements, all difficulties, no assists.
+const reference=rows.map(r=>({...r,ms:[91500,122000,152500][S.modes.indexOf(r.mode)],misses:[],hints:0}))
+const expected=[
+ 40,40,40,40,40,40,1800/122,0,183,
+ 100,3,0,3,3,3,100,100,0,
+ 3,1,1,30,100,3,3,90,1,
+ 0,0,0,0,0,3,72.5,0,72.5,
+ 72.5,50,100,72.5,72.5,72.5,72.5,100,89
+]
+expected.forEach((v,i)=>{
+ const actual=S.score(i+1,reference,maps)
+ assert(Math.abs(actual-v)<1e-8,S.names[i]+' '+actual+' expected '+v)
+})
+console.log('45 reference values passed')

@@ -20,7 +20,7 @@
  const titles=Object.fromEntries(Object.keys(collections).map(k=>[k,maps.get(k)?.title||'North America']))
  const label=p=>[p.avatar,p.name,p.country].filter(Boolean).join(' ')
  const runs=p=>get('runs.'+p.id,[]).filter(r=>SRE.valid(r,maps))
- const avatars=['🧭','🌎','🦉','🦊','🐢','🐋','🦁','🐼','🚀','🏔️']
+ const avatars=['','🧭','🌎','🦉','🦊','🐢','🐋','🦁','🐼','🚀','🏔️']
  const code=()=>player.group||''
  const key=scope=>'cards.'+player.id+'.'+(scope==='group'?code():'world')
  const msg=s=>text('Message',s)
@@ -97,7 +97,8 @@
   const g=group(el('Map'),title)
   for(const k of collections[id])option(g,maps.get(k).title+(k===id?' board':''),k)
  }
- function rank(){
+ let filter=null, refreshTimer
+ function rank(fetchNew=true){
   const n=Number(val('Category')), map=val('Map'), scope=val('Scope')
   const filtered=new Map([...maps].filter(([id,m])=>!map||id===map||'@'+m.region===map))
   const isDaily=map==='!daily'
@@ -109,10 +110,18 @@
   if(scope==='world'||(scope==='group'&&code())){
    for(const card of get(key(scope),[]))if(!entrants.some(x=>x.tag===card.tag))entrants.push(card)
   }
-  const results=entrants.map(p=>({...p,value:SRE.score(n,isDaily?p.rows.filter(r=>r.challenge===day):p.rows,filtered,mode,since)}))
+  let results=entrants.map(p=>({...p,value:SRE.score(n,isDaily?p.rows.filter(r=>r.challenge===day):p.rows,filtered,mode,since)}))
    .filter(p=>p.value!=null).sort((a,b)=>(a.value-b.value)*(SRE.low.has(n)?1:-1))
   text('Rule',SRE.rules[n-1]+'. '+(SRE.low.has(n)?'Lower':'Higher')+' wins.'+(n<=6&&filtered.size>1?' Times adjusted to 10 weighted pieces on Normal. Select one map for actual times.':'')+
    ([28,29,30,32,35].includes(n)?' Compare the first three and latest three of at least six finishes on the same map and difficulty.':''))
+  const online=scope==='online'
+  el('Verify').hidden=!online
+  filter=online?{map,mode,period:val('Period'),n,timed:val('Verified')==='timed'}:null
+  const cache=online?Sync.cached(filter):null
+  if(online){
+   results=(cache?.results||[]).map(r=>({...r,name:r.name+(r.self?' · you':'')}))
+   if(fetchNew){clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{if(filter)Sync.refresh(filter)},250)}
+  }
   const table=el('Table');table.replaceChildren()
   let position=0
   results.forEach((p,i)=>{
@@ -120,10 +129,16 @@
    row(table,(position===1?'🏆 ':'#'+position+' ')+p.name,SRE.format(n,p.value))
   })
   if(!results.length)table.textContent=scope==='group'&&!code()?'Join a group in Groups first.':'No qualifying finishes for these filters yet.'
+  if(online){
+   const c=Sync.settings()
+   if(!cache)table.textContent=c?'No cached standings for these filters.':'Enable optional sharing in Groups to see online rankings.'
+   text('Note',(!c?'Sharing off':c.scope==='world'?'Worldwide':'Private group')+' · '+(cache?'Last sync '+new Date(cache.at).toLocaleString():'Never synced')+(navigator.onLine?'':' · offline'))
+   return
+  }
   text('Note',scope==='world'?'Your results and manually exchanged cards only. No live global placement.':
     scope==='group'?'Current group · Imported cards are self-reported.':'Stored in this browser. No account required.')
  }
- for(const id of ['Scope','Period','Map','Mode','Category'])el(id).onchange=rank
+ for(const id of ['Scope','Period','Map','Mode','Category','Verified'])el(id).onchange=rank
  function passport(){
   const box=el('Passport'),all=records(),history=runs(player)
   box.replaceChildren()
@@ -132,6 +147,9 @@
   row(box,'Placements',history.reduce((a,r)=>a+maps.get(r.id).n,0))
   row(box,'Misses',history.reduce((a,r)=>a+r.misses.length,0))
   row(box,'Assists',history.reduce((a,r)=>a+r.hints,0))
+  for(const [category,title] of [[10,'Accuracy'],[37,'Proficiency'],[28,'Improvement · points']]){
+   row(box,title,SRE.format(category,SRE.score(category,history,maps)))
+  }
   const h=document.createElement('h3');h.textContent='Trophy room';box.append(h)
   for(const [title,n] of [['First stamp',all.size],['Explorer',all.size>=10],['Perfect run',history.some(r=>!r.misses.length)],
     ['Solo navigator',history.some(r=>!r.hints)],['Triple crown',[...all.values()].some(t=>t.length===3)],
@@ -154,7 +172,7 @@
   const b=document.createElement('button');b.textContent=label(p);b.setAttribute('aria-pressed',String(p===player))
   b.onclick=safe(()=>switchTo(p));el('List').append(b)
  }
- for(const a of avatars)option(el('Avatar'),a,a)
+ for(const a of avatars)option(el('Avatar'),a||'No avatar',a)
  el('Name').value=player.name;el('Avatar').value=player.avatar;el('Country').value=player.country
  for(const id of ['Edit','New'])click(id,safe(()=>{
   const name=val('Name').trim(),country=val('Country').trim().toUpperCase()
@@ -175,6 +193,7 @@
   if(action==='Join'&&!/^[a-f0-9]{24}$/.test(next))return msg('Enter the 24-character invite code.')
   if(code()&&code()!==next&&!confirm('Leave your current group? Imported cards for this group will be cleared on this profile.'))return
   if(code()&&code()!==next)save(key('group'),[])
+  if(Sync.settings()?.scope===code()&&next!==code())return msg('Stop group sharing before changing groups.')
   player.group=next;save('profiles',profiles);groupInfo()
   msg(next?'Choose Private group in Rankings to see the tournament.':'Group left.')
  }))
@@ -184,7 +203,7 @@
   if(!audience())return msg('Create or join a group first.')
   if(runs(player).length>2500)return msg('History exceeds the 2,500-finish card limit.')
   if(!confirm('Include your nickname, avatar, country and full finish history in this '+val('Audience')+' card?'))return
-  el('Card').value=JSON.stringify({v:1,audience:audience(),tag:player.tag,name:label(player),rows:runs(player)})
+  el('Card').value=JSON.stringify({v:1,audience:audience(),tag:player.tag,name:label(player),rows:runs(player).map(({uid, ...r})=>r)})
   if(val('Card').length>500000){el('Card').value='';return msg('History exceeds the card size limit.')}
   msg('Card prepared on this device. Copy and share it privately.')
  }))
@@ -207,7 +226,50 @@
  click('Clear',safe(()=>{
   if(audience()&&confirm('Clear imported cards for this audience?')){save(key(val('Audience')),[]);msg('Cards cleared.')}
  }))
+ function health(){
+  const c=Sync.settings()
+  text('Health',(c?'Sharing · '+(c.scope==='world'?'World':'Group'):'Sharing off')+' · '+Sync.pending(player).length+' pending · '+get('rejected.'+player.id,0)+' declined. '+Sync.info())
+  if(filter)rank(false)
+ }
+ el('Host').value=Sync.settings()?.url||''
+ el('Share').value=Sync.settings()?.scope==='world'?'world':'group'
+ Sync.listeners.add(health)
+ click('Connect',safe(()=>{
+  if(Sync.settings())return msg('Turn off existing sharing first.')
+  const scope=val('Share')==='world'?'world':code()
+  if(!scope)return msg('Create or join a group first.')
+  const url=new URL(val('Host'))
+  if(confirm('Send future results and your profile to '+url.origin+' for '+val('Share')+' competition?')){
+   Sync.configure(url.origin,scope);msg('Choose Online standings in Rankings.')
+  }
+ }))
+ click('Stop',()=>{if(confirm('Stop sharing and discard pending uploads? Previously submitted scores stay online.'))Sync.disable()})
+ click('Delete',async()=>{
+  if(!Sync.settings()||!confirm('Delete this player’s scores from the selected online board?'))return
+  try{await Sync.withdraw();msg('Online scores removed.')}catch{msg('Could not remove scores. Check your connection and retry.')}
+ })
+ click('Sync',async()=>{await Sync.flush();if(filter)await Sync.refresh(filter);health()})
+ click('Backup',safe(()=>{el('Data').value=Backup.prepare();msg('Backup ready. Save the file or copy the text somewhere private.')}))
+ click('SaveFile',safe(()=>{
+  const a=document.createElement('a')
+  a.download='Stormborn-'+new Date().toISOString().slice(0,10)+'.json'
+  a.href=URL.createObjectURL(new Blob([Backup.prepare()],{type:'application/json'}));a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+  msg('If your device does not download files, use Copy backup.')
+ }))
+ click('CopyBackup',async()=>{
+  el('Data').value=Backup.prepare();el('Data').select()
+  try{await navigator.clipboard.writeText(val('Data'));msg('Backup copied.')}catch{msg('Use the device Copy command.')}
+ })
+ el('File').onchange=async()=>{const f=el('File').files[0];if(f)el('Data').value=await f.text()}
+ click('Restore',safe(()=>Backup.restore(val('Data'),maps)))
+ addEventListener('online',()=>{if(filter)setTimeout(()=>rank(),1000)})
+ health()
+ if(profiles.some(p=>Sync.pending(p).length))Sync.flush()
  refresh()
  $('library').addEventListener('click',refresh)
  if(params.has('rankings')){open(true);document.getElementById('league').scrollIntoView()}
 })()
+if('serviceWorker' in navigator && location.hostname!=='localhost' && /^https?:$/.test(location.protocol)){
+ navigator.serviceWorker.register('./sw.js').catch(()=>{})
+}

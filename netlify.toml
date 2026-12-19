@@ -1,5 +1,6 @@
 [build]
-  publish = "."
+  command = "mkdir -p dist && cp index.html sw.js dist/"
+  publish = "dist"
 
 [[redirects]]
   from = "/usa"

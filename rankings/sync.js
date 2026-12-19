@@ -1,0 +1,118 @@
+// Network is opt-in per player. No requests are required for rendering or play.
+const Sync=(()=>{
+ const {player,get,put,uid,profiles}=League
+ const settings=(p=player)=>get('sync.'+p.id,null)
+ const audience=(p,c)=>c?.scope==='world'||(c?.scope&&p.group===c.scope)
+ const filterKey=(c,f)=>'cache.'+player.id+'.'+c.scope+'.'+JSON.stringify(f)
+ const pending=p=>get('queue.'+p.id,[])
+ const listeners=new Set()
+ const notify=()=>listeners.forEach(fn=>fn())
+ let status='',busy=false
+ async function call(c,data){
+  const controller=new AbortController()
+  const timer=setTimeout(()=>controller.abort(),12000)
+  try{
+   const res=await fetch(c.url+'/.netlify/functions/rankings',{method:'POST',credentials:'omit',redirect:'error',
+    headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({...data,scope:c.scope,token:c.token})})
+   if(res.status===400||res.status===413)return 'rejected'
+   if(!res.ok)throw Error('Service unavailable')
+   return await res.json()
+  }finally{clearTimeout(timer)}
+ }
+ function start(s){
+  const c=settings()
+  if(!audience(player,c))return
+  s.run.uid=uid()
+  s.run.events=[]
+  s.run.consent=c.consent
+  if(navigator.onLine)call(c,{action:'start',run:{uid:s.run.uid,id:s.game.id,mode:s.mode}}).catch(()=>{})
+ }
+ function event(s,target){
+  if(s.run?.events)s.run.events.push([s.ids.indexOf(s.selected),target,s.elapsedMs])
+ }
+ function finish(run){
+  const c=settings()
+  if(!run.events||run.consent!==c?.consent||!audience(player,c))return
+  const queue=pending(player)
+  queue.push(run)
+  if(!put('queue.'+player.id,queue))return false
+  flush()
+  return true
+ }
+ // A restored browser may have several game tabs receiving online at once.
+ // The server also deduplicates for browsers without the Web Locks API.
+ async function flush(){
+  if(!navigator.onLine||busy)return
+  if(navigator.locks)return navigator.locks.request('stormborn-queue',sendPending)
+  return sendPending()
+ }
+ async function sendPending(){
+  if(busy||!navigator.onLine)return
+  busy=true
+  status=''
+  try{
+   for(const p of profiles){
+    const c=settings(p)
+    if(!audience(p,c))continue
+    for(const run of pending(p)){
+     if(run.consent!==c.consent||settings(p)?.consent!==c.consent)break
+     const name=[p.avatar,p.name,p.country].filter(Boolean).join(' ')
+     const response=await call(c,{action:'finish',run,name})
+     if(!['timed','community','duplicate','rejected'].includes(response))throw Error()
+     if(response==='rejected')put('rejected.'+p.id,get('rejected.'+p.id,0)+1)
+     put('queue.'+p.id,pending(p).filter(x=>x.uid!==run.uid))
+    }
+   }
+  }catch{status='Sync paused. Will retry automatically.'}
+  finally{busy=false;notify()}
+ }
+ function cached(f){
+  const c=settings()
+  return audience(player,c)?get(filterKey(c,f),null):null
+ }
+ let sequence=0
+ async function refresh(f){
+  const c=settings(),ticket=++sequence
+  if(!audience(player,c)||!navigator.onLine)return
+  try{
+   const data=await call(c,{action:'rank',filter:f})
+   if(!Array.isArray(data?.results)||!Number.isFinite(data.at)||settings()?.consent!==c.consent||
+      !data.results.every(r=>typeof r?.name==='string'&&r.name.length<=40&&Number.isFinite(r.value)))throw Error()
+   if(ticket!==sequence)return
+   // Bound expendable cache space so it cannot displace puzzle saves.
+   const name=filterKey(c,f)
+   const all=Object.keys(localStorage).filter(k=>k.startsWith('sw.cache.')&&k!=='sw.'+name)
+     .map(k=>({key:k,at:get(k.slice(3),null)?.at||0,length:localStorage[k].length})).sort((a,b)=>a.at-b.at)
+   let bytes=JSON.stringify(data).length+all.reduce((total,item)=>total+item.length,0)
+   while(all.length&&(bytes>300000||all.length>=40)){
+    const last=all.shift()
+    localStorage.removeItem(last.key);bytes-=last.length
+   }
+   if(bytes>300000||!put(name,data))throw Error()
+   status=''
+  }catch{status='Cannot refresh. Showing saved standings if available.'}
+  notify()
+ }
+ function configure(url,scope){
+  const parsed=new URL(url)
+  if((parsed.protocol!=='https:'&&!(parsed.protocol==='http:'&&['127.0.0.1','localhost'].includes(parsed.hostname)))||parsed.username||parsed.password)throw Error('Use a trusted HTTPS address.')
+  const k='identity.'+player.id+'.'+parsed.origin
+  const token=get(k,null)||uid()+uid()
+  if(!put(k,token)||!put('sync.'+player.id,{url:parsed.origin,scope,token,consent:uid()}))throw Error('Storage unavailable.')
+  status='Sharing enabled for new attempts.'
+  notify()
+ }
+ function disable(){
+  put('sync.'+player.id,null);put('queue.'+player.id,[])
+  for(const key of Object.keys(localStorage))if(key.startsWith('sw.cache.'+player.id+'.'))localStorage.removeItem(key)
+  status='Sharing off.'
+  notify()
+ }
+ async function withdraw(){
+  if(await call(settings(),{action:'withdraw'})!=='removed')throw Error('Removal unsuccessful.')
+  disable()
+ }
+ addEventListener('online',flush);addEventListener('offline',notify)
+ setInterval(()=>{if(profiles.some(p=>pending(p).length))flush()},60000)
+ return {start,event,finish,settings,configure,disable,withdraw,refresh,cached,flush,pending,listeners,info:()=>status}
+})()

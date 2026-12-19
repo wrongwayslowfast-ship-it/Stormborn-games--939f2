@@ -16,15 +16,18 @@ const League = (() => {
   const key='tried.'+player.id+'.'+s.game.id+'.'+s.mode
   const first=!get(key,false)&&!SGE.read(s.store,'stormborn.record.'+s.game.id+'.'+s.mode)&&!s.placed.size&&!s.misses&&!s.base
   s.run={first,hints:0,misses:[],legacy:!!(s.placed.size||s.misses||s.base)}
-  put(key,true)
+  put(key,true);Sync.start(s)
  }
  function finish(s){
   if(!s.run||s.run.legacy)return
   const key='runs.'+player.id, rows=get(key,[])
-  rows.push({...s.run,challenge:s.challenge,id:s.game.id,mode:s.mode,end:Date.now(),ms:Math.max(1,s.baseMs)})
+  const {events,consent,...data}=s.run
+  const result={...data,challenge:s.challenge,id:s.game.id,mode:s.mode,end:Date.now(),ms:Math.max(1,s.baseMs)}
+  rows.push(result)
+  if(Sync.finish({...result,events,consent})===false)s.saveWarning=true
   if(!put(key,rows))s.saveWarning=true
  }
- function assist(s){if(s.selected){begin(s);s.run.hints++;s.save()}}
+ function assist(s){if(s.selected){begin(s);Sync.event(s,-2);s.run.hints++;s.save()}}
  function createSession(game){
   const day=Math.floor(Date.now()/86400000)
   const games=SGE.list().sort((a,b)=>a.id<b.id?-1:1)

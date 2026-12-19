@@ -83,3 +83,63 @@ pieces / (pieces + assists). See rankings/engine.js for all 45 formulas.
 Run `python scripts/embed-rankings.py` after editing the rankings source,
 then `node rankings/test.cjs`, `python scripts/check-library.py` and
 `node rankings/browser-test.cjs` (requires Playwright and Chromium).
+
+## Offline saves and optional sync (1.1.1)
+
+The bundled Android game requires no connection. The website additionally
+uses a service worker on a secure origin. Let its first online visit finish
+downloading the game before going offline. Increment the cache version in
+sw.js with each website release. The Android and browser stores are separate.
+Use Rankings → Players → Device backup and restore to move a local profile
+set. Save a file or copy the backup text on WebViews that block downloads.
+Restoring replaces device profiles and progress after confirmation. The
+backup excludes network credentials, group codes, the outbox, external cards
+and remote standings. Sync first. A restored profile has local records but
+cannot claim an online identity on a new device. Browser storage quotas and
+clearing site data can affect persistence.
+
+### Service operation
+
+No public server address is hardcoded. The included Netlify Function is
+disabled unless STORMBORN_SYNC is set to enabled. It uses Netlify Blobs with
+strong consistency. Check usage limits and billing before activating any
+deployment. Use a private test deploy first. Regenerate rankings/catalog.json
+with node scripts/ranking-catalog.cjs after map changes. Only index.html and
+sw.js are published as website assets.
+
+Under Rankings → Groups → Optional online competition, choose a trusted
+HTTPS site origin and an audience. One audience is active per local player.
+For family play create a random invite code, then have each participant join
+with that code and choose the group audience on the same server. Treat codes
+as private access credentials. There is no account recovery or moderation.
+Scores and aliases are stored until the player removes them from that board.
+To delete submissions, use Remove my online scores before disconnecting.
+
+Sharing covers new runs only. A replay of piece indexes, misses, assists and
+active timestamps travels with each queued result. Successful submission
+retires it from the device queue. Invalid runs remain local and increment the
+declined count. Pending requests retry at startup, online events and minute
+intervals. Each player has a random device token. Per-player writes use
+conditional updates and submission IDs. The server checks completeness,
+ordering, event counts, duration, mode, date and catalog membership. It
+recalculates standings with the same scoring engine. Well-formed runs made
+offline appear in community results. The server-timed filter additionally
+requires a matching start and wall clock. These checks cannot prove human
+play or prevent every fabricated event stream. Deploy rate limits and abuse
+controls before opening public registration. Ranking queries currently scan
+the selected board's player records and suit small groups. Load testing
+and a scalable aggregate index are needed for large public competitions.
+
+Choose Online standings to query the active audience. The device caches
+recent queries by player, audience and filters with the server timestamp
+(up to 40 recent views, limited by storage). Previously cached results may
+include players who have since withdrawn until the next refresh.
+
+### Release checks
+
+Run npm ci, then the Node scripts in rankings ending in test.cjs or
+test.mjs individually. netlify-test.mjs uses the local Blobs emulator.
+sync-test.cjs uses an isolated browser profile and a local HTTP server.
+library-test.cjs loads once and plays all maps with networking disabled.
+touch-test.cjs tests a sample in mobile Chromium. Physical device testing,
+signing continuity and live hosting are separate release checks.
