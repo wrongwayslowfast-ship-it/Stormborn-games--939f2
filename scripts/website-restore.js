@@ -39,26 +39,32 @@
   by('restoreReady').hidden=true
   show('Preparing your private restore code…')
   try{
-   const work=prepare()
-   let copied=Promise.resolve(false)
-   if(typeof ClipboardItem==='function'&&navigator.clipboard?.write){
-    try{
-     const plain=work.then(r=>new Blob([r.code],{type:'text/plain'}))
-     copied=navigator.clipboard.write([new ClipboardItem({'text/plain':plain})]).then(()=>true,()=>false)
-    }catch{}
-   }
-   const result=await work
+   const result=await prepare()
+   if(!/^[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{22}$/.test(result.code))throw Error('The save service did not return a valid connection.')
    expires=result.expiresAt
    by('restoreCode').value=result.code
-   by('restoreOpenApp').href='https://stormborngames.netlify.app/app-link#restore='+encodeURIComponent(result.code)
+   // Package-scoped Android intent avoids the browser keeping a same-site HTTPS
+   // click in its own tab. Android parses the last #Intent marker; the earlier
+   // fragment stays in the exact HTTPS App Link that the signed app accepts.
+   const https='https://stormborngames.netlify.app/app-link#restore='+result.code
+   const android=(navigator.userAgentData?.platform==='Android'||/Android/i.test(navigator.userAgent))
+   const cleanFallback=encodeURIComponent('https://stormborngames.netlify.app/app-link.html?dispatch=unavailable')
+   by('restoreOpenApp').href=android
+    ?https.replace(/^https:/,'intent:')+'#Intent;scheme=https;package=com.stormborn.worldpuzzles;S.browser_fallback_url='+cleanFallback+';end'
+    :https
    by('restoreReady').hidden=false
-   await copied
    show('Connection ready. Tap Open installed Stormborn Worlds app. The link expires in five minutes.')
   }catch(e){show(e.message+' No app save was changed.')}
   finally{update()}
  }
+ by('restoreOpenApp').onclick=e=>{
+  if(!expires||Date.now()>=expires){
+   e.preventDefault()
+   show('This connection expired. Tap Prepare Android connection to make a fresh one.')
+  }
+ }
  by('restoreCopy').onclick=async()=>{
-  if(!expires||Date.now()>=expires){show('This code expired. Tap Prepare and copy restore code again.');return}
+  if(!expires||Date.now()>=expires){show('This code expired. Tap Prepare Android connection again.');return}
   try{
    await navigator.clipboard.writeText(by('restoreCode').value)
    show('Code copied. Open the Android app now.')
