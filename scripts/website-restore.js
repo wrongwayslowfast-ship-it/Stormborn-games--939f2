@@ -1,10 +1,10 @@
 ;(()=>{
  if(location.origin!=='https://stormborngames.netlify.app'||ProgressCloud.android)return
- const path='/restore-app'
+ const path='/restore-app.html'
  const current=()=>World.totals()
  const hasProgress=({s,earned,placed})=>s.coins>0||earned.length>0||placed.length>0||Object.keys(s.earned).length>0||Object.keys(s.items).length>0||
   League.get('runs.'+League.player.id,[]).length>0||Object.entries(Backup.cloudSnapshot().entries).some(([k,v])=>k.includes('sge.session.v1.')&&(v?.placed?.length>0||v?.elapsed>0||v?.ms>0))
- if(location.pathname.replace(/\/$/,'')!==path){
+ if(![path,'/restore-app','/restore-app/'].includes(location.pathname)&&!new URLSearchParams(location.search).has('restore-app')){
   const link=document.createElement('a')
   link.href=path
   link.textContent='Restore this save in the Android app'
