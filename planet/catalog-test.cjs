@@ -23,3 +23,21 @@ for(const [k,t] of Economy.config.tiers.entries()){
  }
 }
 console.log('Validated 197 unique countries, 50 distinct illustrations, metadata and 5 layouts')
+
+const usa=JSON.parse(fs.readFileSync('index.html','utf8').match(/SGE.register\((\{"id":"usa".*?\})\);/)[1])
+const us=vm.runInNewContext(fs.readFileSync('planet/usa.js','utf8')+'\n;USHeritagePack(names)',{Economy,names:usa.names})
+assert.equal(us.length,50)
+assert.equal(new Set(us.map(i=>i.locations[0].region)).size,50)
+assert.equal(new Set([...items,...us].map(i=>i.id)).size,100)
+assert.equal(new Set(us.map(art)).size,50)
+for(const [k,t] of Economy.config.tiers.entries()){
+ const group=us.filter(i=>i.tier===k)
+ assert.equal(group.length,10)
+ for(const item of group){
+  assert.equal(item.rows*item.cols,t.count)
+  assert(usa.names[item.locations[0].region])
+  assert(Economy.categories[item.category-1])
+  assert(!/undefined|NaN/.test(art(item)))
+ }
+}
+console.log('Validated US heritage pack, all 50 states, distinct IDs, art, placement and five tiers')
