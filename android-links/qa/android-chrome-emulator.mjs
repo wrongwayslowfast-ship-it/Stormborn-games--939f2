@@ -58,11 +58,12 @@ function tapText(xml,pattern){
  }
  return false
 }
-let web,native,qaOwner
+let web,native,qaOwner,qaGuest
+const approvalMode=process.env.WORLDS_QA_BROWSER_APPROVAL==='1'
 try{
  assert.equal(shell('getprop','ro.kernel.qemu'),'1','Not running in an Android emulator')
  const version=shell('dumpsys','package',app).match(/versionName=([^\s]+)/)?.[1]
- assert.equal(version,'1.3.0')
+ assert.equal(version,approvalMode?'1.3.1':'1.3.0')
  console.log('Installed retained-signature APK v'+version+' on Android emulator')
  shell('pm','verify-app-links','--re-verify',app)
  console.log('Association state:',shell('pm','get-app-links',app).split('\n').filter(l=>l.includes('stormborngames.netlify.app')).join(' ').trim())
@@ -101,6 +102,28 @@ try{
   return true
  })()`)
  await until('The test save is not visible on the restore page',()=>web.eval("document.querySelector('#restoreSource')?.textContent.includes('1,500 coins · 5 countries placed')"))
+ if(approvalMode){
+  web.close();web=null
+  shell('am','start','-n',app+'/.MainActivity')
+  native=await until('Installed app did not expose a WebView',async()=>{
+   const pid=shell('pidof',app).split(/\s+/)[0]
+   if(!pid)return false
+   adb('forward','tcp:9223','localabstract:webview_devtools_remote_'+pid)
+   const t=await devPage(9223,u=>u.startsWith('https://localhost'))
+   return t?connect(t):false
+  },40000)
+  await until('App browser-approval entry point not visible',()=>native.eval("document.getElementById('swConnectBrowser')&&!document.getElementById('swConnectBrowser').hidden && !!JSON.parse(localStorage.getItem('sw.progress.link.v1')||'null')?.credential"))
+  qaGuest=await native.eval("JSON.parse(localStorage.getItem('sw.progress.link.v1')||'null')?.credential")
+  await native.tap('#swConnectBrowser')
+  const approvalPage=await until('App did not open Chrome for browser approval',()=>devPage(9222,u=>u.startsWith(site)&&u.includes('device=1')),65000)
+  web=await connect(approvalPage)
+  await until('App opened Chrome, but the original browser test save was not available',()=>web.eval("document.querySelector('#restoreSource')?.textContent.includes('1,500 coins · 5 countries placed')"))
+  await web.tap('#restorePrepare')
+  await until('Browser did not approve the original save',()=>web.eval("document.querySelector('#restoreInfo')?.textContent.includes('Approved. Go back')"),65000)
+  qaOwner=await web.eval("JSON.parse(localStorage.getItem('sw.progress.link.v1')||'null')?.credential")
+  console.log('Android app opened Chrome with the existing save, and Chrome approved it without clipboard or launch URI.')
+  shell('input','keyevent','4')
+ }else{
  await web.tap('#restorePrepare')
  await until('Website did not prepare the package-scoped link',()=>web.eval("document.querySelector('#restoreOpenApp')?.href.startsWith('intent:')"))
  qaOwner=await web.eval("JSON.parse(localStorage.getItem('sw.progress.link.v1')||'null')?.credential")
@@ -112,6 +135,7 @@ try{
   return resumed.includes(app)
  },25000)
  console.log('Android dispatched the actual Chrome tap to the installed app from a cold start')
+ }
  await until('App launched but did not show the restore preview',()=>{
   const m=ui()
   return m.includes('1,500 coins')&&m.includes('5 placed countries')
@@ -127,13 +151,13 @@ try{
   return native.eval("typeof World!=='undefined' && World.totals().s.coins===1500 && World.totals().placed.length===5")
  },40000)
  assert.equal(linked,true)
- console.log('PASS: actual Android Chrome tap → signed Android app → restore preview → 1,500 coins and 5 countries loaded.')
+ console.log(approvalMode?'PASS: signed app opened Android Chrome, received the existing browser save on return, and restored 1,500 coins and 5 countries without a code.':'PASS: actual Android Chrome tap → signed Android app → restore preview → 1,500 coins and 5 countries loaded.')
 }finally{
  native?.close();web?.close()
- if(qaOwner){
+ for(const qaCredential of new Set([qaOwner,qaGuest].filter(Boolean))){
   try{
    const r=await fetch(site+'/.netlify/functions/progress',{
-    method:'POST',headers:{Authorization:'Bearer '+qaOwner,'Content-Type':'application/json'},
+    method:'POST',headers:{Authorization:'Bearer '+qaCredential,'Content-Type':'application/json'},
     body:'{"action":"delete"}',signal:AbortSignal.timeout(12000)
    })
    console.log('Synthetic source cleanup status:',r.status)

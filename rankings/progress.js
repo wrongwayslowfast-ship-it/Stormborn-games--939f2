@@ -162,17 +162,19 @@ const ProgressCloud=(()=>{
   if(typeof r.code!=='string'||!r.code)throw Error('Pairing is unavailable right now.')
   return r
  }
- function apply(result,credential,joining=false,newPeer=false){
+ function apply(result,credential,joining=false,newPeer=false,onApplied){
   const rec= Backup.restoreCloud(result.snapshot,maps,{joining})
   if(!rec)return false
   if(newPeer)stashLink()
   accept(result,credential,newPeer?false:owns())
   if(newPeer){write(autoKey,true);localStorage.removeItem(pendingKey)}
+  if(newPeer)localStorage.removeItem(restoreKey)
+  try{onApplied?.()}catch{}
   if(joining)location.href=location.pathname+'?transferred=1'
   else location.reload()
   return true
  }
- async function redeem(code){
+ async function redeem(code,onApplied){
   if(joining)throw Error('Another device link is already being checked.')
   joining=true
   try{
@@ -187,9 +189,7 @@ const ProgressCloud=(()=>{
    const result=await call('redeem',{code:normalized,generation:pending.generation},null)
    if(!valid(result)||!result.credential)throw Error('No valid online save was found.')
    // Preserve the receiving secret until local restore succeeds, including after reload.
-   const applied=apply(result,result.credential,true,true)
-   if(applied)localStorage.removeItem(restoreKey)
-   return applied
+   return apply(result,result.credential,true,true,onApplied)
   }finally{joining=false}
  }
  async function step(){

@@ -1,6 +1,8 @@
 ;(()=>{
  if(location.origin!=='https://stormborngames.netlify.app'||ProgressCloud.android)return
  const path='/restore-app.html'
+ const deviceRequest=PlayerLink.parse(location.hash)
+ const deviceView=new URLSearchParams(location.search).has('device')
  const current=()=>World.totals()
  const hasProgress=({s,earned,placed})=>s.coins>0||earned.length>0||placed.length>0||Object.keys(s.earned).length>0||Object.keys(s.items).length>0||
   League.get('runs.'+League.player.id,[]).length>0||Object.entries(Backup.cloudSnapshot().entries).some(([k,v])=>k.includes('sge.session.v1.')&&(v?.placed?.length>0||v?.elapsed>0||v?.ms>0))
@@ -27,6 +29,16 @@
  }
  update()
  if(by('restorePrepare').disabled)show('No saved progress in this browser for the selected player. Open this page in the browser that shows your coins.')
+ if(deviceView){
+  history.replaceState(null,'',location.pathname+location.search)
+  by('restoreHelp').textContent='Approve only if the browser save above is the one you want. Then go back to the app to confirm. No code is needed.'
+  by('restorePrepare').textContent='Approve this website save'
+  if(!deviceRequest){
+   by('restorePrepare').disabled=true
+   show('Open this approval from the installed app. Your browser save is unchanged.')
+  }
+ }
+
  let expires=0
  const prepare=async()=>{
   if(!hasProgress(current()))throw Error('No existing save was found here.')
@@ -37,9 +49,17 @@
  by('restorePrepare').onclick=async()=>{
   by('restorePrepare').disabled=true
   by('restoreReady').hidden=true
-  show('Preparing your private restore code…')
+  show(deviceView?'Saving your existing progress privately…':'Preparing your private restore code…')
   try{
+   if(deviceView&&!deviceRequest)throw Error('This approval must be opened from the app.')
+   const lease=deviceView?await PlayerLink.reserve(deviceRequest):null
    const result=await prepare()
+   if(deviceView){
+    await PlayerLink.approve(deviceRequest,result.code,lease)
+    show('Approved. Go back to Stormborn Worlds to review and confirm. This browser’s save stays intact.')
+    by('restorePrepare').hidden=true
+    return
+   }
    if(!/^[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{22}$/.test(result.code))throw Error('The save service did not return a valid connection.')
    expires=result.expiresAt
    by('restoreCode').value=result.code

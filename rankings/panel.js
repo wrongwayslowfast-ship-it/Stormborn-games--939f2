@@ -331,13 +331,13 @@
  const transferStatus=message=>{el('TransferStatus').hidden=false;text('TransferStatus',message);text('RestoreStatus',message)}
  const handoffLink=code=>'https://stormborngames.netlify.app/app-link#restore='+encodeURIComponent(code)
  let restoring=false
- const restoreEntered=async code=>{
+ const restoreEntered=async(code,onApplied)=>{
   if(restoring)return
   if(!code.trim())throw Error('Enter the one-time pairing code first.')
   restoring=true
   el('Move').open=true;el('OptionalLink').open=true
   transferStatus('Checking your existing game save…')
-  try{if(!await ProgressCloud.redeem(code.trim()))transferStatus('Restore cancelled. Your original save is safe. Retry with Restore entered code.')}
+  try{if(!await ProgressCloud.redeem(code.trim(),onApplied))transferStatus('Restore cancelled. Your original save is safe. Retry with Restore entered code.')}
   finally{restoring=false}
  }
  const cloudWork=fn=>async e=>{
@@ -348,6 +348,39 @@
   finally{button.disabled=false}
  }
  if(ProgressCloud.trusted){
+  if(nativeAndroid&&window.Capacitor?.isPluginAvailable?.('Browser')){
+   const bridge=window.Capacitor.Plugins.Browser
+   let checking=false,shownPreview=false
+   const pendingState=()=>{el('CancelBrowser').hidden=!PlayerLink.pending()}
+   const finishApproval=async()=>{
+    if(checking||shownPreview||restoring||!PlayerLink.pending()||document.hidden||!navigator.onLine||params.has('game'))return
+    checking=true
+    try{
+     const code=await PlayerLink.check()
+     if(!code)return
+     shownPreview=true
+     await restoreEntered(code,()=>PlayerLink.close())
+    }catch(e){
+     shownPreview=false
+     transferStatus(e.message||'Could not check the connection. Your save is unchanged.')
+    }finally{checking=false;pendingState()}
+   }
+   el('ConnectBrowser').hidden=false
+   pendingState()
+   click('ConnectBrowser',cloudWork(async()=>{
+    shownPreview=false
+    const url=await PlayerLink.start()
+    pendingState()
+    transferStatus('Approve the save in Chrome, then return to this app. No code is needed.')
+    await bridge.open({url})
+   }))
+   click('CancelBrowser',()=>{PlayerLink.close();pendingState();transferStatus('Connection cancelled. Your saves were not changed.')})
+   Promise.resolve(bridge.addListener('browserFinished',finishApproval)).catch(()=>{})
+   document.addEventListener('visibilitychange',finishApproval)
+   addEventListener('online',finishApproval)
+   setInterval(finishApproval,4500)
+   void finishApproval()
+  }
   if(nativeAndroid){
    el('SaveBadge').hidden=false
    el('RestoreExisting').hidden=false
@@ -422,16 +455,15 @@
   if(nativeAndroid&&window.Capacitor?.isPluginAvailable?.('App')){
    const bridge=window.Capacitor.Plugins.App, queuedKey='sw.app.handoff.queued', seenKey='sw.app.handoff.seen'
    const consume=async code=>{
-    if(!/^[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{22}$/.test(code)||sessionStorage.getItem(seenKey)===code)return
+    if(restoring||!/^[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{22}$/.test(code)||sessionStorage.getItem(seenKey)===code)return
     if(new URLSearchParams(location.search).has('game')){
      sessionStorage.setItem(queuedKey,code);location.href=location.pathname;return
     }
     sessionStorage.removeItem(queuedKey)
-    sessionStorage.setItem(seenKey,code)
     el('CloudCode').value=code;setupCloud()
     el('Move').open=true;el('OptionalLink').open=true
     document.getElementById('league').scrollIntoView()
-    try{await restoreEntered(code)}catch(e){transferStatus(e.message)}
+    try{await restoreEntered(code,()=>sessionStorage.setItem(seenKey,code))}catch(e){transferStatus(e.message)}
    }
    const receive=event=>{
     try{
