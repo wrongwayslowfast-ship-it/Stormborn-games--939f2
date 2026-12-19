@@ -1,5 +1,5 @@
 [build]
-  command = "python3 scripts/embed-rankings.py --out dist/index.html && python3 scripts/embed-website-restore.py dist/index.html && cp dist/index.html dist/restore-app.html && sed '1,2s/stormborn-worlds-/stormborn-worlds-web-restore-/' sw.js > dist/sw.js && mkdir -p dist/.well-known && cp android-links/assetlinks.json dist/.well-known/assetlinks.json && cp android-links/app-link.html dist/app-link.html"
+  command = "python3 scripts/embed-rankings.py --out dist/index.html && python3 scripts/embed-website-restore.py dist/index.html && cp dist/index.html dist/restore-app.html && sed '1,2s/stormborn-worlds-/stormborn-worlds-web-restore-/' sw.js > dist/sw.js && mkdir -p dist/.well-known && cp android-links/assetlinks.json dist/.well-known/assetlinks.json && cp android-links/app-link.html dist/app-link.html && cp storage/website-lab.html dist/storage-lab.html && cp storage/website-lab.js dist/storage-lab.js"
   publish = "dist"
 
 [[redirects]]
