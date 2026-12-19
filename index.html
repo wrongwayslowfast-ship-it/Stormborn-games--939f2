@@ -112,7 +112,7 @@ body[data-game=world] #map{aspect-ratio:1000/530}
    <div id="swGroupList"></div><label>Invite code<input id="swCode" maxlength="24" autocomplete="off"></label>
    <button id="swCreate">Create group</button> <button id="swJoin">Join group</button> <button id="swLeave">Leave</button>
    <details><summary>Optional online competition</summary>
-   <p>Off by default. Use a trusted Stormborn server only. New attempts share your display name, avatar, optional country, finish history and placement timing with that server. Anyone with a group code can see group standings. Offline results are queued and marked as community scores.</p>
+   <p>Sharing is optional. Choose a nickname without personal details. The official server is filled in for you. New attempts share your display name, avatar, optional country, finish history and placement timing with that server. Anyone with a group code can see group standings. Offline results are queued and marked as community scores.</p>
    <label>Stormborn server address<input type="url" placeholder="https://…" id="swHost"></label>
    <label>Share new results with<select id="swShare"><option value="group">Current private group</option><option value="world">Worldwide standings</option></select></label>
    <button id="swConnect">Enable sharing</button> <button id="swStop">Stop sharing</button>
@@ -1249,8 +1249,8 @@ if(building){
   text('Health',(c?'Sharing · '+(c.scope==='world'?'World':'Group'):'Sharing off')+' · '+Sync.pending(player).length+' pending · '+get('rejected.'+player.id,0)+' declined. '+Sync.info())
   if(filter)rank(false)
  }
- el('Host').value=Sync.settings()?.url||''
- el('Share').value=Sync.settings()?.scope==='world'?'world':'group'
+ el('Host').value=Sync.settings()?.url||'https://stormborngames.netlify.app'
+ el('Share').value=(Sync.settings()?.scope||code()||'world')==='world'?'world':'group'
  Sync.listeners.add(health)
  click('Connect',safe(()=>{
   if(Sync.settings())return msg('Turn off existing sharing first.')

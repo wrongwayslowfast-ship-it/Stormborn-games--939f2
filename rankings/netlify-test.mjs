@@ -9,6 +9,12 @@ const {port}=await server.start()
 try{
  const apiURL='http://127.0.0.1:'+port
  setEnvironmentContext({apiURL,edgeURL:apiURL,uncachedEdgeURL:apiURL,siteID:'local-test',token:'test-only'})
+ delete process.env.STORMBORN_SYNC
+ const probe=origin=>fn(new Request(origin,{method:'POST',body:'{}'})).then(r=>r.status)
+ assert.equal(await probe('https://preview.netlify.app'),403)
+ assert.equal(await probe('https://stormborngames.netlify.app'),400)
+ process.env.STORMBORN_SYNC='disabled'
+ assert.equal(await probe('https://stormborngames.netlify.app'),403)
  process.env.STORMBORN_SYNC='enabled'
  const run={id:'singapore',mode:'hard',uid:'f'.repeat(24),first:true,end:Date.now(),ms:5000,hints:0,misses:[],events:[0,1,2,3,4].map(i=>[i,i,1000*(i+1)])}
  const scope='9'.repeat(24)

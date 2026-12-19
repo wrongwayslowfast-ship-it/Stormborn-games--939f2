@@ -100,8 +100,9 @@ clearing site data can affect persistence.
 
 ### Service operation
 
-No public server address is hardcoded. The included Netlify Function is
-disabled unless STORMBORN_SYNC is set to enabled. It uses Netlify Blobs with
+The client suggests https://stormborngames.netlify.app and requires opt-in.
+The function defaults on only at that exact origin. Set STORMBORN_SYNC
+to disabled to suspend it, or enabled to enable a separate test deployment. It uses Netlify Blobs with
 strong consistency. Check usage limits and billing before activating any
 deployment. Use a private test deploy first. Regenerate rankings/catalog.json
 with node scripts/ranking-catalog.cjs after map changes. Only index.html and

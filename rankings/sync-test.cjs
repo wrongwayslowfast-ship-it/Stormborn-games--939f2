@@ -38,6 +38,7 @@ const server=require('http').createServer(async(req,res)=>{
   await rankings()
   await p.click('#swTabs button:nth-child(4)')
   await p.getByText('Optional online competition',{exact:true}).click()
+  assert.equal(await p.inputValue('#swHost'),'https://stormborngames.netlify.app')
   await p.fill('#swHost',url)
   await p.selectOption('#swShare','world')
   await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))

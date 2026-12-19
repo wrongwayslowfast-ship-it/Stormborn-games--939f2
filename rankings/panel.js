@@ -240,8 +240,8 @@
   text('Health',(c?'Sharing · '+(c.scope==='world'?'World':'Group'):'Sharing off')+' · '+Sync.pending(player).length+' pending · '+get('rejected.'+player.id,0)+' declined. '+Sync.info())
   if(filter)rank(false)
  }
- el('Host').value=Sync.settings()?.url||''
- el('Share').value=Sync.settings()?.scope==='world'?'world':'group'
+ el('Host').value=Sync.settings()?.url||'https://stormborngames.netlify.app'
+ el('Share').value=(Sync.settings()?.scope||code()||'world')==='world'?'world':'group'
  Sync.listeners.add(health)
  click('Connect',safe(()=>{
   if(Sync.settings())return msg('Turn off existing sharing first.')
