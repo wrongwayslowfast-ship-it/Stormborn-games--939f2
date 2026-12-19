@@ -27,12 +27,12 @@ jobs:
         with:
           path: ~/.android/debug.keystore
           key: stormborn-android-debug-signing-v1
-      - name: Prepare persistent test signing key
+          fail-on-cache-miss: true
+      - name: Check retained Android test certificate
         run: |
-          mkdir -p ~/.android
-          if [ ! -f ~/.android/debug.keystore ]; then
-            keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          fi
+          test -s "$HOME/.android/debug.keystore"
+          keytool -exportcert -keystore "$HOME/.android/debug.keystore" -alias androiddebugkey -storepass android | sha256sum | cut -d' ' -f1 > "$RUNNER_TEMP/test-cert.txt"
+          echo "Retained certificate $(cat "$RUNNER_TEMP/test-cert.txt")"
       - name: Package offline game
         run: |
           mkdir -p /tmp/stormborn-app/www
@@ -48,26 +48,31 @@ jobs:
           npm install --save-exact @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npx cap init "Stormborn Worlds" com.stormborn.worldpuzzles --web-dir www
           npx cap add android
-          sed -i 's/versionCode 1/versionCode 117/;s/versionName "1.0"/versionName "1.1.1"/' android/app/build.gradle
+          sed -i 's/versionCode 1/versionCode 118/;s/versionName "1.0"/versionName "1.1.1"/' android/app/build.gradle
           npx cap sync android
           cd android
-          ./gradlew assembleDebug bundleRelease
+          ./gradlew bundleRelease
+          ./gradlew assembleDebug \
+            -Pandroid.injected.signing.store.file="$HOME/.android/debug.keystore" \
+            -Pandroid.injected.signing.store.password=android \
+            -Pandroid.injected.signing.key.alias=androiddebugkey \
+            -Pandroid.injected.signing.key.password=android
       - name: Verify installable APK
         run: |
           APK=/tmp/stormborn-app/android/app/build/outputs/apk/debug/app-debug.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" | tee "$RUNNER_TEMP/apk-check.txt"
+          grep -F "Signer #1 certificate SHA-256 digest: $(cat "$RUNNER_TEMP/test-cert.txt")" "$RUNNER_TEMP/apk-check.txt"
+          unzip -p "$APK" assets/public/index.html | cmp - /tmp/stormborn-app/www/index.html
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK"
           unzip -t "$APK" | tail -1
-          cp "$APK" "$RUNNER_TEMP/Stormborn-Worlds-v1.1.1-test1.apk"
+          cp "$APK" "$RUNNER_TEMP/Stormborn-Worlds-v1.1.1-test2.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: Stormborn-Worlds-v1.1.1-verified-test1
-          path: ${{ runner.temp }}/Stormborn-Worlds-v1.1.1-test1.apk
+          name: Stormborn-Worlds-v1.1.1-verified-test2
+          path: ${{ runner.temp }}/Stormborn-Worlds-v1.1.1-test2.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: Stormborn-World-Puzzles-v1.1.1-unsigned-AAB
           path: /tmp/stormborn-app/android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
-
-# Build microstate accessibility update from main.
