@@ -16,6 +16,9 @@ def compile_game(android=False):
         if name in ("progress.js", "player-link.js") and marker not in s:
             anchor = "<!-- league:panel.js -->"
             s = s.replace(anchor, marker + "<!-- /league -->" + anchor, 1)
+        if name == "usa.js" and marker not in s:
+            anchor = "<!-- planet:art.js -->"
+            s = s.replace(anchor, marker + "<!-- /planet -->" + anchor, 1)
         start = s.index(marker) + len(marker)
         end = s.index("<!-- /" + family + " -->", start)
         s = s[:start] + value + s[end:]
