@@ -13,3 +13,13 @@ for name in ['style.css', 'panel.html', 'engine.js', 'storage.js', 'sync.js', 'b
         content = f'<{tag}>\n{content}</{tag}>'
     s = s[:start] + content + s[end:]
 page.write_text(s)
+
+for name in ['atlas.json','style.css','economy.js','world.js','vietnam.js','art.js','ui.js']:
+    marker = '<!-- planet:' + name + ' -->'
+    start = s.index(marker) + len(marker)
+    end = s.index('<!-- /planet -->', start)
+    content = (root / 'planet' / name).read_text()
+    tag = 'style' if name.endswith('.css') else 'script'
+    attrs = ' type="application/json" id="atlas-data"' if name.endswith('.json') else ''
+    s = s[:start] + f'<{tag}{attrs}>\n{content}</{tag}>' + s[end:]
+page.write_text(s)

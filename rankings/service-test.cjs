@@ -38,6 +38,13 @@ if(require.main===module)(async()=>{
  assert.equal(await call('finish',{scope:group}),'community')
  assert.equal((await rank({},{scope:group})).results.length,0)
  assert.equal((await rank({timed:false},{scope:group})).results.length,1)
+ const world={...run,world:true,uid:'3'.repeat(24),events:[[0,0,1000]],end:now+100,ms:1000,hints:0,misses:[]}
+ await assert.rejects(call('finish',{scope:'b'.repeat(24),run:world}),RangeError)
+ assert.equal(await call('finish',{run:world}),'community')
+ assert.equal(await call('finish',{run:{...world,uid:'4'.repeat(24),end:now+200}}),'duplicate')
+ assert.equal((await rank({map:'!earth',n:19,timed:false})).results[0].value,1)
+ assert.equal((await rank({map:'!earth',n:23,timed:false})).results[0].value,100/197)
+ assert.equal((await rank({timed:false})).results[0].value,500/6)
  await call('withdraw')
  assert.equal((await rank()).results.length,0)
  console.log('Server replay checks, timing, duplicate retries, group isolation, filtering and deletion passed')

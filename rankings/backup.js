@@ -1,5 +1,5 @@
 const Backup=(()=>{
- const allowed=k=>/^(sge\.session\.v1\.|stormborn\.record\.|sw\.(?:profiles$|active$|runs\.|tried\.|player\.|daily\.session$))/.test(k)
+ const allowed=k=>/^(sge\.session\.v1\.|stormborn\.record\.|sw\.(?:planet\.|builder\.|profiles$|active$|runs\.|tried\.|player\.|daily\.session$))/.test(k)
  function snapshot(){
   const entries={}
   for(const k of Object.keys(localStorage).filter(allowed))entries[k]=JSON.parse(localStorage[k])
@@ -22,6 +22,7 @@ const Backup=(()=>{
   check(!entries['sw.active']||ids.has(entries['sw.active']))
   for(const [k,v] of Object.entries(entries)){
    check(allowed(k))
+   if(k.startsWith('sw.planet.'))Economy.validate(v)
    if(k.startsWith('sw.runs.'))check(ids.has(k.slice(8))&&Array.isArray(v)&&v.every(r=>SRE.valid(r,maps)))
    if(k.includes('stormborn.record.'))check(Number.isFinite(v.seconds)&&v.seconds>=0)
    if(k.includes('session.')){

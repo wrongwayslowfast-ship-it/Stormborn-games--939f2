@@ -25,10 +25,10 @@ const Sync=(()=>{
   s.run.uid=uid()
   s.run.events=[]
   s.run.consent=c.consent
-  if(navigator.onLine)call(c,{action:'start',run:{uid:s.run.uid,id:s.game.id,mode:s.mode}}).catch(()=>{})
+  if(navigator.onLine)call(c,{action:'start',run:{uid:s.run.uid,id:s.game.id==="world"?s.selected:s.game.id,mode:s.mode}}).catch(()=>{})
  }
  function event(s,target){
-  if(s.run?.events)s.run.events.push([s.ids.indexOf(s.selected),target,s.elapsedMs])
+  if(s.run?.events)s.run.events.push([s.game.id==="world"?0:s.ids.indexOf(s.selected),s.game.id==="world"&&target>=0?0:target,s.elapsedMs])
  }
  function finish(run){
   const c=settings()

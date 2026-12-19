@@ -8,7 +8,9 @@ function check(ok){if(!ok)throw new RangeError('Invalid request')}
 function replay(run,now){
  check(SRE.valid(run,maps)&&key(run.uid))
  const {uid,id,mode,ms,end,hints,misses,challenge,events}=run
- const m=maps.get(id)
+ const world=run.world===true
+ if(world)check(!maps.get(id).board&&challenge===undefined)
+ const m=world?{n:1}:maps.get(id)
  check(end<=now+60000&&end>now-366*86400000&&ms>=100*m.n&&ms<86400000)
  if(challenge!==undefined){
   check(Number.isInteger(challenge)&&ordered[challenge%maps.size]===id)
@@ -30,7 +32,7 @@ function replay(run,now){
   else placed.add(piece)
  }
  check(placed.size===m.n&&errors===misses.length&&assists===hints&&ms-prev<2000)
- return {uid,id,mode,ms,end,hints,misses,challenge}
+ return {uid,id,mode,ms,end,hints,misses,challenge,world}
 }
 async function update(store,k,fn){
  for(let n=0;n<5;n++){
@@ -62,6 +64,10 @@ async function handle(store,body,now=Date.now()){
   const r=replay(run,now)
   return update(store,id,data=>{
    if(data.runs.some(x=>x.uid===r.uid||(x.id===r.id&&x.mode===r.mode&&x.end===r.end)))return 'duplicate'
+   if(r.world){
+    check(data.runs.some(x=>!x.world&&x.id===r.id))
+    if(data.runs.some(x=>x.world&&x.id===r.id))return 'duplicate'
+   }
    const start=data.starts[r.uid]
    r.timed=!!start&&start.id===r.id&&start.mode===r.mode&&Math.abs(now-start.at-r.ms)<=Math.min(3000,r.ms*.2+400)
    if(r.timed)r.ms=Math.max(r.ms,now-start.at)
@@ -81,7 +87,7 @@ async function handle(store,body,now=Date.now()){
  check(Number.isInteger(n)&&n>=1&&n<=45&&['all',...SRE.modes].includes(mode))
  check(['all','day','week','month','season'].includes(period))
  const day=Math.floor(now/86400000),daily=map==='!daily'
- const selected=new Map([...maps].filter(([k,m])=>daily?k===ordered[day%maps.size]:!map||map===k||map==='@'+m.region))
+ const selected=map==="!earth"?SRE.worldMaps(maps):new Map([...maps].filter(([k,m])=>daily?k===ordered[day%maps.size]:!map||map===k||map==='@'+m.region))
  check(selected.size>0)
  const from=new Date(now)
  from.setUTCHours(0,0,0,0)

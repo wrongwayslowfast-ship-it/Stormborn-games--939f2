@@ -15,7 +15,7 @@ const League = (() => {
   if(s.run)return
   const key='tried.'+player.id+'.'+s.game.id+'.'+s.mode
   const first=!get(key,false)&&!SGE.read(s.store,'stormborn.record.'+s.game.id+'.'+s.mode)&&!s.placed.size&&!s.misses&&!s.base
-  s.run={first,hints:0,misses:[],legacy:!!(s.placed.size||s.misses||s.base)}
+  s.run={attempt:uid(),first,hints:0,misses:[],legacy:!!(s.placed.size||s.misses||s.base)}
   put(key,true);Sync.start(s)
  }
  function finish(s){

@@ -90,6 +90,7 @@
   SRE.names.slice(j*9,j*9+9).forEach((name,i)=>option(g,name,9*j+i+1))
  })
  el('Category').value='45'
+ option(el('Map'),'World Builder · placements','!earth')
  option(el('Map'),'Daily · '+daily.title,'!daily')
  const regions=group(el('Map'),'Collections')
  for(const [id,title] of Object.entries(titles)){
@@ -100,13 +101,16 @@
  let filter=null, refreshTimer
  function rank(fetchNew=true){
   const n=Number(val('Category')), map=val('Map'), scope=val('Scope')
-  const filtered=new Map([...maps].filter(([id,m])=>!map||id===map||'@'+m.region===map))
+  const filtered=map==='!earth'?SRE.worldMaps(maps):new Map([...maps].filter(([id,m])=>!map||id===map||'@'+m.region===map))
   const isDaily=map==='!daily'
-  const mode=isDaily?dailyMode:val('Mode'), since=isDaily?start('day'):start(val('Period'))
+  const mode=map==='!earth'?'all':isDaily?dailyMode:val('Mode'), since=isDaily?start('day'):start(val('Period'))
   el('Mode').disabled=el('Period').disabled=isDaily
   if(isDaily){filtered.set(daily.id,daily);el('Mode').value=dailyMode;el('Period').value='day'}
+  if(map==='!earth'){
+   el('Mode').disabled=true;el('Mode').value='all'
+  }
   const list=scope==='family'?profiles:scope==='group'?profiles.filter(p=>code()&&p.group===code()):[player]
-  const entrants=list.map(p=>({name:label(p),rows:runs(p),tag:p.tag}))
+  const entrants=list.map(p=>({name:label(p),rows:map==='!earth'?Object.values(get('planet.'+p.id,{placed:{}}).placed):runs(p),tag:p.tag}))
   if(scope==='world'||(scope==='group'&&code())){
    for(const card of get(key(scope),[]))if(!entrants.some(x=>x.tag===card.tag))entrants.push(card)
   }
@@ -114,6 +118,7 @@
    .filter(p=>p.value!=null).sort((a,b)=>(a.value-b.value)*(SRE.low.has(n)?1:-1))
   text('Rule',SRE.rules[n-1]+'. '+(SRE.low.has(n)?'Lower':'Higher')+' wins.'+(n<=6&&filtered.size>1?' Times adjusted to 10 weighted pieces on Normal. Select one map for actual times.':'')+
    ([28,29,30,32,35].includes(n)?' Compare the first three and latest three of at least six finishes on the same map and difficulty.':''))
+  if(map==='!earth')text('Rule',n===23?'Percentage of the 197 countries placed.':n===19?'Unique countries placed.':'Placement results only. Each country counts as one piece. Difficulty and replay awards do not apply.')
   const online=scope==='online'
   el('Verify').hidden=!online
   filter=online?{map,mode,period:val('Period'),n,timed:val('Verified')==='timed'}:null
@@ -142,6 +147,10 @@
  function passport(){
   const box=el('Passport'),all=records(),history=runs(player)
   box.replaceChildren()
+  const earth=World.totals()
+  row(box,'Stormborn Coins',earth.s.coins.toLocaleString())
+  row(box,'Earth assembled',earth.placed.length+' / 197')
+  row(box,'Cultural objects',Object.values(earth.s.items).filter(i=>i.completed).length)
   row(box,'Maps stamped',all.size+' / '+maps.size)
   row(box,'Tracked finishes',history.length)
   row(box,'Placements',history.reduce((a,r)=>a+maps.get(r.id).n,0))
@@ -153,7 +162,7 @@
   const h=document.createElement('h3');h.textContent='Trophy room';box.append(h)
   for(const [title,n] of [['First stamp',all.size],['Explorer',all.size>=10],['Perfect run',history.some(r=>!r.misses.length)],
     ['Solo navigator',history.some(r=>!r.hints)],['Triple crown',[...all.values()].some(t=>t.length===3)],
-    ['World atlas',all.size===maps.size]])row(box,title,n?'🏅 Earned':'Locked')
+    ['World atlas',all.size===maps.size],['Planet builder',earth.placed.length===197],['Curator',Object.values(earth.s.items).some(i=>i.location)]])row(box,title,n?'🏅 Earned':'Locked')
   for(const [region,ids] of Object.entries(collections)){
    const d=document.createElement('details'),s=document.createElement('summary')
    s.textContent=titles[region]+' · '+ids.filter(id=>all.has(id)).length+'/'+ids.length
@@ -203,7 +212,7 @@
   if(!audience())return msg('Create or join a group first.')
   if(runs(player).length>2500)return msg('History exceeds the 2,500-finish card limit.')
   if(!confirm('Include your nickname, avatar, country and full finish history in this '+val('Audience')+' card?'))return
-  el('Card').value=JSON.stringify({v:1,audience:audience(),tag:player.tag,name:label(player),rows:runs(player).map(({uid, ...r})=>r)})
+  el('Card').value=JSON.stringify({v:1,audience:audience(),tag:player.tag,name:label(player),rows:[...runs(player),...Object.values(World.totals().s.placed)].map(({uid,attempt,...r})=>r)})
   if(val('Card').length>500000){el('Card').value='';return msg('History exceeds the card size limit.')}
   msg('Card prepared on this device. Copy and share it privately.')
  }))

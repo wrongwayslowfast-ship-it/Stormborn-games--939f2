@@ -4,7 +4,7 @@ const Economy=(()=>{
   name, price:[20,100,500,1000,2500][i],rows:[2,2,3,4,5][i],cols:[2,4,4,4,5][i],
   count:[4,8,12,16,25][i],draws:[2,4,6,8,13][i],duplicateRefund:0
  }))
- const config={reward:250,tiers,duplicatePolicy:'redraw'}
+ const config={reward:250,tiers,duplicatePolicy:'redraw',newPieceRate:1}
  const categories='Agriculture|Farming equipment|Farm animals|Wildlife|Aquatic life|Vegetation|Natural landscapes|Waterways|Traditional housing|Modern architecture|Historical architecture|Religious architecture|Monuments|Traditional clothing|Musical instruments|Performing arts|Food|Beverages|Handicrafts|Historical artifacts|Road transportation|Railway transportation|Water transportation|Air transportation|Space exploration|Infrastructure|Energy production|Manufacturing|Mining and natural resources|Commercial buildings|Public services|Science and technology|Sports|Festivals|National symbols|Historical figures|Mythology and folklore|Prehistoric life|Archaeological sites|Environmental conservation'.split('|')
  const empty=()=>({version:1,revision:0,coins:0,earned:{},unlocked:{},placed:{},items:{},preferences:{}})
  const check=(ok,message)=>{if(!ok)throw Error(message)}
@@ -36,6 +36,12 @@ const Economy=(()=>{
    return Array.from({length:item.count},(_,i)=>i).filter(i=>!owned.includes(i)).map(i=>[item,i])
   })
  }
+ function odds(s,items,tier){
+  const t=tiers[tier],n=missing(s,items).length,draws=Math.min(n,t.draws)
+  const rate=config.duplicatePolicy==='convert'&&items.some(i=>inventory(s,i).owned.length)?config.newPieceRate:1
+  check(rate>=0&&rate<=1&&t.duplicateRefund>=0&&Number.isSafeInteger(t.duplicateRefund)&&t.duplicateRefund*t.draws<t.price,'Invalid box settings')
+  return {draws,rate,chance:n?100*(1+(draws-1)*rate)/n:0}
+ }
  function buy(s,items,tier,revision,random=Math.random){
   const t=tiers[tier]
   check(s.revision===revision,'Inventory changed. Review this purchase again.')
@@ -43,7 +49,15 @@ const Economy=(()=>{
   const pool=missing(s,items),won=[]
   check(pool.length,'Every piece is already owned.')
   check(s.coins>=t.price,'Complete more geography puzzles to earn coins.')
-  while(pool.length&&won.length<t.draws){
+  const {rate,draws}=odds(s,items,tier)
+  const owned=items.flatMap(item=>inventory(s,item).owned.map(i=>[item,i]))
+  // First draw always advances the collection, even with conversion enabled.
+  for(let d=0;d<draws;d++){
+   if(d&&rate<1&&random()>=rate){
+    won.push([...owned[Math.floor(random()*owned.length)],t.duplicateRefund])
+    s.coins+=t.duplicateRefund
+    continue
+   }
    const [item,i]=pool.splice(Math.floor(random()*pool.length),1)[0]
    const slot=inventory(s,item)
    check(!slot.owned.includes(i),'Duplicate piece')
@@ -66,6 +80,6 @@ const Economy=(()=>{
   check(s.placed[country]&&item.locations.some(l=>l.country===country&&l.region===region),'Choose a matching region in a placed country.')
   slot.location={country,region,at:Date.now()}
  }
- return {config,categories,empty,validate,earn,inventory,missing,buy,fit,place}
+ return {config,categories,empty,validate,earn,inventory,missing,odds,buy,fit,place}
 })()
 if(typeof module!=='undefined')module.exports=Economy

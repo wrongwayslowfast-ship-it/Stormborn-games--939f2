@@ -29,3 +29,15 @@ for(const [tier,t] of E.config.tiers.entries()){
 assert.equal(pieces,650)
 E.validate(JSON.parse(JSON.stringify(s)))
 console.log('All 5 tiers, 50 objects, 650 pieces, balance',s.coins)
+const demo=E.empty(),batch=[{id:900,tier:0,count:4,version:1,collection:'test'}]
+E.earn(demo,'test','1',false)
+E.config.duplicatePolicy='convert'
+E.config.newPieceRate=0
+E.config.tiers[0].duplicateRefund=2
+E.buy(demo,batch,0,0)
+assert.equal(E.odds(demo,batch,0).chance,50)
+E.buy(demo,batch,0,1)
+assert.equal(demo.coins,212)
+assert.equal(demo.items[900].owned.length,3)
+E.buy(demo,batch,0,2)
+assert.equal(demo.items[900].owned.length,4)

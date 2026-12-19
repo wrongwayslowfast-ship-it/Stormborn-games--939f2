@@ -57,8 +57,11 @@ const SRE = (() => {
  }
  const low=new Set([1,2,3,4,5,6,8,9,12,18])
  const pct=new Set([8,10,16,17,18,23,29])
+ function worldMaps(maps){
+  return new Map([...maps].filter(([,m])=>!m.board).map(([k,m])=>[k,{...m,world:true,n:1,pieces:[k],sizes:['medium'],weight:1}]))
+ }
  function score(number,history,maps,mode='all',since=0){
-  const rows=history.filter(r=>maps.has(r.id)&&r.end>=since&&(mode==='all'||mode===r.mode))
+  const rows=history.filter(r=>maps.has(r.id)&&!!maps.get(r.id).world===!!r.world&&r.end>=since&&(mode==='all'||mode===r.mode))
     .sort((a,b)=>a.end-b.end).map(r=>metrics(r,maps.get(r.id)))
   if(!rows.length)return null
   const byMap=group(rows,r=>r.id)
@@ -140,6 +143,6 @@ const SRE = (() => {
   if(n<=6||n===9)return v.toFixed(3)+' s'
   return Number(v.toFixed(2))+(pct.has(n)?'%':'')
  }
- return {names,rules,modes,low,catalog,valid,score,format}
+ return {worldMaps,names,rules,modes,low,catalog,valid,score,format}
 })()
 if(typeof module!=='undefined')module.exports=SRE

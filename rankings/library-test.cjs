@@ -31,5 +31,13 @@ const play=async (page,link)=>{
 p.on('console',m=>{if(m.type()==='warning') console.log(m.text())})
 for(const link of levels) console.log(...await play(p,link))
 assert.equal(await p.evaluate(()=>League.get('runs.solo',[]).length),204)
+assert.equal(await p.evaluate(()=>World.totals().earned.length),197)
+assert.equal(await p.evaluate(()=>World.totals().s.coins),51000)
+await play(p,url+'?game=world')
+await p.reload()
+assert.equal(await p.innerText('#count'),'197/197')
+assert.equal(await p.evaluate(()=>World.totals().s.coins),51000)
+assert.equal(await p.evaluate(()=>League.get('runs.solo',[]).length),204)
+console.log('World completed and restored without duplicate rewards')
 }finally{await b.close()}
 })()

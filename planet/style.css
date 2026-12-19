@@ -1,0 +1,48 @@
+#planet,#countryInfo{color:#eafaff;font:16px/1.45 system-ui,sans-serif;--amber:#ffd17a;--mint:#83edd2;--rim:#355b71;--deep:#0a192c}
+#planet{margin:18px 0;scroll-margin:8px}
+#planet .phero,#planet .pbox,#countryInfo{padding:clamp(14px,3vw,25px);border-radius:20px;border:1px solid var(--rim);background:linear-gradient(145deg,#123c50,#0b1d34)}
+#planet .phero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 78% 45%,#225674,#0b2239 74%)}
+#planet .phero>svg{position:absolute;right:-7%;top:-26%;width:67%;height:150%;opacity:.48;pointer-events:none}
+#planet .phero>div{position:relative}
+#planet h2,#planet h3,#countryInfo h2{margin:.4em 0;font-weight:760;line-height:1.14}
+#planet h2{font-size:clamp(23px,3.4vw,36px)}
+#planet p{margin:9px 0;color:#cde0ec}
+#planet small{font-size:12px;color:var(--mint);letter-spacing:.08em;font-weight:bold}
+#planet .money{color:var(--amber);font-weight:750;font-variant-numeric:tabular-nums}
+#planet .pbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0}
+#planet .pbar .money{margin-left:auto}
+#planet button,#planet select,#countryInfo button{max-width:100%;font:inherit;font-size:14px;font-weight:650;min-height:44px;padding:9px 13px;border-radius:12px;color:#eafaff;border:1px solid #43667e;background:#122d45;cursor:pointer}
+#planet button:hover,#planet button:focus-visible,#planet button.chosen,#countryInfo button:hover{border-color:var(--mint);background:#1c4960}
+#planet button.main,#countryInfo button:first-of-type{background:var(--mint);color:#092436}
+#planet button:disabled{opacity:.6;cursor:default}
+#planet .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,164px),1fr));gap:10px;margin:12px 0}
+#planet .pgrid>button{display:grid;text-align:left;gap:5px;padding:12px;align-content:start;background:linear-gradient(155deg,#1b4056,#0a1f35);border-top:3px solid var(--tone,#7bdccf)}
+#planet .pgrid>button:hover{outline:2px solid var(--mint)}
+#planet progress{width:100%;accent-color:var(--mint);height:10px}
+#planet .art{display:block;max-width:100%;width:100%;aspect-ratio:1;border-radius:10px}
+#planet .playarea{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+#planet .board,#planet .loose{display:grid;gap:5px;max-width:100%}
+#planet .board{gap:0;aspect-ratio:1;background:#061626;outline:2px solid #3a6077}
+#planet .board button,#planet .loose button{padding:0;min-height:0;border:0;border-radius:0;position:relative;touch-action:none}
+#planet .board .empty{box-shadow:inset 0 0 0 1px #416078}
+#planet .loose{grid-template-columns:repeat(4,minmax(0,1fr))}
+#planet .loose button{aspect-ratio:1;outline:1px solid #406079}
+#planet .loose button.chosen{outline:3px solid var(--amber);z-index:1}
+#planet .board svg,#planet .loose svg{display:block;width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+#planet .placed{display:flex;gap:10px;flex-wrap:wrap}
+#planet .placed button{display:flex;gap:10px;align-items:center;text-align:left}
+#planet .placed .art{width:66px}
+#planet .regionMap{display:block;background:#081b30;border-radius:14px;width:100%;height:min(62vh,530px);touch-action:none}
+#planet .regionMap path{cursor:pointer;stroke-width:.65;stroke:#9ec9d7;vector-effect:non-scaling-stroke}
+#planet .regionMap path:hover,#planet .regionMap path:focus{fill:var(--amber)}
+#planet a{color:var(--mint)}
+#planet .notice{color:var(--amber);min-height:1.4em}
+#countryInfo{max-width:min(90vw,420px)}
+#countryInfo::backdrop{background:#030c1ccc}
+#countryInfo button{margin:3px}
+body[data-game=world] #map .slot{stroke-width:.45}
+body[data-game=world] #map .slot.done{cursor:pointer}
+body[data-game=world] #map .slot.hint{stroke-width:2}
+body[data-game=world] #map{aspect-ratio:1000/530}
+#rewardText{color:#ffdd84}
+@media(max-width:650px){#planet .playarea{grid-template-columns:1fr}#planet .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}#planet .loose{grid-template-columns:repeat(5,minmax(0,1fr))}#planet .pgrid>button{font-size:13px;padding:8px}#planet .phero>svg{opacity:.23;width:100%}#planet .board{max-width:min(100%,45vh);margin:auto;width:100%}}
