@@ -1,0 +1,31 @@
+name: Cultural catalog capacity (staging only)
+on:
+  push:
+    branches: [ava-global-collections-stage]
+    paths:
+      - 'qa/cultural-capacity.mjs'
+      - '.github/workflows/cultural-capacity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capacity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - name: Full synthetic catalog and save limits
+        run: node qa/cultural-capacity.mjs
+      - name: Validate authored collections
+        if: always()
+        run: node planet/catalog-test.cjs
+      - name: Compile offline website and Android HTML without deploying
+        if: always()
+        run: |
+          python3 scripts/embed-rankings.py --out /tmp/worlds-web.html
+          python3 scripts/embed-rankings.py --android --out /tmp/worlds-android.html
+          wc -c /tmp/worlds-web.html /tmp/worlds-android.html
