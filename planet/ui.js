@@ -80,13 +80,56 @@
   buttons.length=0
   const {s,ready,earned,placed}=World.totals()
   const {placed:objects,groups}=InventoryLibrary.stats(s)
-  const globe='<svg viewBox="0 0 1000 530" aria-hidden="true"><path fill="#6babc2" d="'+World.game.geometry.canada.d+'"/>'+
-   Object.entries(World.game.geometry).filter(([id])=>id!=='canada').map(([id,p])=>'<path fill="'+(s.placed[id]?'#ffc971':'#67bac1')+'" stroke="#163a50" stroke-width=".8" d="'+p.d+'"/>').join('')+'</svg>'
+  const globe='<div><canvas id="earthGlobe" width="640" height="640" aria-label="Rotatable Earth" tabindex="0" style="width:100%;height:auto;display:block;touch-action:none"></canvas><div class="pbar"><button id="earthWest" aria-label="Rotate west">←</button><button id="earthEast" aria-label="Rotate east">→</button><button id="earthNorth" aria-label="Rotate north">↑</button><button id="earthSouth" aria-label="Rotate south">↓</button><button id="earthIn" aria-label="Zoom in">+</button><button id="earthOut" aria-label="Zoom out">−</button></div></div>'
+
   present('<div class="phero">'+globe+'<div>'+header('MY PLANET')+'<h2>World Builder</h2><p>'+placed.length+' / 198 countries and territories placed · '+objects+' objects</p>'+
    (earned.length?btn(ready.length?'Place countries · '+ready.length:'Explore Earth',()=>goto('world'),'main'):'<p>Finish a country puzzle to unlock Earth.</p>')+
    '<div class="pbar">'+btn('Cultural collections',()=>list(false))+
    ['arctic','antarctica'].map(id=>btn(destinations[id]+' · '+(groups[id]||0)+'/50',()=>myWorld(id))).join('')+'</div>'+
    (ProgressCloud.android?'':'<a href="/storage-lab.html" target="_blank" rel="noopener">Storage laboratory (website)</a>')+'</div></div>'+nav(),scroll)
+  mountEarth(s,groups)
+ }
+ function mountEarth(state,groups){
+  const canvas=$('earthGlobe'),ctx=canvas.getContext('2d'),rad=Math.PI/180
+  let lon=0,lat=15,zoom=1,frame=0
+  const points=new Map(),pointers=new Map()
+  const vector=(x,y)=>{const a=((x-14)/2.7-180)*rad,b=(85-(y-19)/3)*rad;return [Math.cos(b)*Math.cos(a),Math.cos(b)*Math.sin(a),Math.sin(b)]}
+  function rings(d){return d.split('M').filter(Boolean).map(r=>Array.from(r.matchAll(/(-?[\d.]+),(-?[\d.]+)/g),m=>vector(+m[1],+m[2]))).filter(r=>r.length>2)}
+  const shapes=Object.entries(World.game.geometry).map(([id,p])=>({id,rings:rings(p.d),center:vector(...p.c)}))
+  const land=JSON.parse(document.getElementById('atlas-data').textContent).land
+  shapes.unshift({id:'',rings:rings(land)})
+  function draw(){
+   frame=0
+   const a=lon*rad,b=lat*rad,R=302*zoom,C=320
+   const project=v=>[v[1]*Math.cos(a)-v[0]*Math.sin(a),v[2]*Math.cos(b)-(v[0]*Math.cos(a)+v[1]*Math.sin(a))*Math.sin(b),(v[0]*Math.cos(a)+v[1]*Math.sin(a))*Math.cos(b)+v[2]*Math.sin(b)]
+   const xy=p=>[C+R*p[0],C-R*p[1]]
+   ctx.clearRect(0,0,640,640);ctx.save();ctx.beginPath();ctx.arc(C,C,R,0,Math.PI*2);ctx.clip()
+   ctx.fillStyle='#163d61';ctx.fillRect(0,0,640,640)
+   function outline(ring){
+    const p=ring.map(project),out=[]
+    for(let i=0;i<p.length;i++){const u=p[i],v=p[(i+1)%p.length];if(u[2]>=0)out.push(u);if((u[2]>=0)!==(v[2]>=0)){const t=u[2]/(u[2]-v[2]),x=u[0]+t*(v[0]-u[0]),y=u[1]+t*(v[1]-u[1]),n=Math.hypot(x,y)||1;out.push([x/n,y/n,0])}}
+    if(out.length<3)return
+    ctx.moveTo(...xy(out[0]))
+    for(let i=1;i<out.length;i++)ctx.lineTo(...xy(out[i]))
+    ctx.closePath()
+   }
+   for(const shape of shapes){ctx.beginPath();for(const ring of shape.rings)outline(ring);ctx.fillStyle=state.placed[shape.id]?'#ffc971':shape.id?'#67bac1':'#657b89';ctx.fill('evenodd');ctx.strokeStyle='#163a50';ctx.lineWidth=.65;ctx.stroke()}
+   // Polar circles are geographic guides, not invented country boundaries.
+   for(const pole of [-66.56,66.56]){ctx.beginPath();let pen=false;for(let i=0;i<=360;i+=2){const a=i*rad,b=pole*rad,p=project([Math.cos(b)*Math.cos(a),Math.cos(b)*Math.sin(a),Math.sin(b)]);if(p[2]<0){pen=false;continue}const q=xy(p);if(pen)ctx.lineTo(...q);else ctx.moveTo(...q);pen=true}ctx.strokeStyle='#d5eef5';ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
+   points.clear()
+   if(!state.preferences.hide)for(const shape of shapes){if(!shape.center||!groups[shape.id])continue;const p=project(shape.center);if(p[2]<0)continue;const [x,y]=xy(p);ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fillStyle='#ffc25b';ctx.fill();ctx.fillStyle='#132c36';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText(groups[shape.id],x,y+4);points.set(shape.id,[x,y])}
+   ctx.restore()
+  }
+  function refresh(){if(!frame)frame=requestAnimationFrame(draw)}
+  function move(dx,dy){lon=(lon+dx)%360;lat=Math.max(-90,Math.min(90,lat+dy));refresh()}
+  function scale(f){zoom=Math.max(.8,Math.min(4,zoom*f));refresh()}
+  for(const [id,fn] of [['earthWest',()=>move(-20,0)],['earthEast',()=>move(20,0)],['earthNorth',()=>move(0,20)],['earthSouth',()=>move(0,-20)],['earthIn',()=>scale(1.2)],['earthOut',()=>scale(1/1.2)]])$(id).onclick=fn
+  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY])}
+  canvas.onpointermove=e=>{if(!pointers.has(e.pointerId))return;const old=pointers.get(e.pointerId),next=[e.clientX,e.clientY],other=[...pointers.entries()].find(([id])=>id!==e.pointerId)?.[1];pointers.set(e.pointerId,next);if(other){const d=Math.hypot(old[0]-other[0],old[1]-other[1]);if(d>5)scale(Math.hypot(next[0]-other[0],next[1]-other[1])/d)}else move((old[0]-next[0])*180/canvas.clientWidth/zoom,(next[1]-old[1])*180/canvas.clientWidth/zoom)}
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>pointers.delete(e.pointerId)
+  canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001)) }
+  canvas.addEventListener('keydown',e=>{const f={ArrowLeft:()=>move(-15,0),ArrowRight:()=>move(15,0),ArrowUp:()=>move(0,15),ArrowDown:()=>move(0,-15),'+':()=>scale(1.2),'-':()=>scale(1/1.2)}[e.key];if(f){e.preventDefault();f()}})
+  draw()
  }
  function settings(){
   mount('SETTINGS',()=>btn(World.totals().s.preferences.hide?'Show object clusters':'Hide object clusters',()=>{
