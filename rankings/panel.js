@@ -134,7 +134,7 @@
   let position=0
   results.forEach((p,i)=>{
    if(!i||SRE.format(n,p.value)!==SRE.format(n,results[i-1].value))position=i+1
-   row(table,(position===1?'🏆 ':'#'+position+' ')+p.name,SRE.format(n,p.value))
+   row(table,(position===1?'🏆 ':'#'+position+' ')+p.name,SRE.format(n,p.value)).setAttribute('data-no-translate','')
   })
   if(!results.length)table.textContent=scope==='group'&&!code()?'Join a group in Groups first.':'No qualifying finishes for these filters yet.'
   if(online){
@@ -312,18 +312,35 @@
  Object.assign(dictionaries,{"es":{"World Puzzles":"Puzles del mundo","World Builder":"Construye el mundo","World Map":"Mapa mundial","Geography puzzles":"Puzles geográficos","Boxes":"Cajas","Inventory":"Inventario","Collections":"Colecciones","My World":"Mi mundo","Progress":"Progreso","Settings":"Configuración","Your journey":"Tu viaje","Save & Sync":"Guardar y sincronizar","Restore existing game progress":"Restaurar progreso del juego","Open official game website ↗":"Abrir sitio web oficial ↗","Connect my website save":"Conectar mi partida web","Game saves and online sync":"Partidas guardadas y sincronización","Cultural collections":"Colecciones culturales","Polar regions":"Regiones polares","Continue World Builder":"Continuar construyendo el mundo"},"zh":{"World Puzzles":"世界拼图","World Builder":"世界建造","World Map":"世界地图","Geography puzzles":"地理拼图","Boxes":"宝箱","Inventory":"物品栏","Collections":"收藏","My World":"我的世界","Progress":"进度","Settings":"设置","Your journey":"你的旅程","Save & Sync":"保存并同步","Restore existing game progress":"恢复已有游戏进度","Open official game website ↗":"打开官方网站 ↗","Connect my website save":"连接网页存档","Game saves and online sync":"游戏存档与在线同步","Cultural collections":"文化收藏","Polar regions":"极地地区","Continue World Builder":"继续建造世界"},"hi":{"World Puzzles":"विश्व पहेलियाँ","World Builder":"विश्व निर्माण","World Map":"विश्व मानचित्र","Geography puzzles":"भूगोल पहेलियाँ","Boxes":"बक्से","Inventory":"सामग्री","Collections":"संग्रह","My World":"मेरा संसार","Progress":"प्रगति","Settings":"सेटिंग्स","Your journey":"आपकी यात्रा","Save & Sync":"सहेजें और सिंक करें","Restore existing game progress":"पुरानी खेल प्रगति बहाल करें","Open official game website ↗":"आधिकारिक वेबसाइट खोलें ↗","Connect my website save":"वेब सेव जोड़ें","Game saves and online sync":"खेल सेव और ऑनलाइन सिंक","Cultural collections":"सांस्कृतिक संग्रह","Polar regions":"ध्रुवीय क्षेत्र","Continue World Builder":"विश्व निर्माण जारी रखें"},"ar":{"World Puzzles":"ألغاز العالم","World Builder":"بناء العالم","World Map":"خريطة العالم","Geography puzzles":"ألغاز الجغرافيا","Boxes":"الصناديق","Inventory":"المخزون","Collections":"المجموعات","My World":"عالمي","Progress":"التقدم","Settings":"الإعدادات","Your journey":"رحلتك","Save & Sync":"حفظ ومزامنة","Restore existing game progress":"استعادة تقدم اللعبة","Open official game website ↗":"فتح الموقع الرسمي ↗","Connect my website save":"ربط حفظ الموقع","Game saves and online sync":"حفظ اللعبة والمزامنة عبر الإنترنت","Cultural collections":"المجموعات الثقافية","Polar regions":"المناطق القطبية","Continue World Builder":"متابعة بناء العالم"},"fr":{"World Puzzles":"Puzzles du monde","World Builder":"Construction du monde","World Map":"Carte du monde","Geography puzzles":"Puzzles géographiques","Boxes":"Boîtes","Inventory":"Inventaire","Collections":"Collections","My World":"Mon monde","Progress":"Progression","Settings":"Paramètres","Your journey":"Votre voyage","Save & Sync":"Enregistrer et synchroniser","Restore existing game progress":"Restaurer la progression","Open official game website ↗":"Ouvrir le site officiel ↗","Connect my website save":"Connecter ma sauvegarde web","Game saves and online sync":"Sauvegardes et synchronisation","Cultural collections":"Collections culturelles","Polar regions":"Régions polaires","Continue World Builder":"Continuer la construction du monde"},"pt":{"World Puzzles":"Quebra-cabeças do mundo","World Builder":"Construção do mundo","World Map":"Mapa-múndi","Geography puzzles":"Quebra-cabeças geográficos","Boxes":"Caixas","Inventory":"Inventário","Collections":"Coleções","My World":"Meu mundo","Progress":"Progresso","Settings":"Configurações","Your journey":"Sua jornada","Save & Sync":"Salvar e sincronizar","Restore existing game progress":"Restaurar progresso do jogo","Open official game website ↗":"Abrir site oficial ↗","Connect my website save":"Conectar meu jogo salvo na web","Game saves and online sync":"Jogos salvos e sincronização","Cultural collections":"Coleções culturais","Polar regions":"Regiões polares","Continue World Builder":"Continuar construindo o mundo"},"bn":{"World Puzzles":"বিশ্বের ধাঁধা","World Builder":"বিশ্ব নির্মাণ","World Map":"বিশ্ব মানচিত্র","Geography puzzles":"ভূগোলের ধাঁধা","Boxes":"বাক্স","Inventory":"মজুত","Collections":"সংগ্রহ","My World":"আমার বিশ্ব","Progress":"অগ্রগতি","Settings":"সেটিংস","Your journey":"আপনার যাত্রা","Save & Sync":"সংরক্ষণ ও সিঙ্ক","Restore existing game progress":"আগের গেমের অগ্রগতি ফিরিয়ে আনুন","Open official game website ↗":"অফিশিয়াল ওয়েবসাইট খুলুন ↗","Connect my website save":"ওয়েব সেভ সংযুক্ত করুন","Game saves and online sync":"গেম সেভ ও অনলাইন সিঙ্ক","Cultural collections":"সাংস্কৃতিক সংগ্রহ","Polar regions":"মেরু অঞ্চল","Continue World Builder":"বিশ্ব নির্মাণ চালিয়ে যান"},"ru":{"World Puzzles":"Пазлы мира","World Builder":"Создание мира","World Map":"Карта мира","Geography puzzles":"Географические пазлы","Boxes":"Коробки","Inventory":"Инвентарь","Collections":"Коллекции","My World":"Мой мир","Progress":"Прогресс","Settings":"Настройки","Your journey":"Ваше путешествие","Save & Sync":"Сохранить и синхронизировать","Restore existing game progress":"Восстановить прогресс игры","Open official game website ↗":"Открыть официальный сайт ↗","Connect my website save":"Подключить сохранение с сайта","Game saves and online sync":"Сохранения и синхронизация","Cultural collections":"Культурные коллекции","Polar regions":"Полярные регионы","Continue World Builder":"Продолжить создание мира"},"ja":{"World Puzzles":"世界パズル","World Builder":"世界づくり","World Map":"世界地図","Geography puzzles":"地理パズル","Boxes":"ボックス","Inventory":"持ち物","Collections":"コレクション","My World":"マイワールド","Progress":"進捗","Settings":"設定","Your journey":"あなたの旅","Save & Sync":"保存と同期","Restore existing game progress":"ゲームの進捗を復元","Open official game website ↗":"公式サイトを開く ↗","Connect my website save":"ウェブ版のセーブを接続","Game saves and online sync":"ゲーム保存とオンライン同期","Cultural collections":"文化コレクション","Polar regions":"極地","Continue World Builder":"世界づくりを続ける"},"id":{"World Puzzles":"Teka-teki dunia","World Builder":"Membangun dunia","World Map":"Peta dunia","Geography puzzles":"Teka-teki geografi","Boxes":"Kotak","Inventory":"Inventaris","Collections":"Koleksi","My World":"Duniaku","Progress":"Kemajuan","Settings":"Pengaturan","Your journey":"Perjalanan Anda","Save & Sync":"Simpan dan sinkronkan","Restore existing game progress":"Pulihkan kemajuan permainan","Open official game website ↗":"Buka situs resmi ↗","Connect my website save":"Hubungkan simpanan web","Game saves and online sync":"Simpanan permainan dan sinkronisasi","Cultural collections":"Koleksi budaya","Polar regions":"Wilayah kutub","Continue World Builder":"Lanjutkan membangun dunia"}})
  for(const [code,entries] of Object.entries({"vi":{"Explore Earth":"Khám phá Trái Đất","← Home":"← Trang chủ","Choose a box":"Chọn hộp","Collection":"Bộ sưu tập","Common":"Thường","Uncommon":"Không thường","Rare":"Hiếm","Epic":"Sử thi","Legendary":"Huyền thoại","Ready to place":"Sẵn sàng đặt","Placed ✓":"Đã đặt ✓","Tier complete":"Hoàn thành cấp","Picture guide":"Hình hướng dẫn","Planet Earth":"Hành tinh Trái Đất","Choose a continent":"Chọn châu lục","Visit geography puzzle":"Chơi ghép hình địa lý","View collection":"Xem bộ sưu tập","Full map":"Toàn bản đồ","Confirm placement":"Xác nhận vị trí","All regions":"Tất cả vùng","Drag a piece or tap it and then its position.":"Kéo mảnh ghép hoặc chạm vào mảnh rồi chọn vị trí.","Select a loose piece first.":"Chọn một mảnh ghép trước.","Try a different position.":"Thử vị trí khác.","Piece fitted.":"Đã ghép mảnh.","Piece selected. Choose its position.":"Đã chọn mảnh. Chọn vị trí."},"es":{"Explore Earth":"Explorar la Tierra","← Home":"← Inicio","Choose a box":"Elegir una caja","Collection":"Colección","Common":"Común","Uncommon":"Poco común","Rare":"Raro","Epic":"Épico","Legendary":"Legendario","Ready to place":"Listo para colocar","Placed ✓":"Colocado ✓","Tier complete":"Nivel completo","Picture guide":"Guía visual","Planet Earth":"Planeta Tierra","Choose a continent":"Elegir continente","Visit geography puzzle":"Jugar puzle geográfico","View collection":"Ver colección","Full map":"Mapa completo","Confirm placement":"Confirmar ubicación","All regions":"Todas las regiones","Drag a piece or tap it and then its position.":"Arrastra una pieza o tócala y luego toca su posición.","Select a loose piece first.":"Selecciona una pieza primero.","Try a different position.":"Prueba otra posición.","Piece fitted.":"Pieza encajada.","Piece selected. Choose its position.":"Pieza seleccionada. Elige su posición."},"zh":{"Explore Earth":"探索地球","← Home":"← 首页","Choose a box":"选择宝箱","Collection":"收藏","Common":"普通","Uncommon":"非凡","Rare":"稀有","Epic":"史诗","Legendary":"传说","Ready to place":"可以放置","Placed ✓":"已放置 ✓","Tier complete":"等级完成","Picture guide":"图片指南","Planet Earth":"地球","Choose a continent":"选择大洲","Visit geography puzzle":"进入地理拼图","View collection":"查看收藏","Full map":"完整地图","Confirm placement":"确认放置","All regions":"所有地区","Drag a piece or tap it and then its position.":"拖动拼图，或先点击拼图再点击位置。","Select a loose piece first.":"请先选择拼图。","Try a different position.":"试试其他位置。","Piece fitted.":"拼图已就位。","Piece selected. Choose its position.":"已选中拼图。请选择位置。"},"hi":{"Explore Earth":"पृथ्वी खोजें","← Home":"← होम","Choose a box":"बक्सा चुनें","Collection":"संग्रह","Common":"सामान्य","Uncommon":"असामान्य","Rare":"दुर्लभ","Epic":"महाकाव्य","Legendary":"पौराणिक","Ready to place":"रखने के लिए तैयार","Placed ✓":"रखा गया ✓","Tier complete":"स्तर पूरा","Picture guide":"चित्र मार्गदर्शिका","Planet Earth":"पृथ्वी ग्रह","Choose a continent":"महाद्वीप चुनें","Visit geography puzzle":"भूगोल पहेली खेलें","View collection":"संग्रह देखें","Full map":"पूरा मानचित्र","Confirm placement":"स्थान की पुष्टि करें","All regions":"सभी क्षेत्र","Drag a piece or tap it and then its position.":"टुकड़ा खींचें या उसे और फिर उसके स्थान को टैप करें।","Select a loose piece first.":"पहले एक टुकड़ा चुनें।","Try a different position.":"दूसरा स्थान आज़माएँ।","Piece fitted.":"टुकड़ा जुड़ गया।","Piece selected. Choose its position.":"टुकड़ा चुना गया। स्थान चुनें।"},"ar":{"Explore Earth":"استكشف الأرض","← Home":"← الرئيسية","Choose a box":"اختر صندوقًا","Collection":"مجموعة","Common":"شائع","Uncommon":"غير شائع","Rare":"نادر","Epic":"ملحمي","Legendary":"أسطوري","Ready to place":"جاهز للوضع","Placed ✓":"تم الوضع ✓","Tier complete":"اكتمل المستوى","Picture guide":"دليل الصورة","Planet Earth":"كوكب الأرض","Choose a continent":"اختر قارة","Visit geography puzzle":"العب لغز الجغرافيا","View collection":"عرض المجموعة","Full map":"الخريطة الكاملة","Confirm placement":"تأكيد الوضع","All regions":"جميع المناطق","Drag a piece or tap it and then its position.":"اسحب قطعة أو اضغط عليها ثم على مكانها.","Select a loose piece first.":"اختر قطعة أولًا.","Try a different position.":"جرّب مكانًا آخر.","Piece fitted.":"تم تركيب القطعة.","Piece selected. Choose its position.":"تم اختيار القطعة. اختر مكانها."},"fr":{"Explore Earth":"Explorer la Terre","← Home":"← Accueil","Choose a box":"Choisir une boîte","Collection":"Collection","Common":"Commun","Uncommon":"Peu commun","Rare":"Rare","Epic":"Épique","Legendary":"Légendaire","Ready to place":"Prêt à placer","Placed ✓":"Placé ✓","Tier complete":"Niveau terminé","Picture guide":"Guide illustré","Planet Earth":"Planète Terre","Choose a continent":"Choisir un continent","Visit geography puzzle":"Jouer au puzzle géographique","View collection":"Voir la collection","Full map":"Carte entière","Confirm placement":"Confirmer le placement","All regions":"Toutes les régions","Drag a piece or tap it and then its position.":"Glissez une pièce ou touchez-la puis sa position.","Select a loose piece first.":"Sélectionnez d’abord une pièce.","Try a different position.":"Essayez une autre position.","Piece fitted.":"Pièce assemblée.","Piece selected. Choose its position.":"Pièce sélectionnée. Choisissez sa position."},"pt":{"Explore Earth":"Explorar a Terra","← Home":"← Início","Choose a box":"Escolher uma caixa","Collection":"Coleção","Common":"Comum","Uncommon":"Incomum","Rare":"Raro","Epic":"Épico","Legendary":"Lendário","Ready to place":"Pronto para colocar","Placed ✓":"Colocado ✓","Tier complete":"Nível concluído","Picture guide":"Guia visual","Planet Earth":"Planeta Terra","Choose a continent":"Escolher continente","Visit geography puzzle":"Jogar quebra-cabeça geográfico","View collection":"Ver coleção","Full map":"Mapa completo","Confirm placement":"Confirmar posição","All regions":"Todas as regiões","Drag a piece or tap it and then its position.":"Arraste uma peça ou toque nela e depois na posição.","Select a loose piece first.":"Selecione uma peça primeiro.","Try a different position.":"Tente outra posição.","Piece fitted.":"Peça encaixada.","Piece selected. Choose its position.":"Peça selecionada. Escolha sua posição."},"bn":{"Explore Earth":"পৃথিবী ঘুরে দেখুন","← Home":"← হোম","Choose a box":"বাক্স বেছে নিন","Collection":"সংগ্রহ","Common":"সাধারণ","Uncommon":"অসাধারণ","Rare":"বিরল","Epic":"মহাকাব্যিক","Legendary":"কিংবদন্তি","Ready to place":"স্থাপনের জন্য প্রস্তুত","Placed ✓":"স্থাপিত ✓","Tier complete":"স্তর সম্পূর্ণ","Picture guide":"ছবির নির্দেশিকা","Planet Earth":"পৃথিবী গ্রহ","Choose a continent":"মহাদেশ বেছে নিন","Visit geography puzzle":"ভূগোলের ধাঁধা খেলুন","View collection":"সংগ্রহ দেখুন","Full map":"সম্পূর্ণ মানচিত্র","Confirm placement":"স্থাপন নিশ্চিত করুন","All regions":"সব অঞ্চল","Drag a piece or tap it and then its position.":"টুকরো টানুন অথবা টুকরো ও তার অবস্থানে ট্যাপ করুন।","Select a loose piece first.":"প্রথমে একটি টুকরো বেছে নিন।","Try a different position.":"অন্য অবস্থান চেষ্টা করুন।","Piece fitted.":"টুকরো বসানো হয়েছে।","Piece selected. Choose its position.":"টুকরো নির্বাচিত। অবস্থান বেছে নিন।"},"ru":{"Explore Earth":"Исследовать Землю","← Home":"← Главная","Choose a box":"Выбрать коробку","Collection":"Коллекция","Common":"Обычный","Uncommon":"Необычный","Rare":"Редкий","Epic":"Эпический","Legendary":"Легендарный","Ready to place":"Готово к размещению","Placed ✓":"Размещено ✓","Tier complete":"Уровень завершён","Picture guide":"Образец изображения","Planet Earth":"Планета Земля","Choose a continent":"Выбрать континент","Visit geography puzzle":"Играть в географический пазл","View collection":"Открыть коллекцию","Full map":"Вся карта","Confirm placement":"Подтвердить размещение","All regions":"Все регионы","Drag a piece or tap it and then its position.":"Перетащите деталь или нажмите на неё, а затем на её место.","Select a loose piece first.":"Сначала выберите деталь.","Try a different position.":"Попробуйте другое место.","Piece fitted.":"Деталь установлена.","Piece selected. Choose its position.":"Деталь выбрана. Выберите место."},"ja":{"Explore Earth":"地球を探索","← Home":"← ホーム","Choose a box":"ボックスを選択","Collection":"コレクション","Common":"コモン","Uncommon":"アンコモン","Rare":"レア","Epic":"エピック","Legendary":"レジェンド","Ready to place":"配置可能","Placed ✓":"配置済み ✓","Tier complete":"ランク完了","Picture guide":"画像ガイド","Planet Earth":"地球","Choose a continent":"大陸を選択","Visit geography puzzle":"地理パズルで遊ぶ","View collection":"コレクションを見る","Full map":"地図全体","Confirm placement":"配置を確定","All regions":"すべての地域","Drag a piece or tap it and then its position.":"ピースをドラッグするか、ピースと配置先を順にタップしてください。","Select a loose piece first.":"先にピースを選んでください。","Try a different position.":"別の位置を試してください。","Piece fitted.":"ピースを配置しました。","Piece selected. Choose its position.":"ピースを選択しました。位置を選んでください。"},"id":{"Explore Earth":"Jelajahi Bumi","← Home":"← Beranda","Choose a box":"Pilih kotak","Collection":"Koleksi","Common":"Umum","Uncommon":"Tidak umum","Rare":"Langka","Epic":"Epik","Legendary":"Legendaris","Ready to place":"Siap ditempatkan","Placed ✓":"Ditempatkan ✓","Tier complete":"Tingkat selesai","Picture guide":"Panduan gambar","Planet Earth":"Planet Bumi","Choose a continent":"Pilih benua","Visit geography puzzle":"Mainkan teka-teki geografi","View collection":"Lihat koleksi","Full map":"Peta lengkap","Confirm placement":"Konfirmasi penempatan","All regions":"Semua wilayah","Drag a piece or tap it and then its position.":"Seret kepingan atau ketuk kepingan lalu posisinya.","Select a loose piece first.":"Pilih kepingan terlebih dahulu.","Try a different position.":"Coba posisi lain.","Piece fitted.":"Kepingan terpasang.","Piece selected. Choose its position.":"Kepingan dipilih. Pilih posisinya."}}))Object.assign(dictionaries[code],entries)
  for(const [code,entries] of Object.entries({"vi":{"Central America":"Trung Mỹ","Caribbean":"Caribe","Available now":"Có thể chơi ngay","Choose a region":"Chọn vùng","All placed objects":"Tất cả vật phẩm đã đặt","Assemble a collectible in Inventory to bring it here.":"Lắp ráp vật phẩm trong kho để đưa đến đây.","Reassemble all 50 states. Three difficulty levels, hints and a timer.":"Ghép lại tất cả 50 tiểu bang. Ba mức độ khó, gợi ý và đồng hồ bấm giờ.","Reassemble all 34 provinces and cities.":"Ghép lại tất cả 34 tỉnh và thành phố.","Play / resume USA puzzle →":"Chơi / tiếp tục ghép hình Hoa Kỳ →","Play Vietnam puzzle →":"Chơi ghép hình Việt Nam →","Best times":"Thời gian tốt nhất","Current progress":"Tiến độ hiện tại","easy":"dễ","medium":"trung bình","hard":"khó","states":"tiểu bang","coins":"xu","objects":"vật phẩm","maps completed":"bản đồ đã hoàn thành","Works offline":"Chơi ngoại tuyến","North America":"Bắc Mỹ","Asia":"Châu Á","United States":"Hoa Kỳ","Vietnam":"Việt Nam"},"es":{"Central America":"América Central","Caribbean":"Caribe","Available now":"Disponible ahora","Choose a region":"Elegir región","All placed objects":"Todos los objetos colocados","Assemble a collectible in Inventory to bring it here.":"Monta un objeto en el inventario para traerlo aquí.","Reassemble all 50 states. Three difficulty levels, hints and a timer.":"Reconstruye los 50 estados. Tres niveles de dificultad, pistas y cronómetro.","Reassemble all 34 provinces and cities.":"Reconstruye las 34 provincias y ciudades.","Play / resume USA puzzle →":"Jugar / continuar puzle de EE. UU. →","Play Vietnam puzzle →":"Jugar puzle de Vietnam →","Best times":"Mejores tiempos","Current progress":"Progreso actual","easy":"fácil","medium":"medio","hard":"difícil","states":"estados","coins":"monedas","objects":"objetos","maps completed":"mapas completados","Works offline":"Funciona sin conexión","North America":"América del Norte","Asia":"Asia","United States":"Estados Unidos","Vietnam":"Vietnam"},"zh":{"Central America":"中美洲","Caribbean":"加勒比地区","Available now":"现已开放","Choose a region":"选择地区","All placed objects":"所有已放置物品","Assemble a collectible in Inventory to bring it here.":"在库存中组装收藏品后即可放到这里。","Reassemble all 50 states. Three difficulty levels, hints and a timer.":"拼合全部50个州。提供三种难度、提示和计时器。","Reassemble all 34 provinces and cities.":"拼合全部34个省市。","Play / resume USA puzzle →":"开始或继续美国拼图 →","Play Vietnam puzzle →":"开始越南拼图 →","Best times":"最佳用时","Current progress":"当前进度","easy":"简单","medium":"中等","hard":"困难","states":"州","coins":"金币","objects":"物品","maps completed":"已完成地图","Works offline":"支持离线","North America":"北美洲","Asia":"亚洲","United States":"美国","Vietnam":"越南"},"hi":{"Central America":"मध्य अमेरिका","Caribbean":"कैरेबियन","Available now":"अब उपलब्ध","Choose a region":"क्षेत्र चुनें","All placed objects":"सभी रखी वस्तुएँ","Assemble a collectible in Inventory to bring it here.":"यहाँ लाने के लिए भंडार में संग्रहणीय वस्तु जोड़ें।","Reassemble all 50 states. Three difficulty levels, hints and a timer.":"सभी 50 राज्य जोड़ें। तीन कठिनाई स्तर, संकेत और टाइमर।","Reassemble all 34 provinces and cities.":"सभी 34 प्रांत और शहर जोड़ें।","Play / resume USA puzzle →":"अमेरिका पहेली खेलें / जारी रखें →","Play Vietnam puzzle →":"वियतनाम पहेली खेलें →","Best times":"सर्वश्रेष्ठ समय","Current progress":"वर्तमान प्रगति","easy":"आसान","medium":"मध्यम","hard":"कठिन","states":"राज्य","coins":"सिक्के","objects":"वस्तुएँ","maps completed":"पूर्ण मानचित्र","Works offline":"ऑफ़लाइन चलता है","North America":"उत्तरी अमेरिका","Asia":"एशिया","United States":"संयुक्त राज्य अमेरिका","Vietnam":"वियतनाम"},"ar":{"Central America":"أمريكا الوسطى","Caribbean":"الكاريبي","Available now":"متاح الآن","Choose a region":"اختر منطقة","All placed objects":"جميع العناصر الموضوعة","Assemble a collectible in Inventory to bring it here.":"جمّع عنصرًا في المخزون لإحضاره إلى هنا.","Reassemble all 50 states. Three difficulty levels, hints and a timer.":"أعد تجميع الولايات الخمسين. ثلاثة مستويات صعوبة وتلميحات ومؤقت.","Reassemble all 34 provinces and cities.":"أعد تجميع المقاطعات والمدن الـ34.","Play / resume USA puzzle →":"العب / تابع لغز الولايات المتحدة →","Play Vietnam puzzle →":"العب لغز فيتنام →","Best times":"أفضل الأوقات","Current progress":"التقدم الحالي","easy":"سهل","medium":"متوسط","hard":"صعب","states":"ولايات","coins":"عملات","objects":"عناصر","maps completed":"خرائط مكتملة","Works offline":"يعمل دون اتصال","North America":"أمريكا الشمالية","Asia":"آسيا","United States":"الولايات المتحدة","Vietnam":"فيتنام"},"fr":{"Central America":"Amérique centrale","Caribbean":"Caraïbes","Available now":"Disponible maintenant","Choose a region":"Choisir une région","All placed objects":"Tous les objets placés","Assemble a collectible in Inventory to bring it here.":"Assemblez un objet dans l’inventaire pour le placer ici.","Reassemble all 50 states. Three difficulty levels, hints and a timer.":"Reconstituez les 50 États. Trois niveaux de difficulté, indices et chronomètre.","Reassemble all 34 provinces and cities.":"Reconstituez les 34 provinces et villes.","Play / resume USA puzzle →":"Jouer / reprendre le puzzle des États-Unis →","Play Vietnam puzzle →":"Jouer au puzzle du Vietnam →","Best times":"Meilleurs temps","Current progress":"Progression actuelle","easy":"facile","medium":"moyen","hard":"difficile","states":"États","coins":"pièces","objects":"objets","maps completed":"cartes terminées","Works offline":"Fonctionne hors ligne","North America":"Amérique du Nord","Asia":"Asie","United States":"États-Unis","Vietnam":"Vietnam"},"pt":{"Central America":"América Central","Caribbean":"Caribe","Available now":"Disponível agora","Choose a region":"Escolher região","All placed objects":"Todos os objetos colocados","Assemble a collectible in Inventory to bring it here.":"Monte um item no inventário para trazê-lo aqui.","Reassemble all 50 states. Three difficulty levels, hints and a timer.":"Remonte os 50 estados. Três níveis de dificuldade, dicas e cronômetro.","Reassemble all 34 provinces and cities.":"Remonte as 34 províncias e cidades.","Play / resume USA puzzle →":"Jogar / continuar puzzle dos EUA →","Play Vietnam puzzle →":"Jogar puzzle do Vietnã →","Best times":"Melhores tempos","Current progress":"Progresso atual","easy":"fácil","medium":"médio","hard":"difícil","states":"estados","coins":"moedas","objects":"objetos","maps completed":"mapas concluídos","Works offline":"Funciona offline","North America":"América do Norte","Asia":"Ásia","United States":"Estados Unidos","Vietnam":"Vietnã"},"bn":{"Central America":"মধ্য আমেরিকা","Caribbean":"ক্যারিবীয় অঞ্চল","Available now":"এখন উপলব্ধ","Choose a region":"অঞ্চল বেছে নিন","All placed objects":"সব স্থাপিত বস্তু","Assemble a collectible in Inventory to bring it here.":"এখানে আনতে সংগ্রহশালায় একটি বস্তু জোড়া লাগান।","Reassemble all 50 states. Three difficulty levels, hints and a timer.":"সব ৫০টি রাজ্য জোড়া লাগান। তিনটি কঠিনতার স্তর, ইঙ্গিত ও টাইমার।","Reassemble all 34 provinces and cities.":"সব ৩৪টি প্রদেশ ও শহর জোড়া লাগান।","Play / resume USA puzzle →":"যুক্তরাষ্ট্রের ধাঁধা খেলুন / চালিয়ে যান →","Play Vietnam puzzle →":"ভিয়েতনামের ধাঁধা খেলুন →","Best times":"সেরা সময়","Current progress":"বর্তমান অগ্রগতি","easy":"সহজ","medium":"মাঝারি","hard":"কঠিন","states":"রাজ্য","coins":"মুদ্রা","objects":"বস্তু","maps completed":"সম্পূর্ণ মানচিত্র","Works offline":"অফলাইনে চলে","North America":"উত্তর আমেরিকা","Asia":"এশিয়া","United States":"যুক্তরাষ্ট্র","Vietnam":"ভিয়েতনাম"},"ru":{"Central America":"Центральная Америка","Caribbean":"Карибский регион","Available now":"Доступно сейчас","Choose a region":"Выбрать регион","All placed objects":"Все размещённые предметы","Assemble a collectible in Inventory to bring it here.":"Соберите предмет в инвентаре, чтобы разместить его здесь.","Reassemble all 50 states. Three difficulty levels, hints and a timer.":"Соберите все 50 штатов. Три уровня сложности, подсказки и таймер.","Reassemble all 34 provinces and cities.":"Соберите все 34 провинции и города.","Play / resume USA puzzle →":"Играть / продолжить пазл США →","Play Vietnam puzzle →":"Играть в пазл Вьетнама →","Best times":"Лучшее время","Current progress":"Текущий прогресс","easy":"легко","medium":"средне","hard":"сложно","states":"штатов","coins":"монеты","objects":"предметы","maps completed":"карты завершены","Works offline":"Работает офлайн","North America":"Северная Америка","Asia":"Азия","United States":"США","Vietnam":"Вьетнам"},"ja":{"Central America":"中央アメリカ","Caribbean":"カリブ海地域","Available now":"プレイ可能","Choose a region":"地域を選択","All placed objects":"配置済みの全アイテム","Assemble a collectible in Inventory to bring it here.":"インベントリでアイテムを組み立ててここに配置しましょう。","Reassemble all 50 states. Three difficulty levels, hints and a timer.":"全50州を組み立てます。3段階の難易度、ヒント、タイマー付き。","Reassemble all 34 provinces and cities.":"全34省・市を組み立てます。","Play / resume USA puzzle →":"米国パズルを開始・再開 →","Play Vietnam puzzle →":"ベトナムパズルを開始 →","Best times":"ベストタイム","Current progress":"現在の進捗","easy":"簡単","medium":"普通","hard":"難しい","states":"州","coins":"コイン","objects":"アイテム","maps completed":"完成した地図","Works offline":"オフライン対応","North America":"北アメリカ","Asia":"アジア","United States":"アメリカ合衆国","Vietnam":"ベトナム"},"id":{"Central America":"Amerika Tengah","Caribbean":"Karibia","Available now":"Tersedia sekarang","Choose a region":"Pilih wilayah","All placed objects":"Semua objek yang ditempatkan","Assemble a collectible in Inventory to bring it here.":"Rakit koleksi di inventaris untuk membawanya ke sini.","Reassemble all 50 states. Three difficulty levels, hints and a timer.":"Susun kembali 50 negara bagian. Tiga tingkat kesulitan, petunjuk dan timer.","Reassemble all 34 provinces and cities.":"Susun kembali 34 provinsi dan kota.","Play / resume USA puzzle →":"Mainkan / lanjutkan puzzle AS →","Play Vietnam puzzle →":"Mainkan puzzle Vietnam →","Best times":"Waktu terbaik","Current progress":"Progres saat ini","easy":"mudah","medium":"sedang","hard":"sulit","states":"negara bagian","coins":"koin","objects":"objek","maps completed":"peta selesai","Works offline":"Berfungsi offline","North America":"Amerika Utara","Asia":"Asia","United States":"Amerika Serikat","Vietnam":"Vietnam"}}))Object.assign(dictionaries[code],entries)
+ const extraLocales=typeof STORMBORN_EXTRA_LOCALES==='undefined'?{}:STORMBORN_EXTRA_LOCALES
+ const recoveryLocales=typeof STORMBORN_RECOVERY_LOCALES==='undefined'?{}:STORMBORN_RECOVERY_LOCALES
+ for(const [code,{strings}] of Object.entries(extraLocales))dictionaries[code]=strings
  const languageNames={"en":"English","vi":"Tiếng Việt","es":"Español","zh":"简体中文","hi":"हिन्दी","ar":"العربية","fr":"Français","pt":"Português","bn":"বাংলা","ru":"Русский","ja":"日本語","id":"Bahasa Indonesia"}
- let language='en'
- try{language=localStorage.getItem(languageKey)||((navigator.language||'en').toLowerCase().split('-')[0])}catch{}
- if(!Object.hasOwn(languageNames,language))language='en'
+ for(const [code,{name}] of Object.entries(extraLocales))languageNames[code]=name
+ const resolveLanguage=value=>{
+  const code=(value||'').toLowerCase().split('-')[0]
+  const normalized=({tl:'fil',iw:'he'})[code]||code
+  return Object.hasOwn(languageNames,normalized)?normalized:null
+ }
+ let language=resolveLanguage(navigator.language)||'en'
+ try{language=resolveLanguage(localStorage.getItem(languageKey))||language}catch{}
  const languageSelect=document.createElement('select')
  languageSelect.id='swLanguage'
  languageSelect.setAttribute('aria-label','Interface language / Ngôn ngữ')
- for(const [code,name] of Object.entries(languageNames))languageSelect.append(new Option('🌐 '+name,code))
+ for(const [code,name] of Object.entries(languageNames)){
+  const opt=new Option('🌐 '+name,code);opt.lang=code;opt.dir=['ar','fa','he'].includes(code)?'rtl':'ltr';languageSelect.append(opt)
+ }
  languageSelect.value=language
  languageSelect.style.cssText='margin-inline-start:auto;max-width:100%;font-size:14px;min-height:40px'
- const header=document.querySelector('main header')||document.querySelector('header')
- if(header)header.append(languageSelect)
+ const homeHeader=document.querySelector('#landing header')
+ const puzzleHeader=document.querySelector('#gameScreen header')
+ const dockLanguage=()=>{
+  const header=document.querySelector('#restoreToolbar')||(gameScreen.hidden?homeHeader:puzzleHeader)
+  if(header&&languageSelect.parentNode!==header)header.append(languageSelect)
+ }
+ dockLanguage()
+ new MutationObserver(dockLanguage).observe(gameScreen,{attributes:true,attributeFilter:['hidden']})
+ new MutationObserver(dockLanguage).observe(document.body,{childList:true})
  const regionNames=new Map()
  try{
   const english=new Intl.DisplayNames(['en'],{type:'region',fallback:'none'})
@@ -331,7 +348,7 @@
    const code=String.fromCharCode(a,b),name=english.of(code)
    if(name)regionNames.set(name,code)
   }
-  regionNames.set('Việt Nam','VN')
+  for(const [alias,code] of Object.entries({'Việt Nam':'VN','Vietnam':'VN','South Korea':'KR','North Korea':'KP','Czech Republic':'CZ','Ivory Coast':'CI','Côte d’Ivoire':'CI','East Timor':'TL','United States of America':'US'}))regionNames.set(alias,code)
  }catch{}
  const gameLabels={
  vi:'Chơi ghép hình →|vùng|quốc gia|thời gian|lần sai|Gợi ý|Phóng to gợi ý|Phóng to mảnh ghép|← Thư viện ghép hình|Chọn mảnh ghép quốc gia|Quay lại một quốc gia...|Các quốc gia của bạn|Tự động phóng to (Dễ)|Đã đặt tất cả quốc gia đã mở khóa. Hoàn thành một câu đố quốc gia khác để thêm vào đây.',
@@ -575,6 +592,7 @@
  // Follow-up: save transfer notices and native country aliases.
  Object.assign(dictionaries.ar,{"Uncommon":"غير شائع","Shuffled pieces":"قطع مختلطة","Could not check the connection. Your save is unchanged.":"تعذر التحقق من الاتصال. لم تتغير بياناتك المحفوظة.","Transfer ready. Tap Open installed Stormborn Worlds app to review and restore your progress.":"النقل جاهز. اضغط على فتح تطبيق Stormborn Worlds المثبّت لمراجعة تقدمك واستعادته.","On the website with your existing progress, tap Transfer my progress to Android, then Open installed Stormborn Worlds app.":"على الموقع الذي يحتوي على تقدمك المحفوظ، اضغط على نقل تقدمي إلى أندرويد، ثم فتح تطبيق Stormborn Worlds المثبّت.","Online sync unavailable: this app is not running at its expected address. Local play is still available.":"المزامنة عبر الإنترنت غير متاحة: لا يعمل التطبيق من عنوانه المتوقع. لا يزال اللعب على الجهاز متاحًا.","Backup copied.":"تم نسخ النسخة الاحتياطية.","Use the device Copy command.":"استخدم أمر النسخ على الجهاز.","Canada":"كندا","México":"المكسيك","Mexico":"المكسيك","Greenland · Kalaallit Nunaat":"غرينلاند · كالاليت نونات","Complete! Your object has been saved.":"اكتمل التجميع! تم حفظ العنصر."})
  const interfaceLabels={"en":"Interface language","vi":"Ngôn ngữ giao diện","es":"Idioma de la interfaz","zh":"界面语言","hi":"इंटरफ़ेस की भाषा","ar":"لغة الواجهة","fr":"Langue de l’interface","pt":"Idioma da interface","bn":"ইন্টারফেসের ভাষা","ru":"Язык интерфейса","ja":"表示言語","id":"Bahasa antarmuka"}
+ for(const [code,strings] of Object.entries(recoveryLocales))dictionaries[code]={...strings,...dictionaries[code]}
  const arabicDynamic=function arabicDynamic(clean,dict,regionName) {
  const iso=v=>'\u2066'+v+'\u2069';
  const n='([\\d,.]+(?:\\s*\\/\\s*[\\d,.]+)?)';
@@ -610,7 +628,71 @@
  return quantity(clean);
 }
  const arabicRegion=name=>{try{const code=regionNames.get(name);return code?new Intl.DisplayNames(['ar'],{type:'region',fallback:'none'}).of(code):null}catch{return null}}
- const translateMessage=value=>{const dict=dictionaries[language]||{};return dict[value]||(language==='ar'?arabicDynamic(value,dict,arabicRegion):null)||value}
+ const rtlLanguages=new Set(['ar','fa','he'])
+ const localizedRegion=name=>{
+  const code=regionNames.get(name)
+  if(!code||language==='en')return null
+  try{
+   if(!localizedRegions.has(language))localizedRegions.set(language,new Intl.DisplayNames([language],{type:'region',fallback:'none'}))
+   return localizedRegions.get(language).of(code)
+  }catch{return null}
+ }
+ // Translate shared description templates without translating any user profile,
+ // data IDs, or the proper names interpolated from the cultural catalog.
+ const heritageTemplates=[
+  [/^An interpretive collectible inspired by (.+)\.$/,'An interpretive collectible inspired by {name}.','name'],
+  [/^Explore the regional heritage of (.+)\. Artwork is symbolic, not a site reconstruction\.$/,'Explore the regional heritage of {place}. Artwork is symbolic, not a site reconstruction.','place'],
+  [/^(.+) regional collection$/,'{name} regional collection','name'],
+  [/^(.+) regional heritage$/,'{name} regional heritage','name']
+ ]
+ const heritageCopy=(value,dict)=>{
+  if(Object.hasOwn(dict,value))return dict[value]
+  for(const [pattern,key,placeholder] of heritageTemplates){
+   const match=value.match(pattern)
+   if(match&&Object.hasOwn(dict,key))return dict[key].replace('{'+placeholder+'}',()=>match[1])
+  }
+  for(const key of ['The marker represents one regional connection.','Map data © GeoNames, CC BY 4.0.']){
+   const suffix=' '+key
+   if(value.endsWith(suffix)&&Object.hasOwn(dict,key)){
+    const prefix=value.slice(0,-suffix.length)
+    return (dict[prefix]||prefix)+' '+dict[key]
+   }
+  }
+  const parts=value.split(' · ')
+  if(parts.length>1)return parts.map(part=>heritageCopy(part,dict)).join(' · ')
+  return value
+ }
+ const translateMessage=(value,heritage=false)=>{
+  const dict=dictionaries[language]||{}
+  if(Object.hasOwn(dict,value))return dict[value]
+  if(language==='en')return value
+  if(heritage)return heritageCopy(value,dict)
+  if(language==='ar'){
+   const ar=arabicDynamic(value,dict,arabicRegion)
+   if(ar)return ar
+  }
+  const numberedControl=value.match(/^(Piece|Position) (\d+)$/)
+  if(numberedControl){
+   const [,type,number]=numberedControl
+   const template=dict[type+' {number}']
+   if(template)return template.replace('{number}',()=>rtlLanguages.has(language)?'\u2066'+number+'\u2069':number)
+  }
+  const label=key=>Object.hasOwn(dict,key)?dict[key]:key
+  if(Object.hasOwn(extraLocales,language)){
+   const version=value.match(/^(v[\d.]+) · (.+)$/)
+   if(version&&Object.hasOwn(dict,version[2]))return version[1]+' · '+dict[version[2]]
+   const brand=value.match(/^(STORMBORN · )(.+)$/)
+   if(brand&&Object.hasOwn(dict,brand[2]))return brand[1]+dict[brand[2]]
+   const footer=value.match(/^(Stormborn Games · SGE [\d.]+ · )(.+)$/)
+   if(footer&&Object.hasOwn(dict,footer[2]))return footer[1]+dict[footer[2]]
+   const action=value.match(/^(Play) (.+?) puzzle →$/)
+   if(action&&(Object.hasOwn(dict,action[2])||regionNames.has(action[2])))
+    return label('Play')+' · '+(dict[action[2]]||localizedRegion(action[2])||action[2])
+   const tokens=value.split(' · ')
+   if(tokens.length>1)return tokens.map(part=>translateMessage(part)).join(' · ')
+  }
+  return value
+ }
  window.StormbornTranslate=translateMessage
  const localizedConfirm=value=>window.confirm(translateMessage(value))
  const rtlStyle=document.createElement('style')
@@ -618,47 +700,43 @@
  document.head.append(rtlStyle)
  const originals=new WeakMap()
  const translateNode=node=>{
-  if(node.parentElement?.closest('script,style,#swLanguage,textarea,input,svg,[contenteditable]'))return
+  if(node.parentElement?.closest('script,style,#swLanguage,textarea,input,svg,#swWho,#swList,[contenteditable],[data-no-translate]'))return
   const current=node.nodeValue, previous=originals.get(node)
   const source=previous&&current===previous.rendered?previous.source:current
   const dict=dictionaries[language]||{}
   const clean=source.trim()
-  let translated=dict[clean]
-  if(!translated&&language==='ar')translated=arabicDynamic(clean,dict,arabicRegion)
+  const label=key=>Object.hasOwn(dict,key)?dict[key]:key
+  const message=translateMessage(clean,!!node.parentElement?.closest('[data-heritage-copy]'))
+  let translated=message!==clean?message:null
   if(!translated&&language!=='en'){
    const stats=clean.match(/^(\d+(?:\s*\/\s*\d+)?) (countries and territories placed|pieces owned|assembled|fitted|owned) · (\d+) (objects|missing|owned|fitted|%)$/)
-   if(stats)translated=stats[1]+' '+dict[stats[2]]+' · '+stats[3]+' '+(dict[stats[4]]||stats[4])
+   if(stats)translated=stats[1]+' '+label(stats[2])+' · '+stats[3]+' '+(dict[stats[4]]||stats[4])
    const assembled=clean.match(/^(\d+\s*\/\s*\d+) assembled · (\d+)%$/)
-   if(assembled)translated=assembled[1]+' '+dict.assembled+' · '+assembled[2]+'%'
+   if(assembled)translated=assembled[1]+' '+label('assembled')+' · '+assembled[2]+'%'
    const missing=clean.match(/^Missing pieces · (.*)$/)
-   if(missing)translated=dict['Missing pieces']+' · '+(dict[missing[1]]||missing[1])
+   if(missing)translated=label('Missing pieces')+' · '+(dict[missing[1]]||missing[1])
    const gesture=clean.match(/^(v[\d.]+ · )(Pinch with two fingers; drag with one finger to move\.)$/)
-   if(gesture)translated=gesture[1]+dict[gesture[2]]
+   if(gesture)translated=gesture[1]+label(gesture[2])
    const tray=clean.match(/^(State pieces|Ready to place) \((\d+)\)$/)
-   if(tray)translated=dict[tray[1]]+' ('+tray[2]+')'
+   if(tray)translated=label(tray[1])+' ('+tray[2]+')'
 
    const boxStat=clean.match(/^(\d+) collections · (\d+) puzzles each$/)
-   if(boxStat)translated=boxStat[1]+' '+dict.collections+' · '+boxStat[2]+' '+dict['puzzles each']
+   if(boxStat)translated=boxStat[1]+' '+label('collections')+' · '+boxStat[2]+' '+label('puzzles each')
    const pieces=clean.match(/^(\d+) new pieces · (\d+) missing$/)
-   if(pieces)translated=pieces[1]+' '+dict['new pieces']+' · '+pieces[2]+' '+dict.missing
+   if(pieces)translated=pieces[1]+' '+label('new pieces')+' · '+pieces[2]+' '+label('missing')
    const odds=clean.match(/^Chance per missing piece ([\d.]+)%$/)
-   if(odds)translated=dict['Chance per missing piece']+' '+odds[1]+'%'
+   if(odds)translated=label('Chance per missing piece')+' '+odds[1]+'%'
 
-   const region=regionNames.get(clean)
-   if(region&&node.parentElement?.closest('h1,h2,h3,h4,option,.collections')){
-    try{if(!localizedRegions.has(language))localizedRegions.set(language,new Intl.DisplayNames([language],{type:'region',fallback:'none'}))
-     translated=localizedRegions.get(language).of(region)
-    }catch{}
-   }
+   if(node.parentElement?.closest('h1,h2,h3,h4,option,.collections'))translated=localizedRegion(clean)||translated
    const count=clean.match(/^(\d+(?:\/\d+)?)\s+(regions|countries|misses)$/)
-   if(count)translated=count[1]+' '+dict[count[2]]
+   if(count)translated=count[1]+' '+label(count[2])
 
    const numbered=clean.match(/^(.+?) · (\d+)$/)
    if(numbered&&dict[numbered[1].toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase())])translated=dict[numbered[1].toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase())]+' · '+numbered[2]
    const stat=clean.match(/^(Best times|Current progress) · (.*)$/)
-   if(stat)translated=dict[stat[1]]+' · '+stat[2].replace(/\b(easy|medium|hard|states)\b/g,k=>dict[k]||k)
+   if(stat)translated=label(stat[1])+' · '+stat[2].replace(/\b(easy|medium|hard|states)\b/g,k=>dict[k]||k)
    const quantity=clean.match(/^(◉\s*)?([\d,.]+(?:\s*\/\s*[\d,.]+)?) (coins|objects|maps completed)$/)
-   if(quantity)translated=(quantity[1]||'')+quantity[2]+' '+dict[quantity[3]]
+   if(quantity)translated=(quantity[1]||'')+quantity[2]+' '+label(quantity[3])
   }
   const rendered=translated?source.replace(source.trim(),()=>translated):source
   originals.set(node,{source,rendered})
@@ -669,7 +747,7 @@
   if(root.nodeType!==1)return
   const nodes=deep?[root,...root.querySelectorAll('[aria-label],[title],[placeholder],optgroup[label]')]:[root]
   for(const node of nodes){
-   if(node.closest('#swLanguage,[contenteditable]'))continue
+   if(node.closest('#swLanguage,[contenteditable],[data-no-translate]'))continue
    const saved=attributeOriginals.get(node)||{}
    for(const attr of ['aria-label','title','placeholder','label']){
     if(!node.hasAttribute(attr))continue
@@ -687,7 +765,15 @@
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
   while(walker.nextNode())translateNode(walker.currentNode)
  }
- const applyLanguage=()=>{document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';languageSelect.setAttribute('aria-label',interfaceLabels[language]||interfaceLabels.en);translateTree(document.body)}
+ const originalTitle=document.title
+ const applyLanguage=()=>{
+  document.documentElement.lang=language
+  document.documentElement.dir=rtlLanguages.has(language)?'rtl':'ltr'
+  languageSelect.setAttribute('aria-label',extraLocales[language]?.strings['Interface language']||interfaceLabels[language]||interfaceLabels.en)
+  if(document.getElementById('appRestore'))document.title=translateMessage('Restore your game in the Android app')
+  else if(gameScreen.hidden)document.title=originalTitle.replace('World Puzzles',()=>translateMessage('World Puzzles'))
+  translateTree(document.body)
+ }
  languageSelect.onchange=()=>{language=languageSelect.value;try{localStorage.setItem(languageKey,language)}catch{}applyLanguage()}
  applyLanguage()
  new MutationObserver(records=>{for(const record of records){if(record.type==='characterData')translateNode(record.target);else if(record.type==='attributes')translateAttributes(record.target,false);else for(const node of record.addedNodes)translateTree(node)}}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['aria-label','title','placeholder','label']})

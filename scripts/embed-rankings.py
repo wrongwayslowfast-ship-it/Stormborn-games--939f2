@@ -28,6 +28,17 @@ def compile_game(android=False):
 
     for name in ["style.css", "panel.html", "engine.js", "storage.js", "sync.js", "backup.js", "progress.js", "player-link.js", "panel.js"]:
         content = (root / "rankings" / name).read_text()
+        if name == "panel.js":
+            locales = json.loads((root / "rankings" / "locale-extra.json").read_text())
+            restore = json.loads((root / "rankings" / "locale-recovery.json").read_text())
+            heritage = json.loads((root / "rankings" / "locale-heritage.json").read_text())
+            scoring = json.loads((root / "rankings" / "locale-scoring.json").read_text())
+            accessibility = json.loads((root / "rankings" / "locale-accessibility.json").read_text())
+            for group in (heritage, scoring, accessibility):
+                for code, messages in group.items():
+                    restore.setdefault(code, {}).update(messages)
+            recovery_copy = "const STORMBORN_RECOVERY_LOCALES = " + json.dumps(restore, ensure_ascii=True).replace("<", "\\u003c") + ";\n"
+            content = recovery_copy + "const STORMBORN_EXTRA_LOCALES = " + json.dumps(locales, ensure_ascii=True).replace("<", "\\u003c") + ";\n" + content
         tag = {"css": "style", "js": "script"}.get(name.split(".")[-1])
         if tag:
             content = f"<{tag}>\n{content}</{tag}>"
