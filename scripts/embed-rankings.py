@@ -11,6 +11,13 @@ root = Path(__file__).resolve().parents[1]
 
 def compile_game(android=False):
     s = (root / "index.html").read_text()
+    # Inject the shared mobile hit-area adapter into the existing renderer.
+    anchor = "// One selected target stays finger-sized at any zoom without covering other pieces permanently."
+    marker_fn = "function updateMarker(){\n const id=session.selected;"
+    if s.count(anchor) != 1 or s.count(marker_fn) != 1:
+        raise ValueError("Small-target renderer integration anchors changed")
+    s = s.replace(anchor, (root / "scripts" / "small-targets.js").read_text() + anchor, 1)
+    s = s.replace(marker_fn, "function updateMarker(){\n updateTouchTarget();\n const id=session.selected;", 1)
     for message in warn_new_candidates():
         locations = ", ".join(message["locations"])
         missing = ", ".join(message["not_in_json_packs"])
