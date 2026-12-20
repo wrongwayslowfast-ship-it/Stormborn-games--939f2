@@ -74,7 +74,7 @@ const Backup=(()=>{
   const prompt=recovery
    ? 'Use the save for '+name+' with '+(world?.coins||0).toLocaleString()+' coins and '+Object.keys(world?.placed||{}).length+' placed countries? Your current app progress stays available under Switch to recovery save. This does not merge the two saves.'
    : 'Replace all local profiles, groups, statistics and progress with this backup?'
-  if(!auto&&!confirm(prompt))return false
+  if(!auto&&!confirm(globalThis.StormbornTranslate?.(prompt)??prompt))return false
   const keys=Object.keys(localStorage).filter(k=>allowed(k)||(!cloud&&/^sw\.(cards|cache|rejected)\./.test(k)))
   const old=keys.map(k=>[k,localStorage[k]])
   const previous=recovery?localStorage.getItem(previousKey):null

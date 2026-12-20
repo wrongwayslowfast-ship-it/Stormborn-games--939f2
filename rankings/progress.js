@@ -257,7 +257,7 @@ const ProgressCloud=(()=>{
  async function keepLocal(){
   if(!conflict)return
   const remote=conflict
-  if(!confirm('Continue with the progress on this device? The other progress stays available as a recovery save here.'))return
+  if(!confirm(globalThis.StormbornTranslate?.('Continue with the progress on this device? The other progress stays available as a recovery save here.')??'Continue with the progress on this device? The other progress stays available as a recovery save here.'))return
   Backup.keepRecovery(remote.snapshot)
   const result=await upload(remote,capture())
   if(result.conflict){conflict=result;show('The online save changed again. Both copies are still intact. Review before choosing.');return}
@@ -265,12 +265,12 @@ const ProgressCloud=(()=>{
  }
  function useOnline(){
   if(!conflict)return
-  if(!confirm('Continue with the online progress? The progress on this device will be kept as a recovery save.'))return
+  if(!confirm(globalThis.StormbornTranslate?.('Continue with the online progress? The progress on this device will be kept as a recovery save.')??'Continue with the online progress? The progress on this device will be kept as a recovery save.'))return
   apply(conflict,read(configKey)?.credential,true)
  }
  async function deleteCloud(){
   if(!owns()||busy)throw Error('Try again on the device that created this shared save, after sync finishes.')
-  if(!confirm('Delete the shared online save and disconnect all devices? The local games on each device will stay.'))return
+  if(!confirm(globalThis.StormbornTranslate?.('Delete the shared online save and disconnect all devices? The local games on each device will stay.')??'Delete the shared online save and disconnect all devices? The local games on each device will stay.'))return
   const result=await call('delete')
   if(result?.deleted!==true)throw Error('Could not confirm online deletion. Local progress was not touched.')
   write(autoKey,false)
@@ -280,7 +280,7 @@ const ProgressCloud=(()=>{
  }
  function recover(){
   if(busy)throw Error('Sync is running. Try again in a moment.')
-  if(linked()&&!confirm('Restore the recovery copy on this device and disconnect it from the shared save? The online copy and other devices stay unchanged.'))return false
+  if(linked()&&!confirm(globalThis.StormbornTranslate?.('Restore the recovery copy on this device and disconnect it from the shared save? The online copy and other devices stay unchanged.')??'Restore the recovery copy on this device and disconnect it from the shared save? The online copy and other devices stay unchanged.'))return false
   if(!Backup.switchPrevious(maps,true))return false
   const prior=read(previousLinkKey)
   dropLink()

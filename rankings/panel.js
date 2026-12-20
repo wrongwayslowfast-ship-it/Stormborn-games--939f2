@@ -593,6 +593,8 @@
  Object.assign(dictionaries.ar,{"Uncommon":"غير شائع","Shuffled pieces":"قطع مختلطة","Could not check the connection. Your save is unchanged.":"تعذر التحقق من الاتصال. لم تتغير بياناتك المحفوظة.","Transfer ready. Tap Open installed Stormborn Worlds app to review and restore your progress.":"النقل جاهز. اضغط على فتح تطبيق Stormborn Worlds المثبّت لمراجعة تقدمك واستعادته.","On the website with your existing progress, tap Transfer my progress to Android, then Open installed Stormborn Worlds app.":"على الموقع الذي يحتوي على تقدمك المحفوظ، اضغط على نقل تقدمي إلى أندرويد، ثم فتح تطبيق Stormborn Worlds المثبّت.","Online sync unavailable: this app is not running at its expected address. Local play is still available.":"المزامنة عبر الإنترنت غير متاحة: لا يعمل التطبيق من عنوانه المتوقع. لا يزال اللعب على الجهاز متاحًا.","Backup copied.":"تم نسخ النسخة الاحتياطية.","Use the device Copy command.":"استخدم أمر النسخ على الجهاز.","Canada":"كندا","México":"المكسيك","Mexico":"المكسيك","Greenland · Kalaallit Nunaat":"غرينلاند · كالاليت نونات","Complete! Your object has been saved.":"اكتمل التجميع! تم حفظ العنصر."})
  const interfaceLabels={"en":"Interface language","vi":"Ngôn ngữ giao diện","es":"Idioma de la interfaz","zh":"界面语言","hi":"इंटरफ़ेस की भाषा","ar":"لغة الواجهة","fr":"Langue de l’interface","pt":"Idioma da interface","bn":"ইন্টারফেসের ভাষা","ru":"Язык интерфейса","ja":"表示言語","id":"Bahasa antarmuka"}
  for(const [code,strings] of Object.entries(recoveryLocales))dictionaries[code]={...strings,...dictionaries[code]}
+ const masterLocales=typeof STORMBORN_MASTER_LOCALES==='undefined'?{}:STORMBORN_MASTER_LOCALES
+ for(const [code,strings] of Object.entries(masterLocales))dictionaries[code]={...strings,...dictionaries[code]}
  const arabicDynamic=function arabicDynamic(clean,dict,regionName) {
  const iso=v=>'\u2066'+v+'\u2069';
  const n='([\\d,.]+(?:\\s*\\/\\s*[\\d,.]+)?)';
@@ -647,6 +649,9 @@
  ]
  const heritageCopy=(value,dict)=>{
   if(Object.hasOwn(dict,value))return dict[value]
+  const usInterpretation=value.match(/^A collectible interpretation of (.+) in (.+)\.$/)
+  const usTemplate=dict['A collectible interpretation of {name} in {place}.']
+  if(usInterpretation&&usTemplate)return usTemplate.replace(/\{(name|place)\}/g,(_,key)=>safeSlot(usInterpretation[key==='name'?1:2]))
   for(const [pattern,key,placeholder] of heritageTemplates){
    const match=value.match(pattern)
    if(match&&Object.hasOwn(dict,key))return dict[key].replace('{'+placeholder+'}',()=>match[1])
@@ -662,11 +667,48 @@
   if(parts.length>1)return parts.map(part=>heritageCopy(part,dict)).join(' · ')
   return value
  }
+ // Dynamic phrases are matched only against anchored, known source patterns.
+ // Interpolated values are never treated as HTML or written back to player data.
+ const dynamicMessages=[
+  [/^Finish another geography puzzle for ([\d,.]+) coins\.$/,'Finish another geography puzzle for {coins} coins.',['coins']],
+  [/^Received (.+)$/,'Received {pieces}',['pieces']],
+  [/^(.+) is now part of your world\.$/,'{name} is now part of your world.',['name']],
+  [/^(\d+) draws$/,'{count} draws',['count']],
+  [/^first new, then ([\d.]+)% new$/,'first new, then {percent}% new',['percent']],
+  [/^repeats return ([\d,.]+) coins$/,'repeats return {coins} coins',['coins']],
+  [/^repeat \+([\d,.]+)$/,'repeat +{coins}',['coins']],
+  [/^Permanently place (.+) in (.+)\?$/,'Permanently place {name} in {place}?',['name','place']],
+  [/^Spend ([\d,.]+) coins for (.+?) · (Common|Uncommon|Rare|Epic|Legendary) · (.+?)\? Each missing piece has a ([\d.]+)% chance\.$/,'Spend {coins} coins for {pack} · {rarity} · {contents}? Each missing piece has a {chance}% chance.',['coins','pack','rarity','contents','chance']],
+  [/^That region doesn’t match\. Find (.+) in (.+)\.$/,'That region doesn’t match. Find {place} in {regions}.',['place','regions']],
+  [/^Restored: ([\d,.]+) coins · (\d+) completed maps · (\d+) countries placed\.$/,'Restored: {coins} coins · {maps} completed maps · {countries} countries placed.',['coins','maps','countries']],
+  [/^Use the save for (.+) with ([\d,.]+) coins and (\d+) placed countries\? Your current app progress stays available under Switch to recovery save\. This does not merge the two saves\.$/,'Use the save for {name} with {coins} coins and {countries} placed countries? Your current app progress stays available under Switch to recovery save. This does not merge the two saves.',['name','coins','countries']],
+  [/^Rebuild (.+?), one .+ at a time\.$/,'Rebuild {country}, one piece at a time.',['country']],
+  [/^(.+) Puzzle$/,'{country} Puzzle',['country']],
+  [/^(.+) complete!$/,'{country} complete!',['country']]
+ ]
+ const safeSlot=value=>rtlLanguages.has(language)?'\u2068'+value+'\u2069':value
+ const dynamicCopy=(value,dict)=>{
+  for(const [pattern,key,slots] of dynamicMessages){
+   const template=dict[key], match=template&&value.match(pattern)
+   if(!match)continue
+   const args=Object.fromEntries(slots.map((name,i)=>[name,match[i+1]]))
+   for(const key of ['contents','rarity'])if(Object.hasOwn(args,key))args[key]=translateMessage(args[key])
+   if(args.country){const name=args.country==='the USA'?'United States':args.country==='México'?'Mexico':args.country;args.country=dict[name]||localizedRegion(name)||name}
+   if(args.pack)args.pack=dict[args.pack]||localizedRegion(args.pack)||translateMessage(args.pack)
+   if(args.pieces)args.pieces=args.pieces.split(' · ').map(part=>/^repeat \+\d+$/.test(part)?translateMessage(part):part).join(' · ')
+   return template.replace(/\{([a-zA-Z]+)\}/g,(_,key)=>safeSlot(args[key]))
+  }
+  return null
+ }
  const translateMessage=(value,heritage=false)=>{
   const dict=dictionaries[language]||{}
   if(Object.hasOwn(dict,value))return dict[value]
   if(language==='en')return value
   if(heritage)return heritageCopy(value,dict)
+  const invite=value.match(/^Current invite code · ([a-f0-9]{24})$/)
+  if(invite&&Object.hasOwn(dict,'Current invite code'))return dict['Current invite code']+' · '+safeSlot(invite[1])
+  const dynamic=dynamicCopy(value,dict)
+  if(dynamic!==null)return dynamic
   if(language==='ar'){
    const ar=arabicDynamic(value,dict,arabicRegion)
    if(ar)return ar
@@ -688,9 +730,9 @@
    const action=value.match(/^(Play) (.+?) puzzle →$/)
    if(action&&(Object.hasOwn(dict,action[2])||regionNames.has(action[2])))
     return label('Play')+' · '+(dict[action[2]]||localizedRegion(action[2])||action[2])
-   const tokens=value.split(' · ')
-   if(tokens.length>1)return tokens.map(part=>translateMessage(part)).join(' · ')
   }
+  const tokens=value.split(' · ')
+  if(tokens.length>1)return tokens.map(part=>translateMessage(part)).join(' · ')
   return value
  }
  window.StormbornTranslate=translateMessage
@@ -743,13 +785,15 @@
   if(current!==rendered)node.nodeValue=rendered
  }
  const attributeOriginals=new WeakMap()
+ const localizedAttributes=['aria-label','aria-description','aria-valuetext','title','placeholder','alt','label']
+ const localizedSelectors=localizedAttributes.map(key=>key==='label'?'optgroup[label]':'['+key+']').join(',')
  const translateAttributes=(root,deep=true)=>{
   if(root.nodeType!==1)return
-  const nodes=deep?[root,...root.querySelectorAll('[aria-label],[title],[placeholder],optgroup[label]')]:[root]
+  const nodes=deep?[root,...root.querySelectorAll(localizedSelectors)]:[root]
   for(const node of nodes){
    if(node.closest('#swLanguage,[contenteditable],[data-no-translate]'))continue
    const saved=attributeOriginals.get(node)||{}
-   for(const attr of ['aria-label','title','placeholder','label']){
+   for(const attr of localizedAttributes){
     if(!node.hasAttribute(attr))continue
     const current=node.getAttribute(attr),prior=saved[attr],source=prior&&current===prior.rendered?prior.source:current
     const rendered=translateMessage(source)
@@ -776,7 +820,7 @@
  }
  languageSelect.onchange=()=>{language=languageSelect.value;try{localStorage.setItem(languageKey,language)}catch{}applyLanguage()}
  applyLanguage()
- new MutationObserver(records=>{for(const record of records){if(record.type==='characterData')translateNode(record.target);else if(record.type==='attributes')translateAttributes(record.target,false);else for(const node of record.addedNodes)translateTree(node)}}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['aria-label','title','placeholder','label']})
+ new MutationObserver(records=>{for(const record of records){if(record.type==='characterData')translateNode(record.target);else if(record.type==='attributes')translateAttributes(record.target,false);else for(const node of record.addedNodes)translateTree(node)}}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:localizedAttributes})
  const nativeAndroid=ProgressCloud.android
  const requestedGame=params.get('game')
  const resumable=id=>typeof id==='string'&&(id==='world'?World.totals().earned.length>0:!!SGE.get(id))

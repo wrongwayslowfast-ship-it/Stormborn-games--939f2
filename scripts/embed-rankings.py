@@ -2,13 +2,21 @@
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
+from worlds_i18n import load_master, warn_new_candidates
 
 root = Path(__file__).resolve().parents[1]
 
 
 def compile_game(android=False):
     s = (root / "index.html").read_text()
+    for message in warn_new_candidates():
+        locations = ", ".join(message["locations"])
+        missing = ", ".join(message["not_in_json_packs"])
+        print(f"Worlds localization: review new source {message['source']!r} ({locations}); "
+              f"no JSON entry for {missing}. Translate it or document the intentional source fallback.",
+              file=sys.stderr)
 
     def inject(name, family, value):
         nonlocal s
@@ -37,8 +45,10 @@ def compile_game(android=False):
             for group in (heritage, scoring, accessibility):
                 for code, messages in group.items():
                     restore.setdefault(code, {}).update(messages)
+            master, _ = load_master(root / "rankings")
+            master_copy = "const STORMBORN_MASTER_LOCALES = " + json.dumps(master, ensure_ascii=True).replace("<", "\\u003c") + ";\n"
             recovery_copy = "const STORMBORN_RECOVERY_LOCALES = " + json.dumps(restore, ensure_ascii=True).replace("<", "\\u003c") + ";\n"
-            content = recovery_copy + "const STORMBORN_EXTRA_LOCALES = " + json.dumps(locales, ensure_ascii=True).replace("<", "\\u003c") + ";\n" + content
+            content = master_copy + recovery_copy + "const STORMBORN_EXTRA_LOCALES = " + json.dumps(locales, ensure_ascii=True).replace("<", "\\u003c") + ";\n" + content
         tag = {"css": "style", "js": "script"}.get(name.split(".")[-1])
         if tag:
             content = f"<{tag}>\n{content}</{tag}>"

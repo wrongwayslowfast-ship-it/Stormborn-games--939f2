@@ -1,0 +1,186 @@
+{
+  "es": {
+    "Rebuild {country}, one piece at a time.": "Reconstruye {country}, pieza por pieza.",
+    "Choose a state piece": "Elige una pieza de estado",
+    "Country pieces": "Piezas de países",
+    "Region pieces": "Piezas de regiones",
+    "Zoom region": "Acercar región",
+    "Simplified boundaries · Not for navigation": "Límites simplificados · No apto para navegación"
+  },
+  "fr": {
+    "Rebuild {country}, one piece at a time.": "Reconstituez {country}, une pièce à la fois.",
+    "Choose a state piece": "Choisir une pièce d’État",
+    "Country pieces": "Pièces de pays",
+    "Region pieces": "Pièces de régions",
+    "Zoom region": "Zoomer sur la région",
+    "Simplified boundaries · Not for navigation": "Frontières simplifiées · Ne pas utiliser pour la navigation"
+  },
+  "de": {
+    "Rebuild {country}, one piece at a time.": "Setze {country} Stück für Stück zusammen.",
+    "Choose a state piece": "Ein Bundesstaat-Puzzleteil wählen",
+    "Country pieces": "Länderteile",
+    "Region pieces": "Regionsteile",
+    "Zoom region": "Region vergrößern",
+    "Simplified boundaries · Not for navigation": "Vereinfachte Grenzen · Nicht zur Navigation geeignet"
+  },
+  "it": {
+    "Rebuild {country}, one piece at a time.": "Ricostruisci {country}, un pezzo alla volta.",
+    "Choose a state piece": "Scegli il pezzo di uno stato",
+    "Country pieces": "Pezzi dei paesi",
+    "Region pieces": "Pezzi delle regioni",
+    "Zoom region": "Ingrandisci regione",
+    "Simplified boundaries · Not for navigation": "Confini semplificati · Non usare per la navigazione"
+  },
+  "pt": {
+    "Rebuild {country}, one piece at a time.": "Reconstrua {country}, uma peça de cada vez.",
+    "Choose a state piece": "Escolha uma peça de estado",
+    "Country pieces": "Peças de países",
+    "Region pieces": "Peças de regiões",
+    "Zoom region": "Ampliar região",
+    "Simplified boundaries · Not for navigation": "Limites simplificados · Não use para navegação"
+  },
+  "nl": {
+    "Rebuild {country}, one piece at a time.": "Zet {country} stukje voor stukje in elkaar.",
+    "Choose a state piece": "Kies een deelstaatelement",
+    "Country pieces": "Landstukken",
+    "Region pieces": "Regiostukken",
+    "Zoom region": "Inzoomen op regio",
+    "Simplified boundaries · Not for navigation": "Vereenvoudigde grenzen · Niet voor navigatie"
+  },
+  "pl": {
+    "Rebuild {country}, one piece at a time.": "Odtwórz {country}, element po elemencie.",
+    "Choose a state piece": "Wybierz element przedstawiający stan",
+    "Country pieces": "Elementy z krajami",
+    "Region pieces": "Elementy z regionami",
+    "Zoom region": "Przybliż region",
+    "Simplified boundaries · Not for navigation": "Uproszczone granice · Nie do nawigacji"
+  },
+  "tr": {
+    "Rebuild {country}, one piece at a time.": "{country} yapbozunu parça parça tamamlayın.",
+    "Choose a state piece": "Bir eyalet parçası seçin",
+    "Country pieces": "Ülke parçaları",
+    "Region pieces": "Bölge parçaları",
+    "Zoom region": "Bölgeyi yakınlaştır",
+    "Simplified boundaries · Not for navigation": "Basitleştirilmiş sınırlar · Navigasyon için değildir"
+  },
+  "ru": {
+    "Rebuild {country}, one piece at a time.": "Соберите карту «{country}» по частям.",
+    "Choose a state piece": "Выберите деталь со штатом",
+    "Country pieces": "Детали со странами",
+    "Region pieces": "Детали с регионами",
+    "Zoom region": "Приблизить регион",
+    "Simplified boundaries · Not for navigation": "Упрощённые границы · Не для навигации"
+  },
+  "uk": {
+    "Rebuild {country}, one piece at a time.": "Складіть карту «{country}» частина за частиною.",
+    "Choose a state piece": "Оберіть деталь зі штатом",
+    "Country pieces": "Деталі з країнами",
+    "Region pieces": "Деталі з регіонами",
+    "Zoom region": "Збільшити регіон",
+    "Simplified boundaries · Not for navigation": "Спрощені кордони · Не для навігації"
+  },
+  "vi": {
+    "Rebuild {country}, one piece at a time.": "Ghép {country} từng mảnh một.",
+    "Choose a state piece": "Chọn một mảnh tiểu bang",
+    "Country pieces": "Mảnh ghép quốc gia",
+    "Region pieces": "Mảnh ghép vùng",
+    "Zoom region": "Phóng to vùng",
+    "Simplified boundaries · Not for navigation": "Ranh giới giản lược · Không dùng để điều hướng"
+  },
+  "ar": {
+    "Rebuild {country}, one piece at a time.": "أعِد تركيب خريطة {country} قطعةً تلو الأخرى.",
+    "Choose a state piece": "اختر قطعة ولاية",
+    "Country pieces": "قطع الدول",
+    "Region pieces": "قطع المناطق",
+    "Zoom region": "كبّر المنطقة",
+    "Simplified boundaries · Not for navigation": "حدود مبسّطة · غير صالحة للملاحة"
+  },
+  "hi": {
+    "Rebuild {country}, one piece at a time.": "{country} का नक्शा एक-एक टुकड़ा जोड़कर बनाएँ।",
+    "Choose a state piece": "राज्य वाला टुकड़ा चुनें",
+    "Country pieces": "देशों वाले टुकड़े",
+    "Region pieces": "क्षेत्रों वाले टुकड़े",
+    "Zoom region": "क्षेत्र बड़ा करके देखें",
+    "Simplified boundaries · Not for navigation": "सरलीकृत सीमाएँ · नेविगेशन के लिए नहीं"
+  },
+  "bn": {
+    "Rebuild {country}, one piece at a time.": "একটি করে টুকরো জুড়ে {country}-এর মানচিত্র তৈরি করুন।",
+    "Choose a state piece": "একটি অঙ্গরাজ্যের টুকরো বাছুন",
+    "Country pieces": "দেশের টুকরো",
+    "Region pieces": "অঞ্চলের টুকরো",
+    "Zoom region": "অঞ্চল বড় করে দেখুন",
+    "Simplified boundaries · Not for navigation": "সরলীকৃত সীমানা · পথনির্দেশের জন্য নয়"
+  },
+  "fa": {
+    "Rebuild {country}, one piece at a time.": "نقشهٔ {country} را قطعه‌به‌قطعه بازسازی کنید.",
+    "Choose a state piece": "قطعهٔ یک ایالت را انتخاب کنید",
+    "Country pieces": "قطعه‌های کشورها",
+    "Region pieces": "قطعه‌های منطقه‌ها",
+    "Zoom region": "بزرگ‌نمایی منطقه",
+    "Simplified boundaries · Not for navigation": "مرزهای ساده‌شده · قابل استفاده برای ناوبری نیست"
+  },
+  "he": {
+    "Rebuild {country}, one piece at a time.": "הרכיבו מחדש את המפה של {country}, חלק אחר חלק.",
+    "Choose a state piece": "בחרו חלק של מדינה",
+    "Country pieces": "חלקים של ארצות",
+    "Region pieces": "חלקים של אזורים",
+    "Zoom region": "התקרבות לאזור",
+    "Simplified boundaries · Not for navigation": "גבולות מפושטים · לא לשימוש בניווט"
+  },
+  "zh": {
+    "Rebuild {country}, one piece at a time.": "一块一块拼出{country}的地图。",
+    "Choose a state piece": "选择一块州拼图",
+    "Country pieces": "国家拼图块",
+    "Region pieces": "地区拼图块",
+    "Zoom region": "放大地区",
+    "Simplified boundaries · Not for navigation": "边界已简化 · 不可用于导航"
+  },
+  "ja": {
+    "Rebuild {country}, one piece at a time.": "ピースを一つずつ合わせて、{country}の地図を完成させましょう。",
+    "Choose a state piece": "州のピースを選ぶ",
+    "Country pieces": "国のピース",
+    "Region pieces": "地域のピース",
+    "Zoom region": "地域を拡大",
+    "Simplified boundaries · Not for navigation": "簡略化した境界 · ナビゲーションには使用できません"
+  },
+  "ko": {
+    "Rebuild {country}, one piece at a time.": "조각을 하나씩 맞춰 {country} 지도를 완성하세요.",
+    "Choose a state piece": "주 조각 선택",
+    "Country pieces": "국가 조각",
+    "Region pieces": "지역 조각",
+    "Zoom region": "지역 확대",
+    "Simplified boundaries · Not for navigation": "단순화된 경계 · 길 찾기용 아님"
+  },
+  "th": {
+    "Rebuild {country}, one piece at a time.": "ต่อแผนที่ {country} ทีละชิ้น",
+    "Choose a state piece": "เลือกชิ้นส่วนของรัฐ",
+    "Country pieces": "ชิ้นส่วนประเทศ",
+    "Region pieces": "ชิ้นส่วนภูมิภาค",
+    "Zoom region": "ขยายภูมิภาค",
+    "Simplified boundaries · Not for navigation": "เส้นเขตแดนแบบย่อ · ห้ามใช้ในการนำทาง"
+  },
+  "id": {
+    "Rebuild {country}, one piece at a time.": "Susun kembali peta {country}, satu keping demi satu.",
+    "Choose a state piece": "Pilih keping negara bagian",
+    "Country pieces": "Keping negara",
+    "Region pieces": "Keping wilayah",
+    "Zoom region": "Perbesar wilayah",
+    "Simplified boundaries · Not for navigation": "Batas disederhanakan · Bukan untuk navigasi"
+  },
+  "fil": {
+    "Rebuild {country}, one piece at a time.": "Buuin muli ang mapa ng {country}, paisa-isang piraso.",
+    "Choose a state piece": "Pumili ng piraso ng isang estado",
+    "Country pieces": "Mga piraso ng bansa",
+    "Region pieces": "Mga piraso ng rehiyon",
+    "Zoom region": "I-zoom ang rehiyon",
+    "Simplified boundaries · Not for navigation": "Pinasimpleng mga hangganan · Hindi para sa nabigasyon"
+  },
+  "sw": {
+    "Rebuild {country}, one piece at a time.": "Unda tena ramani ya {country}, kipande kimoja baada ya kingine.",
+    "Choose a state piece": "Chagua kipande cha jimbo",
+    "Country pieces": "Vipande vya nchi",
+    "Region pieces": "Vipande vya maeneo",
+    "Zoom region": "Kuza eneo",
+    "Simplified boundaries · Not for navigation": "Mipaka iliyorahisishwa · Haitumiki kwa urambazaji"
+  }
+}

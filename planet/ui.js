@@ -188,7 +188,7 @@
    }).join('')+'</div>':'<p>No pieces in this tier yet. Open a box or select another rarity.</p>'))
  }
  function story(item){
-  return '<h3>'+item.name+'</h3><small>'+item.place+' · '+Economy.categories[item.category-1]+'</small><p data-heritage-copy>'+item.description+'</p><p data-heritage-copy>'+item.context+'</p><p data-heritage-copy>'+item.cultures.join(' · ')+'</p><p data-heritage-copy>Original illustration · '+item.type+'</p>'+
+  return '<h3 data-no-translate>'+item.name+'</h3><small data-heritage-copy>'+item.place+' · '+Economy.categories[item.category-1]+'</small><p data-heritage-copy>'+item.description+'</p><p data-heritage-copy>'+item.context+'</p><p data-heritage-copy>'+item.cultures.join(' · ')+'</p><p data-heritage-copy>Original illustration · '+item.type+'</p>'+
     item.sources.map(url=>'<a href="'+url+'" rel="noopener noreferrer" target="_blank">Source · Heritage reference ↗</a>').join('')
  }
  function puzzle(item,scroll=true){

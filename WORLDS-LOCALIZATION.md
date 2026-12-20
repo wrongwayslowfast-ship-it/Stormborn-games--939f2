@@ -1,0 +1,10 @@
+# Worlds website language packs
+
+The selected interface language is saved under the existing `stormborn.interface.language` preference. Language switching does not write player saves. The website packages the translations with the game, and does not send descriptions, usernames, or save details to a translation service.
+
+- `rankings/locale-master-*.json`: shared messages present in every non-English locale. Keep the English source unchanged; preserve every exact `{placeholder}` in a translated template. Names, card IDs, links, licenses and amounts are retained.
+- `rankings/translation-inventory.json`: the exact complete set of checked-in master keys. The build rejects a missing locale, missing source, blank value, conflicting duplicate, or changed placeholder. Include additions in this inventory so a key accidentally removed from every locale still fails validation.
+- `rankings/locale-tailored-*.json`: deliberately locale-specific cultural material. This is not 24-language coverage.
+- `python3 scripts/worlds_i18n.py --inventory`: machine-readable source candidates and JSON-pack gaps by file. Candidates include some proper names or computed labels that use existing inline dictionaries or browser geographic data, so this is an inventory to review, not a verified full-translation percentage. The cultural datasets have separate authored descriptions, map terms and field notes which require content review.
+- The website build validates the managed packs and compares source candidates with `rankings/translation-source-baseline.json`. New candidates missing a JSON translation emit a warning with the source and file(s). Review the text and add it to a master pack or document why it is an intentional fallback before updating the baseline. Existing known candidates still appear in the inventory above. Use the existing Netlify build command. For isolated Chromium verification, run `rankings/locale-master-browser-test.cjs`, `rankings/locale-recovery-test.cjs` and `rankings/locale-web-test.cjs` with Playwright installed and `CHROMIUM_BINARY` set. No real player saves or live sync requests are needed.
+
