@@ -572,6 +572,8 @@
  "Meet at the South Pole by joining eight longitude sectors. These are puzzle divisions with no political meaning.": "التقِ عند القطب الجنوبي بتجميع ثمانية قطاعات طولية. هذه تقسيمات للغز لا تحمل أي دلالة سياسية."
 })
  Object.assign(dictionaries.ar,{"SETTINGS":"الإعدادات","PUZZLE INVENTORY":"مخزون الألغاز","MY WORLD":"عالمي","COMMON":"شائع","UNCOMMON":"غير مألوف","RARE":"نادر","EPIC":"ملحمي","LEGENDARY":"أسطوري"})
+ // Follow-up: save transfer notices and native country aliases.
+ Object.assign(dictionaries.ar,{"Uncommon":"غير شائع","Shuffled pieces":"قطع مختلطة","Could not check the connection. Your save is unchanged.":"تعذر التحقق من الاتصال. لم تتغير بياناتك المحفوظة.","Transfer ready. Tap Open installed Stormborn Worlds app to review and restore your progress.":"النقل جاهز. اضغط على فتح تطبيق Stormborn Worlds المثبّت لمراجعة تقدمك واستعادته.","On the website with your existing progress, tap Transfer my progress to Android, then Open installed Stormborn Worlds app.":"على الموقع الذي يحتوي على تقدمك المحفوظ، اضغط على نقل تقدمي إلى أندرويد، ثم فتح تطبيق Stormborn Worlds المثبّت.","Online sync unavailable: this app is not running at its expected address. Local play is still available.":"المزامنة عبر الإنترنت غير متاحة: لا يعمل التطبيق من عنوانه المتوقع. لا يزال اللعب على الجهاز متاحًا.","Backup copied.":"تم نسخ النسخة الاحتياطية.","Use the device Copy command.":"استخدم أمر النسخ على الجهاز.","Canada":"كندا","México":"المكسيك","Mexico":"المكسيك","Greenland · Kalaallit Nunaat":"غرينلاند · كالاليت نونات","Complete! Your object has been saved.":"اكتمل التجميع! تم حفظ العنصر."})
  const interfaceLabels={"en":"Interface language","vi":"Ngôn ngữ giao diện","es":"Idioma de la interfaz","zh":"界面语言","hi":"इंटरफ़ेस की भाषा","ar":"لغة الواجهة","fr":"Langue de l’interface","pt":"Idioma da interface","bn":"ইন্টারফেসের ভাষা","ru":"Язык интерфейса","ja":"表示言語","id":"Bahasa antarmuka"}
  const arabicDynamic=function arabicDynamic(clean,dict,regionName) {
  const iso=v=>'\u2066'+v+'\u2069';
@@ -582,6 +584,10 @@
  m=clean.match(/^Chance per missing piece ([\d.]+)%$/);if(m)return dict['Chance per missing piece']+': '+iso(m[1]+'%');
  m=clean.match(/^(Continue|Play) (.+?)(?: puzzle →)?$/);if(m){const name=dict[m[2]]||regionName(m[2]);if(name)return (m[1]==='Continue'?'متابعة ':'العب لغز ')+name+(m[1]==='Play'?' ←':'');}
  m=clean.match(/^One-time code: (\S+)(?:\. Keep it private\. Use it promptly in the other device’s Shared game save section\.)?$/);if(m)return 'رمز الربط لمرة واحدة: '+iso(m[1])+(clean.includes('Keep it private')?' · احتفظ به سرًا واستخدمه سريعًا في قسم بيانات الحفظ المشتركة على الجهاز الآخر.':'');
+ m=clean.match(/^Restored: ([\d,.]+) coins · (\d+) completed maps · (\d+) countries placed\.$/);
+ if(m)return 'تمت الاستعادة: العملات: '+iso(m[1])+' · الخرائط المكتملة: '+iso(m[2])+' · الدول المثبّتة: '+iso(m[3]);
+ m=clean.match(/^Open (https?:\/\/\S+) in your browser\. Your local save is unchanged\.$/);
+ if(m)return 'افتح '+iso(m[1])+' في متصفحك. لم تتغير بياناتك المحفوظة على الجهاز.';
  m=clean.match(/^Current invite code · (.+)$/);if(m)return 'رمز الدعوة الحالي: '+iso(m[1]);
  m=clean.match(/^Finish another geography puzzle for ([\d,.]+) coins\.$/);if(m)return 'أكمل لغزًا جغرافيًا آخر للحصول على '+iso(m[1])+' عملة.';
  m=clean.match(/^Permanently place (.+) in (.+)\?$/);if(m)return 'هل تريد تثبيت «'+m[1]+'» نهائيًا في «'+m[2]+'»؟';
@@ -595,7 +601,7 @@
  m=clean.match(/^Send future results and your profile to (.+) for (.+)\?$/);if(m)return 'هل تريد إرسال نتائجك المستقبلية وملفك الشخصي إلى '+iso(m[1])+' للمشاركة في '+(dict[m[2]]||m[2])+'؟';
  m=clean.match(/^(\d+) of (\d+) regions decorated$/);if(m)return 'المناطق المزيّنة: '+iso(m[1]+' / '+m[2]);
  m=clean.match(/^(\d+(?:\.\d+)?)s$/);if(m)return iso(m[1])+' ث';
- m=clean.match(/^Chance per missing piece ([\d.]+)%$/);if(m)return dict['Chance per missing piece']+': '+iso(m[1]+'%');
+
  if(clean.includes(' · ')){
   const parts=clean.split(' · ');
   const rendered=parts.map(v=>quantity(v)||dict[v]||regionName(v)||(/^[\d,.]+(?:\/[\d,.]+)?%?$/.test(v)||/^v\d+\.\d+\.\d+$/.test(v)?iso(v):null)||arabicDynamic(v,dict,regionName)||v);
