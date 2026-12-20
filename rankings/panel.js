@@ -313,6 +313,14 @@
   text('Resume','Continue '+(resume==='world'?'World Builder':SGE.get(resume).title))
   click('Resume',()=>{location.href='?game='+encodeURIComponent(resume)})
  }
+ const quickSave=document.createElement('button')
+ quickSave.type='button'
+ quickSave.id='swQuickSave'
+ quickSave.textContent='Save & Sync'
+ const quickHelp=document.createElement('p')
+ quickHelp.textContent='Progress saves automatically on this device. When online, tap Save & Sync on each linked device to share your latest progress.'
+ el('SaveBadge').before(quickSave,quickHelp)
+ el('SaveBadge').hidden=false
  let pairingCode=''
  const setupCloud=()=>{
   const linked=ProgressCloud.linked()
@@ -347,6 +355,12 @@
   catch(e){text('MoveStatus',e.message);transferStatus(e.message)}
   finally{button.disabled=false}
  }
+ quickSave.onclick=cloudWork(async()=>{
+  if(!navigator.onLine){text('SaveBadge','Offline. Your progress is saved on this device. Sync when connected.');return}
+  if(!ProgressCloud.trusted||!ProgressCloud.automatic()){el('Move').open=true;text('SaveBadge','Progress saved locally. Enable private online sync to share progress.');return}
+  text('SaveBadge','Checking online save…')
+  await ProgressCloud.sync()
+ })
  if(ProgressCloud.trusted){
   if(nativeAndroid&&window.Capacitor?.isPluginAvailable?.('Browser')){
    const bridge=window.Capacitor.Plugins.Browser
@@ -480,7 +494,7 @@
   }
   ProgressCloud.start(maps,(message,conflict)=>{
    text('MoveStatus',message)
-   if(nativeAndroid)text('SaveBadge',message==='Progress synced.'?'This device’s progress saved · Online backup up to date':message)
+   text('SaveBadge',message==='Progress synced.'?'This device’s progress saved · Online backup up to date':message)
    setupCloud()
    el('CloudKeep').hidden=el('CloudUse').hidden=!conflict
    el('MoveUndo').hidden=!Backup.hasPrevious()
@@ -488,7 +502,7 @@
   })
  }else{
   el('Move').hidden=true
-  if(nativeAndroid)text('SaveBadge','Online sync unavailable: this app is not running at its expected address. Local play is still available.')
+  text('SaveBadge','Online sync unavailable: this app is not running at its expected address. Local play is still available.')
  }
  Sync.reconnectListeners.add(()=>{
   if(filter&&!el('Panel').hidden&&!el('Ranks').hidden)rank()
