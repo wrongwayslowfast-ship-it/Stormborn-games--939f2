@@ -60,6 +60,33 @@ def compile_game(android=False):
         attrs = ' type="application/json" id="atlas-data"' if name.endswith(".json") else ""
         inject(name, "planet", f"<{tag}{attrs}>\n{content}</{tag}>")
 
+    # Shared geography hit testing: screen-pixel tolerance, independent of zoom.
+    old = "function targetAt(x,y){const p=mapPoint(x,y);if(session.selected&&paths[session.selected].isPointInFill(p))return session.selected;"
+    new = """function selectedHit(x,y){
+ const id=session.selected,path=paths[id];if(!id||!path||session.placed.has(id))return false;
+ const rect=map.getBoundingClientRect();if(x<rect.left||x>rect.right||y<rect.top||y>rect.bottom)return false;
+ const matrix=map.getScreenCTM();if(!matrix)return false;
+ const inverse=matrix.inverse(),point=map.createSVGPoint();
+ const hit=(dx,dy)=>{point.x=x+dx;point.y=y+dy;return path.isPointInFill(point.matrixTransform(inverse))};
+ if(hit(0,0))return true;
+ const radius=session.mode==='easy'?24:session.mode==='hard'?0:12;
+ for(let dy=-radius;dy<=radius;dy+=3)for(let dx=-radius;dx<=radius;dx+=3)
+  if(dx*dx+dy*dy<=radius*radius&&hit(dx,dy))return true;
+ return false;
+}
+function targetAt(x,y){if(selectedHit(x,y))return session.selected;"""
+    if old not in s:
+        raise ValueError("Shared geography hit-test anchor missing")
+    s = s.replace(old, new, 1)
+    anchor = "map.addEventListener('wheel',e=>"
+    if anchor not in s:
+        raise ValueError("Shared geography click anchor missing")
+    s = s.replace(anchor, """map.addEventListener('click',e=>{
+ if(e.detail===0||!session.selected||!selectedHit(e.clientX,e.clientY))return;
+ e.preventDefault();e.stopImmediatePropagation();place(session.selected);
+},true);
+""" + anchor, 1)
+
     version = json.loads((root / "release.json").read_text())["version"]
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
         raise ValueError("Invalid Worlds version")
