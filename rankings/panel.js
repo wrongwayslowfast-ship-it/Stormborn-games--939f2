@@ -324,6 +324,31 @@
  languageSelect.style.cssText='margin-left:auto;max-width:100%;font-size:14px;min-height:40px'
  const header=document.querySelector('main header')||document.querySelector('header')
  if(header)header.append(languageSelect)
+ const regionNames=new Map()
+ try{
+  const english=new Intl.DisplayNames(['en'],{type:'region',fallback:'none'})
+  for(let a=65;a<=90;a++)for(let b=65;b<=90;b++){
+   const code=String.fromCharCode(a,b),name=english.of(code)
+   if(name)regionNames.set(name,code)
+  }
+  regionNames.set('Việt Nam','VN')
+ }catch{}
+ const gameLabels={
+ vi:'Chơi ghép hình →|vùng|quốc gia|thời gian|lần sai|Gợi ý|Phóng to gợi ý|Phóng to mảnh ghép|← Thư viện ghép hình|Chọn mảnh ghép quốc gia|Quay lại một quốc gia...|Các quốc gia của bạn|Tự động phóng to (Dễ)|Đã đặt tất cả quốc gia đã mở khóa. Hoàn thành một câu đố quốc gia khác để thêm vào đây.',
+ es:'Jugar puzle →|regiones|países|tiempo|fallos|Pista|Ampliar pista|Ampliar pieza|← Biblioteca de puzles|Elige una pieza de país|Volver a un país...|Tus países|Zoom automático (Fácil)|Todos los países obtenidos están colocados. Completa otro puzle de país para añadirlo aquí.',
+ zh:'开始拼图 →|地区|国家|时间|错误|提示|放大提示|放大拼图|← 拼图库|选择国家拼图|重访国家...|你的国家|自动缩放（简单）|已放置所有获得的国家。完成另一个国家拼图即可添加。',
+ hi:'पहेली खेलें →|क्षेत्र|देश|समय|गलतियाँ|संकेत|संकेत पर ज़ूम|टुकड़े पर ज़ूम|← पहेली पुस्तकालय|देश का टुकड़ा चुनें|देश फिर देखें...|आपके देश|स्वतः ज़ूम (आसान)|सभी अर्जित देश रखे गए हैं। नया देश जोड़ने के लिए उसकी पहेली पूरी करें।',
+ ar:'العب اللغز →|مناطق|دول|الوقت|أخطاء|تلميح|تكبير التلميح|تكبير القطعة|← مكتبة الألغاز|اختر قطعة دولة|زيارة دولة مجددًا...|دولك|تكبير تلقائي (سهل)|تم وضع جميع الدول المكتسبة. أكمل لغز دولة أخرى لإضافتها هنا.',
+ fr:'Jouer au puzzle →|régions|pays|temps|erreurs|Indice|Zoom sur indice|Zoom sur pièce|← Bibliothèque de puzzles|Choisir une pièce de pays|Revisiter un pays...|Vos pays|Zoom automatique (Facile)|Tous les pays obtenus sont placés. Terminez un autre puzzle de pays pour l’ajouter ici.',
+ pt:'Jogar puzzle →|regiões|países|tempo|erros|Dica|Ampliar dica|Ampliar peça|← Biblioteca de puzzles|Escolha uma peça de país|Revisitar um país...|Seus países|Zoom automático (Fácil)|Todos os países obtidos foram colocados. Complete outro puzzle de país para adicioná-lo aqui.',
+ bn:'ধাঁধা খেলুন →|অঞ্চল|দেশ|সময়|ভুল|ইঙ্গিত|ইঙ্গিতে জুম|টুকরোতে জুম|← ধাঁধার সংগ্রহ|দেশের টুকরো বেছে নিন|আবার দেশ দেখুন...|আপনার দেশগুলো|স্বয়ংক্রিয় জুম (সহজ)|অর্জিত সব দেশ স্থাপিত হয়েছে। আরেকটি দেশের ধাঁধা শেষ করে এখানে যোগ করুন।',
+ ru:'Играть в пазл →|регионов|стран|время|ошибок|Подсказка|Приблизить подсказку|Приблизить деталь|← Библиотека пазлов|Выберите деталь страны|Вернуться к стране...|Ваши страны|Автомасштаб (Легко)|Все полученные страны размещены. Соберите пазл другой страны, чтобы добавить её сюда.',
+ ja:'パズルで遊ぶ →|地域|国|時間|ミス|ヒント|ヒントを拡大|ピースを拡大|← パズルライブラリ|国のピースを選択|国を再訪...|あなたの国|自動ズーム（簡単）|獲得した国はすべて配置済みです。別の国のパズルを完成させて追加しましょう。',
+ id:'Mainkan puzzle →|wilayah|negara|waktu|kesalahan|Petunjuk|Perbesar petunjuk|Perbesar kepingan|← Pustaka puzzle|Pilih kepingan negara|Kunjungi kembali negara...|Negara Anda|Zoom otomatis (Mudah)|Semua negara yang diperoleh telah ditempatkan. Selesaikan puzzle negara lain untuk menambahkannya.'
+ }
+ const gameKeys=['Play puzzle →','regions','countries','time','misses','Hint','Zoom to hint','Zoom to piece','← Puzzle library','Choose a country piece','Revisit a country...','Your countries','Auto zoom (Easy)','All earned countries placed. Complete another country puzzle to add it here.']
+ for(const [code,row] of Object.entries(gameLabels))row.split('|').forEach((v,i)=>dictionaries[code][gameKeys[i]]=v)
+ const localizedRegions=new Map()
  const originals=new WeakMap()
  const translateNode=node=>{
   if(node.parentElement?.closest('script,style,#swLanguage,textarea,input,svg,[contenteditable]'))return
@@ -333,6 +358,15 @@
   const clean=source.trim()
   let translated=dict[clean]
   if(!translated&&language!=='en'){
+   const region=regionNames.get(clean)
+   if(region&&node.parentElement?.closest('h1,h2,h3,h4,option,.collections')){
+    try{if(!localizedRegions.has(language))localizedRegions.set(language,new Intl.DisplayNames([language],{type:'region',fallback:'none'}))
+     translated=localizedRegions.get(language).of(region)
+    }catch{}
+   }
+   const count=clean.match(/^(\d+(?:\/\d+)?)\s+(regions|countries|misses)$/)
+   if(count)translated=count[1]+' '+dict[count[2]]
+
    const numbered=clean.match(/^(.+?) · (\d+)$/)
    if(numbered&&dict[numbered[1].toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase())])translated=dict[numbered[1].toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase())]+' · '+numbered[2]
    const stat=clean.match(/^(Best times|Current progress) · (.*)$/)
