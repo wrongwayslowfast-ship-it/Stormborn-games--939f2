@@ -571,6 +571,7 @@
  "Periods start at midnight UTC, weeks on Monday. Seasonal standings reset quarterly. Older records still appear in your passport. Detailed rankings start with new attempts. Exchanged results are unverified.": "تبدأ الفترات عند منتصف الليل بالتوقيت العالمي المنسق، وتبدأ الأسابيع يوم الاثنين. يُعاد ضبط الترتيب الموسمي كل ربع سنة. تظل السجلات القديمة ظاهرة في جواز سفرك. تبدأ التصنيفات المفصلة من المحاولات الجديدة. النتائج المتبادلة غير متحقق منها.",
  "Meet at the South Pole by joining eight longitude sectors. These are puzzle divisions with no political meaning.": "التقِ عند القطب الجنوبي بتجميع ثمانية قطاعات طولية. هذه تقسيمات للغز لا تحمل أي دلالة سياسية."
 })
+ Object.assign(dictionaries.ar,{"SETTINGS":"الإعدادات","PUZZLE INVENTORY":"مخزون الألغاز","MY WORLD":"عالمي","COMMON":"شائع","UNCOMMON":"غير مألوف","RARE":"نادر","EPIC":"ملحمي","LEGENDARY":"أسطوري"})
  const interfaceLabels={"en":"Interface language","vi":"Ngôn ngữ giao diện","es":"Idioma de la interfaz","zh":"界面语言","hi":"इंटरफ़ेस की भाषा","ar":"لغة الواجهة","fr":"Langue de l’interface","pt":"Idioma da interface","bn":"ইন্টারফেসের ভাষা","ru":"Язык интерфейса","ja":"表示言語","id":"Bahasa antarmuka"}
  const arabicDynamic=function arabicDynamic(clean,dict,regionName) {
  const iso=v=>'\u2066'+v+'\u2069';
@@ -584,7 +585,10 @@
  m=clean.match(/^Current invite code · (.+)$/);if(m)return 'رمز الدعوة الحالي: '+iso(m[1]);
  m=clean.match(/^Finish another geography puzzle for ([\d,.]+) coins\.$/);if(m)return 'أكمل لغزًا جغرافيًا آخر للحصول على '+iso(m[1])+' عملة.';
  m=clean.match(/^Permanently place (.+) in (.+)\?$/);if(m)return 'هل تريد تثبيت «'+m[1]+'» نهائيًا في «'+m[2]+'»؟';
- m=clean.match(/^Spend ([\d,.]+) coins for (.+?) · (.+?) · (.+?)\? Each missing piece has a ([\d.]+)% chance\.$/);if(m)return 'هل تريد إنفاق '+iso(m[1])+' عملة على '+(dict[m[2]]||regionName(m[2])||m[2])+' · '+(dict[m[3]]||m[3])+' · '+(dict[m[4]]||m[4])+'؟ احتمال الحصول على كل قطعة ناقصة: '+iso(m[5]+'%')+'.';
+ m=clean.match(/^Spend ([\d,.]+) coins for (.+?) · (Common|Uncommon|Rare|Epic|Legendary) · (.+?)\? Each missing piece has a ([\d.]+)% chance\.$/i);if(m){const pack=dict[m[2]]||arabicDynamic(m[2],dict,regionName)||regionName(m[2])||m[2];const contents=dict[m[4]]||arabicDynamic(m[4],dict,regionName)||m[4];return 'هل تريد إنفاق '+iso(m[1])+' عملة على '+pack+' · '+(dict[m[3]]||m[3])+' · '+contents+'؟ احتمال الحصول على كل قطعة ناقصة: '+iso(m[5]+'%')+'.';}
+ m=clean.match(/^(\d+) draws$/);if(m)return 'عدد السحوبات: '+iso(m[1]);
+ m=clean.match(/^first new, then ([\d.]+)% new$/);if(m)return 'الأولى جديدة، ثم احتمال قطعة جديدة: '+iso(m[1]+'%');
+ m=clean.match(/^repeats return ([\d,.]+) coins$/);if(m)return 'القطع المكررة تعيد '+iso(m[1])+' عملة';
  m=clean.match(/^(.+) is now part of your world\.$/);if(m)return 'أصبح «'+m[1]+'» جزءًا من عالمك.';
  m=clean.match(/^v([\d.]+) · (.+)$/);if(m&&dict[m[2]])return iso('v'+m[1])+' · '+dict[m[2]];
  m=clean.match(/^Include your nickname, avatar, country and full finish history in this (group|world) card\?$/);if(m)return 'هل تريد تضمين اسمك المستعار وصورتك الرمزية ودولتك وسجل الإكمال الكامل في '+(m[1]==='group'?'بطاقة المجموعة':'البطاقة العامة')+'؟';
