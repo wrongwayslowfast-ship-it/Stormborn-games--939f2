@@ -546,13 +546,37 @@
  "fitted": "مثبّتة",
  "assembled": "مجمّعة"
 })
+ Object.assign(dictionaries.ar,{
+ "STORMBORN": "Stormborn",
+ "Place countries": "تثبيت الدول",
+ "Storage laboratory (website)": "مختبر التخزين (الموقع الإلكتروني)",
+ "Landscapes & living traditions": "المناظر الطبيعية والتقاليد الحية",
+ "Heritage & landscapes": "التراث والمناظر الطبيعية",
+ "Daily": "التحدي اليومي",
+ "Daily challenge": "التحدي اليومي",
+ "UTC": "التوقيت العالمي المنسق",
+ "Continue": "متابعة",
+ "Worldwide": "عالمي",
+ "Competing": "مشارك في المنافسة",
+ "Viewing only": "عرض فقط",
+ "scores private": "النتائج خاصة",
+ "Not yet connected": "لم يتم الاتصال بعد",
+ "Sharing off": "المشاركة متوقفة",
+ "Save all local profiles, records, attempts and unfinished games. Keep this file private. Sharing settings, credentials, invite codes, pending uploads and other players’ cards stay on the original device.": "احفظ جميع الملفات الشخصية والسجلات والمحاولات والألعاب غير المكتملة على الجهاز. احتفظ بهذا الملف بشكل خاص. تبقى إعدادات المشاركة وبيانات الاعتماد ورموز الدعوة وعمليات الرفع المعلّقة وبطاقات اللاعبين الآخرين على الجهاز الأصلي.",
+ "Share an invite code privately. To compete online, each player joins the group and enables sharing with Current private group. Compare scores under Online standings. For offline play, exchange score cards and choose Private group.": "شارك رمز الدعوة بشكل خاص. للمنافسة عبر الإنترنت، ينضم كل لاعب إلى المجموعة ويفعّل المشاركة مع المجموعة الخاصة الحالية. قارن النتائج في الترتيب عبر الإنترنت. للعب دون اتصال، تبادل بطاقات النتائج واختر المجموعة الخاصة.",
+ "Sharing is optional. You can view live standings without sharing your scores. Choose a nickname without personal details if you want to compete. The official server is filled in for you. New attempts share your display name, avatar, optional country, finish history and placement timing with that server. Anyone with a group code can see group standings. Offline results are queued and marked as community scores.": "المشاركة اختيارية. يمكنك عرض الترتيب المباشر دون مشاركة نتائجك. اختر اسمًا مستعارًا دون معلومات شخصية إذا أردت المنافسة. يُحدَّد الخادم الرسمي تلقائيًا. عند المحاولات الجديدة، يُشارك اسم العرض والصورة الرمزية والدولة الاختيارية وسجل الإكمال وتوقيت تثبيت القطع مع الخادم. يمكن لأي شخص لديه رمز المجموعة رؤية ترتيبها. تُرسل نتائج اللعب دون اتصال عند توفر الاتصال وتُصنّف على أنها نتائج المجتمع.",
+ "Cards include your nickname, avatar, optional country, player tag and full finish history with timestamps. Only share with people you trust. A code groups cards together. It doesn’t encrypt them. Score cards are separate from optional online competition.": "تتضمن البطاقات اسمك المستعار وصورتك الرمزية والدولة الاختيارية ومعرّف اللاعب وسجل الإكمال الكامل مع أوقاته. شاركها فقط مع أشخاص تثق بهم. يجمع الرمز البطاقات معًا لكنه لا يشفّرها. بطاقات النتائج منفصلة عن المنافسة الاختيارية عبر الإنترنت.",
+ "Times use active play from your first selection. An abandoned start counts as an attempt. Hint, Zoom to hint, Zoom to piece and automatic focus count as assistance. A miss belongs to the piece in your hand.": "يُحتسب وقت اللعب الفعلي بدءًا من اختيارك الأول. تُحتسب البداية المتروكة محاولة. يُعد التلميح والتكبير إلى التلميح أو القطعة والتركيز التلقائي من وسائل المساعدة. يُسجّل الخطأ على القطعة التي تحملها.",
+ "Overall scores average the best result per map and difficulty. Pace compares your time with a target of 3, 4 or 5 seconds per piece on Easy, Normal or Hard. Small pieces add half a piece. Meeting the target earns 50 pace points. Faster times approach 100. Small pieces measure under 45 map units across their narrower side and large ones at least 90.": "تُحسب النتائج الإجمالية من متوسط أفضل نتيجة لكل خريطة ومستوى صعوبة. تُقارن سرعتك بهدف قدره 3 أو 4 أو 5 ثوانٍ لكل قطعة في المستويات السهل والمتوسط والصعب. تُضيف القطع الصغيرة نصف قطعة إلى الحساب. تحقيق الوقت المستهدف يمنح 50 نقطة سرعة، والأوقات الأسرع تقترب من 100 نقطة. عرض الجانب الأضيق للقطع الصغيرة أقل من 45 وحدة على الخريطة، وللقطع الكبيرة 90 وحدة على الأقل.",
+ "Periods start at midnight UTC, weeks on Monday. Seasonal standings reset quarterly. Older records still appear in your passport. Detailed rankings start with new attempts. Exchanged results are unverified.": "تبدأ الفترات عند منتصف الليل بالتوقيت العالمي المنسق، وتبدأ الأسابيع يوم الاثنين. يُعاد ضبط الترتيب الموسمي كل ربع سنة. تظل السجلات القديمة ظاهرة في جواز سفرك. تبدأ التصنيفات المفصلة من المحاولات الجديدة. النتائج المتبادلة غير متحقق منها.",
+ "Meet at the South Pole by joining eight longitude sectors. These are puzzle divisions with no political meaning.": "التقِ عند القطب الجنوبي بتجميع ثمانية قطاعات طولية. هذه تقسيمات للغز لا تحمل أي دلالة سياسية."
+})
  const interfaceLabels={"en":"Interface language","vi":"Ngôn ngữ giao diện","es":"Idioma de la interfaz","zh":"界面语言","hi":"इंटरफ़ेस की भाषा","ar":"لغة الواجهة","fr":"Langue de l’interface","pt":"Idioma da interface","bn":"ইন্টারফেসের ভাষা","ru":"Язык интерфейса","ja":"表示言語","id":"Bahasa antarmuka"}
  const arabicDynamic=function arabicDynamic(clean,dict,regionName) {
  const iso=v=>'\u2066'+v+'\u2069';
  const n='([\\d,.]+(?:\\s*\\/\\s*[\\d,.]+)?)';
  const amountLabels={'regions':'عدد المناطق','countries':'عدد الدول','misses':'عدد الأخطاء','states':'عدد الولايات','coins':'العملات','objects':'عدد العناصر','maps completed':'الخرائط المكتملة','countries and territories placed':'الدول والأقاليم المثبّتة','pieces owned':'القطع المملوكة','assembled':'القطع المجمّعة','fitted':'القطع المثبّتة','owned':'القطع المملوكة','missing':'القطع الناقصة','new pieces':'القطع الجديدة','collections':'عدد المجموعات','puzzles each':'الألغاز في كل مجموعة','assists':'عدد المساعدات','countries on Earth':'الدول على الأرض','regions decorated':'المناطق المزيّنة'};
  const quantity=v=>{const m=v.match(new RegExp('^(◉\\s*)?'+n+' (.+)$'));return m&&amountLabels[m[3]]?(m[1]||'')+amountLabels[m[3]]+': '+iso(m[2]):null};
- if(clean.includes(' · ')){const parts=clean.split(' · ');const rendered=parts.map(v=>quantity(v)||dict[v]||(/^v\d+\.\d+\.\d+$/.test(v)||/^\d+(?:\.\d+)?%$/.test(v)?iso(v):v));if(rendered.some((v,i)=>v!==parts[i]))return rendered.join(' · ');}
  let m=clean.match(/^(Position|Piece) (\d+)$/);if(m)return (m[1]==='Position'?'الموضع ':'القطعة ')+iso(m[2]);
  m=clean.match(/^Chance per missing piece ([\d.]+)%$/);if(m)return dict['Chance per missing piece']+': '+iso(m[1]+'%');
  m=clean.match(/^(Continue|Play) (.+?)(?: puzzle →)?$/);if(m){const name=dict[m[2]]||regionName(m[2]);if(name)return (m[1]==='Continue'?'متابعة ':'العب لغز ')+name+(m[1]==='Play'?' ←':'');}
@@ -562,6 +586,17 @@
  m=clean.match(/^Permanently place (.+) in (.+)\?$/);if(m)return 'هل تريد تثبيت «'+m[1]+'» نهائيًا في «'+m[2]+'»؟';
  m=clean.match(/^Spend ([\d,.]+) coins for (.+?) · (.+?) · (.+?)\? Each missing piece has a ([\d.]+)% chance\.$/);if(m)return 'هل تريد إنفاق '+iso(m[1])+' عملة على '+(dict[m[2]]||regionName(m[2])||m[2])+' · '+(dict[m[3]]||m[3])+' · '+(dict[m[4]]||m[4])+'؟ احتمال الحصول على كل قطعة ناقصة: '+iso(m[5]+'%')+'.';
  m=clean.match(/^(.+) is now part of your world\.$/);if(m)return 'أصبح «'+m[1]+'» جزءًا من عالمك.';
+ m=clean.match(/^v([\d.]+) · (.+)$/);if(m&&dict[m[2]])return iso('v'+m[1])+' · '+dict[m[2]];
+ m=clean.match(/^Include your nickname, avatar, country and full finish history in this (group|world) card\?$/);if(m)return 'هل تريد تضمين اسمك المستعار وصورتك الرمزية ودولتك وسجل الإكمال الكامل في '+(m[1]==='group'?'بطاقة المجموعة':'البطاقة العامة')+'؟';
+ m=clean.match(/^Send future results and your profile to (.+) for (.+)\?$/);if(m)return 'هل تريد إرسال نتائجك المستقبلية وملفك الشخصي إلى '+iso(m[1])+' للمشاركة في '+(dict[m[2]]||m[2])+'؟';
+ m=clean.match(/^(\d+) of (\d+) regions decorated$/);if(m)return 'المناطق المزيّنة: '+iso(m[1]+' / '+m[2]);
+ m=clean.match(/^(\d+(?:\.\d+)?)s$/);if(m)return iso(m[1])+' ث';
+ m=clean.match(/^Chance per missing piece ([\d.]+)%$/);if(m)return dict['Chance per missing piece']+': '+iso(m[1]+'%');
+ if(clean.includes(' · ')){
+  const parts=clean.split(' · ');
+  const rendered=parts.map(v=>quantity(v)||dict[v]||regionName(v)||(/^[\d,.]+(?:\/[\d,.]+)?%?$/.test(v)||/^v\d+\.\d+\.\d+$/.test(v)?iso(v):null)||arabicDynamic(v,dict,regionName)||v);
+  if(rendered.some((v,i)=>v!==parts[i]))return rendered.join(' · ');
+ }
  return quantity(clean);
 }
  const arabicRegion=name=>{try{const code=regionNames.get(name);return code?new Intl.DisplayNames(['ar'],{type:'region',fallback:'none'}).of(code):null}catch{return null}}
@@ -620,9 +655,9 @@
   if(current!==rendered)node.nodeValue=rendered
  }
  const attributeOriginals=new WeakMap()
- const translateAttributes=root=>{
+ const translateAttributes=(root,deep=true)=>{
   if(root.nodeType!==1)return
-  const nodes=[root,...root.querySelectorAll('[aria-label],[title],[placeholder],optgroup[label]')]
+  const nodes=deep?[root,...root.querySelectorAll('[aria-label],[title],[placeholder],optgroup[label]')]:[root]
   for(const node of nodes){
    if(node.closest('#swLanguage,[contenteditable]'))continue
    const saved=attributeOriginals.get(node)||{}
@@ -645,7 +680,7 @@
  const applyLanguage=()=>{document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';languageSelect.setAttribute('aria-label',interfaceLabels[language]||interfaceLabels.en);translateTree(document.body)}
  languageSelect.onchange=()=>{language=languageSelect.value;try{localStorage.setItem(languageKey,language)}catch{}applyLanguage()}
  applyLanguage()
- new MutationObserver(records=>{for(const record of records){if(record.type==='characterData')translateNode(record.target);else if(record.type==='attributes')translateAttributes(record.target);else for(const node of record.addedNodes)translateTree(node)}}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['aria-label','title','placeholder','label']})
+ new MutationObserver(records=>{for(const record of records){if(record.type==='characterData')translateNode(record.target);else if(record.type==='attributes')translateAttributes(record.target,false);else for(const node of record.addedNodes)translateTree(node)}}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['aria-label','title','placeholder','label']})
  const nativeAndroid=ProgressCloud.android
  const requestedGame=params.get('game')
  const resumable=id=>typeof id==='string'&&(id==='world'?World.totals().earned.length>0:!!SGE.get(id))
