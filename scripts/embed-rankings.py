@@ -69,6 +69,38 @@ def compile_game(android=False):
                r'Play offline\. Online rankings are optional\.)',
                f'Stormborn Games · SGE {version} · Play offline. Online rankings are optional.', s)
     s = re.sub(r'v\d+\.\d+\.\d+ · Pinch with two fingers', f'v{version} · Pinch with two fingers', s)
+    # Shared geography placement: screen-pixel tolerance, independent of zoom.
+    old = "function targetAt(x,y){const p=mapPoint(x,y);"
+    new = """function selectedNear(x,y){
+ const id=session.selected,p=paths[id];if(!id||!p)return false;
+ if(p.isPointInFill(mapPoint(x,y)))return true;
+ const mode=session.mode;if(mode==='hard')return false;
+ const radius=mode==='easy'?18:9;
+ const direct=document.elementFromPoint(x,y)?.closest('[data-state]')?.dataset.state;
+ if(direct&&direct!==id&&!session.placed.has(direct))return false;
+ for(let r=3;r<=radius;r+=3)for(let a=0;a<16;a++){
+  const t=a*Math.PI/8;
+  if(p.isPointInFill(mapPoint(x+r*Math.cos(t),y+r*Math.sin(t))))return true;
+ }
+ return false;
+}
+function targetAt(x,y){if(selectedNear(x,y))return session.selected;const p=mapPoint(x,y);"""
+    if old not in s:
+        raise ValueError("Geography placement anchor missing")
+    s = s.replace(old, new, 1)
+    old = "map.addEventListener('wheel',e=>"
+    new = """map.addEventListener('click',e=>{
+ if(!session.selected||!selectedNear(e.clientX,e.clientY))return;
+ e.preventDefault();e.stopImmediatePropagation();place(session.selected);
+},true);
+map.addEventListener('wheel',e=>"""
+    if old not in s:
+        raise ValueError("Geography click anchor missing")
+    s = s.replace(old, new, 1)
+    old = "const pad=building?Math.min(b[2],b[3])*.06:3;"
+    if old not in s:
+        raise ValueError("Geography tray anchor missing")
+    s = s.replace(old, "const pad=Math.max(.01,Math.min(b[2],b[3])*.06);", 1)
     if android:
         s = s.replace('<html lang="en">', '<html lang="en" data-worlds-app="android">', 1)
         s = s.replace('id="swSaveBadge" hidden', 'id="swSaveBadge"', 1)
