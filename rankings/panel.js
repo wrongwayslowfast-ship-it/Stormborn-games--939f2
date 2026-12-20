@@ -302,6 +302,43 @@
  })
  el('File').onchange=async()=>{const f=el('File').files[0];if(f)el('Data').value=await f.text()}
  click('Restore',safe(()=>Backup.restore(val('Data'),maps)))
+
+ // Offline interface language pilot. Never touches player or cloud storage.
+ const languageKey='stormborn.interface.language'
+ const dictionaries={vi:{
+ 'World Puzzles':'Ghép hình thế giới','Build the world, one piece at a time. Always free to play.':'Xây dựng thế giới, từng mảnh ghép một. Luôn miễn phí.',
+ 'World Builder':'Xây dựng thế giới','World Map':'Bản đồ thế giới','Geography puzzles':'Ghép hình địa lý','Boxes':'Hộp quà','Inventory':'Kho đồ','Collections':'Bộ sưu tập','My World':'Thế giới của tôi','Progress':'Tiến độ','Settings':'Cài đặt','Your journey':'Hành trình của bạn','Online rankings ↗':'Bảng xếp hạng trực tuyến ↗','Save & Sync':'Lưu và đồng bộ','Restore existing game progress':'Khôi phục tiến độ trò chơi','Open official game website ↗':'Mở trang web chính thức ↗','Connect my website save':'Kết nối bản lưu trên web','Game saves and online sync':'Lưu trò chơi và đồng bộ trực tuyến','Cultural collections':'Bộ sưu tập văn hóa','Polar regions':'Vùng cực','South America':'Nam Mỹ','North America':'Bắc Mỹ','Asia':'Châu Á','Europe':'Châu Âu','Africa':'Châu Phi','Oceania':'Châu Đại Dương','Continue World Builder':'Tiếp tục xây dựng thế giới','Finish a country puzzle to unlock Earth.':'Hoàn thành một câu đố quốc gia để mở khóa Trái Đất.','Progress saves automatically on this device. When online, tap Save & Sync on each linked device to share your latest progress.':'Tiến độ tự động lưu trên thiết bị này. Khi có mạng, nhấn Lưu và đồng bộ trên mỗi thiết bị đã liên kết để chia sẻ tiến độ mới nhất.','This device’s progress saved · Online backup up to date':'Đã lưu tiến độ trên thiết bị · Bản sao trực tuyến đã cập nhật'
+ }}
+ let language='en'
+ try{language=localStorage.getItem(languageKey)||((navigator.language||'').startsWith('vi')?'vi':'en')}catch{}
+ if(!['en','vi'].includes(language))language='en'
+ const languageSelect=document.createElement('select')
+ languageSelect.id='swLanguage'
+ languageSelect.setAttribute('aria-label','Interface language / Ngôn ngữ')
+ languageSelect.append(new Option('🌐 English','en'),new Option('🌐 Tiếng Việt','vi'))
+ languageSelect.value=language
+ languageSelect.style.cssText='margin-left:auto;max-width:100%;font-size:14px;min-height:40px'
+ const header=document.querySelector('main header')||document.querySelector('header')
+ if(header)header.append(languageSelect)
+ const originals=new WeakMap()
+ const translateNode=node=>{
+  if(node.parentElement?.closest('script,style,select,textarea,input,svg,[contenteditable]'))return
+  const current=node.nodeValue, previous=originals.get(node)
+  const source=previous&&current===previous.rendered?previous.source:current
+  const translated=dictionaries[language]?.[source.trim()]
+  const rendered=translated?source.replace(source.trim(),translated):source
+  originals.set(node,{source,rendered})
+  if(current!==rendered)node.nodeValue=rendered
+ }
+ const translateTree=root=>{
+  if(root.nodeType===3){translateNode(root);return}
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
+  while(walker.nextNode())translateNode(walker.currentNode)
+ }
+ const applyLanguage=()=>{document.documentElement.lang=language;translateTree(document.body)}
+ languageSelect.onchange=()=>{language=languageSelect.value;try{localStorage.setItem(languageKey,language)}catch{}applyLanguage()}
+ applyLanguage()
+ new MutationObserver(records=>{for(const record of records){if(record.type==='characterData')translateNode(record.target);else for(const node of record.addedNodes)translateTree(node)}}).observe(document.body,{childList:true,subtree:true,characterData:true})
  const nativeAndroid=ProgressCloud.android
  const requestedGame=params.get('game')
  const resumable=id=>typeof id==='string'&&(id==='world'?World.totals().earned.length>0:!!SGE.get(id))
