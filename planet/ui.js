@@ -1,6 +1,7 @@
 ;(()=>{
 
  const root=$('planet')
+ const localizedConfirm=message=>window.confirm(window.StormbornTranslate?.(message)||message)
  const {config,inventory}=Economy
  const {tiers}=config
  const colors=['#88dfbc','#89ceff','#cca6ff','#ff96ac','#ffd078']
@@ -165,7 +166,7 @@
    const contents=rate===1?d+' new pieces':d+' draws · first new, then '+(rate*100)+'% new · repeats return '+t.duplicateRefund+' coins'
    return btn('<small style="color:'+colors[k]+'">'+t.name+'</small><h3>◉ '+t.price.toLocaleString()+'</h3>'+(n?contents+' · '+n+' missing<br>Chance per missing piece '+Number((chance).toFixed(2))+'%':'Tier complete'),()=>{
     if(s.coins<t.price)return notice('Finish another geography puzzle for '+config.reward+' coins.')
-    if(!confirm('Spend '+t.price+' coins for '+registry.get(pack).title+' · '+t.name+' · '+contents+'? Each missing piece has a '+(chance).toFixed(2)+'% chance.'))return
+    if(!localizedConfirm('Spend '+t.price+' coins for '+registry.get(pack).title+' · '+t.name+' · '+contents+'? Each missing piece has a '+(chance).toFixed(2)+'% chance.'))return
     const won=World.change(state=>Economy.buy(state,items,k,s.revision))
     tier=k;shop()
     notice('Received '+won.map(([item,i,refund])=>item.name+' #'+(i+1)+(refund==null?'':' · repeat +'+refund)).join(' · '))
@@ -273,7 +274,7 @@
    if(!id)return
    if(!toPlace)return myWorld(country,id)
    if(!toPlace.locations.some(l=>l.country===country&&l.region===id))return notice('That region doesn’t match. Find '+toPlace.place+' in '+toPlace.locations.map(l=>SGE.get(l.country).names[l.region]).join(' or ')+'.')
-   if(!confirm('Permanently place '+toPlace.name+' in '+g.names[id]+'?'))return
+   if(!localizedConfirm('Permanently place '+toPlace.name+' in '+g.names[id]+'?'))return
    World.change(state=>Economy.place(state,toPlace,country,id));myWorld(country,id)
    notice(toPlace.name+' is now part of your world.')
   }
