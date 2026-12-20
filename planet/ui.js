@@ -98,6 +98,10 @@
   const shapes=Object.entries(World.game.geometry).map(([id,p])=>({id,rings:rings(p.d),center:vector(...p.c)}))
   const land=JSON.parse(document.getElementById('atlas-data').textContent).land
   shapes.unshift({id:'',rings:rings(land)})
+  // Natural Earth 1:110m simplified Antarctic coastline; triangulate toward the pole to preserve the cap at the horizon.
+  const ice=[[-179.1,-84.1],[-143.1,-85],[-153.6,-83.7],[-152.9,-82],[-156.8,-81.1],[-146.4,-80.3],[-155.3,-79.1],[-158.4,-76.9],[-151.3,-77.4],[-146.1,-76.5],[-146.2,-75.4],[-135.2,-74.3],[-121.1,-74.5],[-113.9,-73.7],[-107.6,-75.2],[-100.1,-74.9],[-103.7,-72.6],[-74.9,-73.9],[-67.4,-72.5],[-68.5,-69.7],[-67.7,-67.3],[-63.6,-64.9],[-57.8,-63.3],[-62,-64.8],[-62.1,-66.2],[-65.7,-68],[-61.8,-70.7],[-60.8,-73.7],[-70.6,-76.6],[-77.2,-76.7],[-73.7,-77.9],[-78,-79.2],[-58.2,-83.2],[-28.5,-80.3],[-29.7,-79.3],[-35.6,-79.5],[-35.8,-78.3],[-17.5,-75.1],[-15.7,-74.5],[-16.5,-73.9],[-15.4,-73.1],[-6.9,-70.9],[-0.2,-71.6],[7.7,-69.9],[10.8,-70.8],[13.4,-70],[27.1,-70.5],[33.9,-68.5],[38.6,-69.8],[54.5,-65.8],[61.4,-68],[68.9,-67.9],[69.7,-69.2],[67.8,-70.3],[69.1,-70.7],[67.9,-71.9],[69.9,-72.3],[73.9,-69.9],[88,-66.2],[95.8,-67.4],[99.7,-67.2],[102.8,-65.6],[106.2,-66.9],[113.6,-65.9],[119.8,-67.3],[134.8,-66.2],[135.1,-65.3],[137.5,-67],[145.5,-66.9],[148.8,-68.4],[171.2,-71.7],[163.6,-76.2],[164.7,-78.2],[167,-78.8],[161.8,-79.2],[159.8,-80.9],[169.4,-83.8],[180,-84.7]].map(([a,b])=>vector(14+(180+a)*2.7,19+(85-b)*3))
+  const south=vector(500,544)
+  shapes.push({id:'antarctica',rings:ice.map((v,i)=>[south,v,ice[(i+1)%ice.length]]),center:south,ice:true})
   function draw(){
    frame=0
    const a=lon*rad,b=lat*rad,R=302*zoom,C=320
@@ -113,11 +117,12 @@
     for(let i=1;i<out.length;i++)ctx.lineTo(...xy(out[i]))
     ctx.closePath()
    }
-   for(const shape of shapes){ctx.beginPath();for(const ring of shape.rings)outline(ring);ctx.fillStyle=state.placed[shape.id]?'#ffc971':shape.id?'#67bac1':'#657b89';ctx.fill('evenodd');ctx.strokeStyle='#163a50';ctx.lineWidth=.65;ctx.stroke()}
+   for(const shape of shapes){ctx.fillStyle=shape.ice?'#e4f2f5':state.placed[shape.id]?'#ffc971':shape.id?'#67bac1':'#657b89';if(shape.ice){for(const ring of shape.rings){ctx.beginPath();outline(ring);ctx.fill()}continue}ctx.beginPath();for(const ring of shape.rings)outline(ring);ctx.fill('evenodd');ctx.strokeStyle='#163a50';ctx.lineWidth=.65;ctx.stroke()}
    // Polar circles are geographic guides, not invented country boundaries.
    for(const pole of [-66.56,66.56]){ctx.beginPath();let pen=false;for(let i=0;i<=360;i+=2){const a=i*rad,b=pole*rad,p=project([Math.cos(b)*Math.cos(a),Math.cos(b)*Math.sin(a),Math.sin(b)]);if(p[2]<0){pen=false;continue}const q=xy(p);if(pen)ctx.lineTo(...q);else ctx.moveTo(...q);pen=true}ctx.strokeStyle='#d5eef5';ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
    points.clear()
    if(!state.preferences.hide)for(const shape of shapes){if(!shape.center||!groups[shape.id])continue;const p=project(shape.center);if(p[2]<0)continue;const [x,y]=xy(p);ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fillStyle='#ffc25b';ctx.fill();ctx.fillStyle='#132c36';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText(groups[shape.id],x,y+4);points.set(shape.id,[x,y])}
+   const shade=ctx.createRadialGradient(C-R*.32,C-R*.36,R*.12,C,C,R);shade.addColorStop(0,'rgba(255,255,255,.12)');shade.addColorStop(.65,'rgba(0,0,0,0)');shade.addColorStop(1,'rgba(0,12,30,.38)');ctx.fillStyle=shade;ctx.fillRect(0,0,640,640)
    ctx.restore()
   }
   function refresh(){if(!frame)frame=requestAnimationFrame(draw)}
