@@ -206,7 +206,7 @@
   const next=action==='Create'?uid():action==='Join'?val('Code').trim().toLowerCase():''
   if(action==='Join'&&!/^[a-f0-9]{24}$/.test(next))return msg('Enter the 24-character invite code.')
   if(Sync.settings()?.scope===code()&&next!==code())return msg('Stop group sharing before changing groups.')
-  if(code()&&code()!==next&&!confirm('Leave your current group? Imported cards for this group will be cleared on this profile.'))return
+  if(code()&&code()!==next&&!localizedConfirm('Leave your current group? Imported cards for this group will be cleared on this profile.'))return
   const previous=code()&&code()!==next?key('group'):null
   save('profiles',profiles.map(p=>p===player?{...p,group:next}:p))
   player.group=next;groupInfo()
@@ -219,7 +219,7 @@
  click('Export',safe(()=>{
   if(!audience())return msg('Create or join a group first.')
   if(runs(player).length>2500)return msg('History exceeds the 2,500-finish card limit.')
-  if(!confirm('Include your nickname, avatar, country and full finish history in this '+val('Audience')+' card?'))return
+  if(!localizedConfirm('Include your nickname, avatar, country and full finish history in this '+val('Audience')+' card?'))return
   el('Card').value=JSON.stringify({v:1,audience:audience(),tag:player.tag,name:label(player),rows:[...runs(player),...Object.values(World.totals().s.placed)].map(({uid,attempt,...r})=>r)})
   if(val('Card').length>500000){el('Card').value='';return msg('History exceeds the card size limit.')}
   msg('Card prepared on this device. Copy and share it privately.')
@@ -241,7 +241,7 @@
   save(k,cards);msg('Card saved. Reimporting replaces this player’s earlier card.')
  }))
  click('Clear',safe(()=>{
-  if(audience()&&confirm('Clear imported cards for this audience?')){save(key(val('Audience')),[]);msg('Cards cleared.')}
+  if(audience()&&localizedConfirm('Clear imported cards for this audience?')){save(key(val('Audience')),[]);msg('Cards cleared.')}
  }))
  function health(){
   const c=Sync.settings()
@@ -261,13 +261,13 @@
   if(!scope)return msg('Create or join a group first.')
   const url=new URL(val('Host'))
   const target=scope==='world'?'worldwide standings':'your current private group'
-  if(confirm('Send future results and your profile to '+url.origin+' for '+target+'?')){
+  if(localizedConfirm('Send future results and your profile to '+url.origin+' for '+target+'?')){
    Sync.configure(url.origin,scope);msg('Sharing is enabled. Tap Open online standings.')
   }
  }))
- click('Stop',()=>{if(confirm('Stop sharing and discard pending uploads? Previously submitted scores stay online.'))Sync.disable()})
+ click('Stop',()=>{if(localizedConfirm('Stop sharing and discard pending uploads? Previously submitted scores stay online.'))Sync.disable()})
  click('Delete',async()=>{
-  if(!Sync.settings()||!confirm('Delete this player’s scores from the selected online board?'))return
+  if(!Sync.settings()||!localizedConfirm('Delete this player’s scores from the selected online board?'))return
   try{await Sync.withdraw();msg('Online scores removed.')}catch{msg('Could not remove scores. Check your connection and retry.')}
  })
  async function syncNow(){
@@ -321,7 +321,7 @@
  languageSelect.setAttribute('aria-label','Interface language / Ngôn ngữ')
  for(const [code,name] of Object.entries(languageNames))languageSelect.append(new Option('🌐 '+name,code))
  languageSelect.value=language
- languageSelect.style.cssText='margin-left:auto;max-width:100%;font-size:14px;min-height:40px'
+ languageSelect.style.cssText='margin-inline-start:auto;max-width:100%;font-size:14px;min-height:40px'
  const header=document.querySelector('main header')||document.querySelector('header')
  if(header)header.append(languageSelect)
  const regionNames=new Map()
@@ -352,6 +352,225 @@
  for(const [code,entries] of Object.entries({"vi":{"Each box guarantees progress. No cash or purchases outside the game.":"Mỗi hộp đều đảm bảo tiến độ. Không cần tiền thật hay mua hàng ngoài trò chơi.","collections":"bộ sưu tập","puzzles each":"câu đố mỗi bộ","new pieces":"mảnh mới","missing":"còn thiếu","Chance per missing piece":"Xác suất cho mỗi mảnh còn thiếu","Every reward comes from gameplay. Your pieces stay in Inventory until you assemble them.":"Mọi phần thưởng đều đến từ việc chơi. Các mảnh nằm trong kho cho đến khi bạn lắp ráp."},"es":{"Each box guarantees progress. No cash or purchases outside the game.":"Cada caja garantiza progreso. Sin dinero real ni compras fuera del juego.","collections":"colecciones","puzzles each":"puzles cada una","new pieces":"piezas nuevas","missing":"faltantes","Chance per missing piece":"Probabilidad por pieza faltante","Every reward comes from gameplay. Your pieces stay in Inventory until you assemble them.":"Todas las recompensas se obtienen jugando. Tus piezas quedan en el inventario hasta que las montes."},"zh":{"Each box guarantees progress. No cash or purchases outside the game.":"每个宝箱都保证进度。无需现金或游戏外购买。","collections":"收藏","puzzles each":"个拼图每套","new pieces":"新拼图","missing":"缺失","Chance per missing piece":"每个缺失拼图的概率","Every reward comes from gameplay. Your pieces stay in Inventory until you assemble them.":"所有奖励均来自游戏。拼图保留在库存中，直到组装。"},"hi":{"Each box guarantees progress. No cash or purchases outside the game.":"हर बक्सा प्रगति सुनिश्चित करता है। असली पैसे या खेल के बाहर खरीद नहीं।","collections":"संग्रह","puzzles each":"पहेलियाँ प्रति संग्रह","new pieces":"नए टुकड़े","missing":"बाकी","Chance per missing piece":"हर बाकी टुकड़े की संभावना","Every reward comes from gameplay. Your pieces stay in Inventory until you assemble them.":"सभी पुरस्कार खेलने से मिलते हैं। जोड़ने तक टुकड़े भंडार में रहते हैं।"},"ar":{"Each box guarantees progress. No cash or purchases outside the game.":"يضمن كل صندوق تقدمًا. لا أموال حقيقية أو مشتريات خارج اللعبة.","collections":"مجموعات","puzzles each":"ألغاز لكل مجموعة","new pieces":"قطع جديدة","missing":"ناقصة","Chance per missing piece":"احتمال كل قطعة ناقصة","Every reward comes from gameplay. Your pieces stay in Inventory until you assemble them.":"كل المكافآت من اللعب. تبقى القطع في المخزون حتى تجمعها."},"fr":{"Each box guarantees progress. No cash or purchases outside the game.":"Chaque boîte garantit une progression. Aucun argent réel ni achat hors du jeu.","collections":"collections","puzzles each":"puzzles chacune","new pieces":"nouvelles pièces","missing":"manquantes","Chance per missing piece":"Probabilité par pièce manquante","Every reward comes from gameplay. Your pieces stay in Inventory until you assemble them.":"Toutes les récompenses viennent du jeu. Les pièces restent dans votre inventaire jusqu’à leur assemblage."},"pt":{"Each box guarantees progress. No cash or purchases outside the game.":"Cada caixa garante progresso. Sem dinheiro real ou compras fora do jogo.","collections":"coleções","puzzles each":"puzzles cada","new pieces":"peças novas","missing":"faltantes","Chance per missing piece":"Chance por peça faltante","Every reward comes from gameplay. Your pieces stay in Inventory until you assemble them.":"Todas as recompensas vêm do jogo. As peças ficam no inventário até serem montadas."},"bn":{"Each box guarantees progress. No cash or purchases outside the game.":"প্রতিটি বাক্স অগ্রগতি নিশ্চিত করে। আসল টাকা বা গেমের বাইরে কেনাকাটা নেই।","collections":"সংগ্রহ","puzzles each":"প্রতিটিতে ধাঁধা","new pieces":"নতুন টুকরো","missing":"বাকি","Chance per missing piece":"প্রতি বাকি টুকরোর সম্ভাবনা","Every reward comes from gameplay. Your pieces stay in Inventory until you assemble them.":"সব পুরস্কার খেলে পাওয়া যায়। জোড়া লাগানো পর্যন্ত টুকরো সংগ্রহশালায় থাকে।"},"ru":{"Each box guarantees progress. No cash or purchases outside the game.":"Каждая коробка гарантирует прогресс. Без реальных денег и покупок вне игры.","collections":"коллекций","puzzles each":"пазлов в каждой","new pieces":"новых деталей","missing":"не хватает","Chance per missing piece":"Вероятность для каждой недостающей детали","Every reward comes from gameplay. Your pieces stay in Inventory until you assemble them.":"Все награды получаются в игре. Детали остаются в инвентаре до сборки."},"ja":{"Each box guarantees progress. No cash or purchases outside the game.":"各ボックスで必ず進捗が得られます。現金やゲーム外購入は不要です。","collections":"コレクション","puzzles each":"パズルずつ","new pieces":"新しいピース","missing":"不足","Chance per missing piece":"不足ピースごとの確率","Every reward comes from gameplay. Your pieces stay in Inventory until you assemble them.":"報酬はすべてプレイで獲得します。組み立てるまでピースはインベントリに残ります。"},"id":{"Each box guarantees progress. No cash or purchases outside the game.":"Setiap kotak menjamin kemajuan. Tanpa uang nyata atau pembelian di luar game.","collections":"koleksi","puzzles each":"puzzle per koleksi","new pieces":"kepingan baru","missing":"kurang","Chance per missing piece":"Peluang per kepingan yang kurang","Every reward comes from gameplay. Your pieces stay in Inventory until you assemble them.":"Semua hadiah berasal dari permainan. Kepingan tetap di inventaris hingga dirakit."}}))Object.assign(dictionaries[code],entries)
  for(const [code,entries] of Object.entries({"vi":{"Pinch with two fingers; drag with one finger to move.":"Chụm hai ngón tay để thu phóng; kéo bằng một ngón để di chuyển.","Natural Earth · Unplayable territories shown in grey. Choose a filled country to revisit it.":"Natural Earth · Các vùng không chơi được có màu xám. Chọn quốc gia đã tô màu để chơi lại.","State pieces":"Mảnh ghép địa lý","Shuffled pieces":"Mảnh ghép đã xáo trộn","Solo":"Chơi đơn","Place":"Đặt","on the map.":"trên bản đồ."},"es":{"Pinch with two fingers; drag with one finger to move.":"Pellizca con dos dedos; arrastra con uno para mover.","Natural Earth · Unplayable territories shown in grey. Choose a filled country to revisit it.":"Natural Earth · Los territorios no jugables aparecen en gris. Elige un país coloreado para volver.","State pieces":"Piezas geográficas","Shuffled pieces":"Piezas mezcladas","Solo":"Individual","Place":"Coloca","on the map.":"en el mapa."},"zh":{"Pinch with two fingers; drag with one finger to move.":"双指缩放，单指拖动。","Natural Earth · Unplayable territories shown in grey. Choose a filled country to revisit it.":"Natural Earth · 不可玩的地区显示为灰色。选择已填色国家重新游玩。","State pieces":"地理拼图","Shuffled pieces":"打乱的拼图","Solo":"单人","Place":"放置","on the map.":"到地图上。"},"hi":{"Pinch with two fingers; drag with one finger to move.":"दो उँगलियों से ज़ूम करें; एक से खींचें।","Natural Earth · Unplayable territories shown in grey. Choose a filled country to revisit it.":"Natural Earth · न खेलने योग्य क्षेत्र धूसर हैं। रंगीन देश फिर खेलने के लिए चुनें।","State pieces":"भौगोलिक टुकड़े","Shuffled pieces":"मिश्रित टुकड़े","Solo":"एकल","Place":"रखें","on the map.":"मानचित्र पर।"},"ar":{"Pinch with two fingers; drag with one finger to move.":"قرّب بإصبعين واسحب بإصبع واحد للتحريك.","Natural Earth · Unplayable territories shown in grey. Choose a filled country to revisit it.":"Natural Earth · المناطق غير القابلة للعب بالرمادي. اختر دولة ملونة لإعادة اللعب.","State pieces":"قطع جغرافية","Shuffled pieces":"قطع مبعثرة","Solo":"فردي","Place":"ضع","on the map.":"على الخريطة."},"fr":{"Pinch with two fingers; drag with one finger to move.":"Pincez avec deux doigts ; glissez avec un doigt pour déplacer.","Natural Earth · Unplayable territories shown in grey. Choose a filled country to revisit it.":"Natural Earth · Les territoires non jouables sont gris. Choisissez un pays coloré pour rejouer.","State pieces":"Pièces géographiques","Shuffled pieces":"Pièces mélangées","Solo":"Solo","Place":"Placez","on the map.":"sur la carte."},"pt":{"Pinch with two fingers; drag with one finger to move.":"Use dois dedos para ampliar e um para mover.","Natural Earth · Unplayable territories shown in grey. Choose a filled country to revisit it.":"Natural Earth · Territórios não jogáveis aparecem em cinza. Escolha um país colorido para jogar novamente.","State pieces":"Peças geográficas","Shuffled pieces":"Peças embaralhadas","Solo":"Solo","Place":"Coloque","on the map.":"no mapa."},"bn":{"Pinch with two fingers; drag with one finger to move.":"দুই আঙুলে জুম করুন; এক আঙুলে সরান।","Natural Earth · Unplayable territories shown in grey. Choose a filled country to revisit it.":"Natural Earth · খেলার অযোগ্য অঞ্চল ধূসর। আবার খেলতে রঙিন দেশ বেছে নিন।","State pieces":"ভৌগোলিক টুকরো","Shuffled pieces":"এলোমেলো টুকরো","Solo":"একক","Place":"বসান","on the map.":"মানচিত্রে।"},"ru":{"Pinch with two fingers; drag with one finger to move.":"Масштабируйте двумя пальцами, перемещайте одним.","Natural Earth · Unplayable territories shown in grey. Choose a filled country to revisit it.":"Natural Earth · Недоступные территории серые. Выберите окрашенную страну для повторной игры.","State pieces":"Географические детали","Shuffled pieces":"Перемешанные детали","Solo":"Одиночная игра","Place":"Поместите","on the map.":"на карту."},"ja":{"Pinch with two fingers; drag with one finger to move.":"2本指で拡大縮小し、1本指で移動します。","Natural Earth · Unplayable territories shown in grey. Choose a filled country to revisit it.":"Natural Earth · プレイできない地域は灰色です。色付きの国を選んで再プレイできます。","State pieces":"地理ピース","Shuffled pieces":"シャッフル済みピース","Solo":"ソロ","Place":"配置","on the map.":"地図上に。"},"id":{"Pinch with two fingers; drag with one finger to move.":"Cubit dengan dua jari; seret dengan satu jari untuk bergerak.","Natural Earth · Unplayable territories shown in grey. Choose a filled country to revisit it.":"Natural Earth · Wilayah yang tidak dapat dimainkan berwarna abu-abu. Pilih negara berwarna untuk bermain lagi.","State pieces":"Kepingan geografis","Shuffled pieces":"Kepingan acak","Solo":"Solo","Place":"Tempatkan","on the map.":"di peta."}}))Object.assign(dictionaries[code],entries)
  for(const [code,entries] of Object.entries({"vi":{"Rotatable Earth":"Trái Đất xoay được","Rotate west":"Xoay về tây","Rotate east":"Xoay về đông","Rotate north":"Xoay về bắc","Rotate south":"Xoay về nam","Zoom in":"Phóng to","Zoom out":"Thu nhỏ","countries and territories placed":"quốc gia và vùng lãnh thổ đã đặt","pieces owned":"mảnh ghép sở hữu","assembled":"đã lắp ráp","fitted":"đã ghép","owned":"sở hữu","Missing pieces":"Mảnh ghép còn thiếu","None":"Không có","Complete! Your object has been saved.":"Hoàn thành! Vật phẩm đã được lưu.","Polar collection unlocked.":"Đã mở khóa bộ sưu tập vùng cực.","Finish this polar puzzle to place its objects.":"Hoàn thành câu đố vùng cực để đặt vật phẩm.","Show object clusters":"Hiển thị nhóm vật phẩm","Hide object clusters":"Ẩn nhóm vật phẩm","Checking your existing game save…":"Đang kiểm tra dữ liệu trò chơi đã lưu…"},"es":{"Rotatable Earth":"Tierra giratoria","Rotate west":"Girar al oeste","Rotate east":"Girar al este","Rotate north":"Girar al norte","Rotate south":"Girar al sur","Zoom in":"Acercar","Zoom out":"Alejar","countries and territories placed":"países y territorios colocados","pieces owned":"piezas obtenidas","assembled":"ensamblados","fitted":"encajadas","owned":"obtenidas","Missing pieces":"Piezas faltantes","None":"Ninguna","Complete! Your object has been saved.":"¡Completo! Tu objeto se ha guardado.","Polar collection unlocked.":"Colección polar desbloqueada.","Finish this polar puzzle to place its objects.":"Completa este rompecabezas polar para colocar sus objetos.","Show object clusters":"Mostrar grupos de objetos","Hide object clusters":"Ocultar grupos de objetos","Checking your existing game save…":"Comprobando tu partida guardada…"},"zh":{"Rotatable Earth":"可旋转地球","Rotate west":"向西旋转","Rotate east":"向东旋转","Rotate north":"向北旋转","Rotate south":"向南旋转","Zoom in":"放大","Zoom out":"缩小","countries and territories placed":"已放置的国家和地区","pieces owned":"已拥有的拼图片","assembled":"已组装","fitted":"已拼合","owned":"已拥有","Missing pieces":"缺少的拼图片","None":"无","Complete! Your object has been saved.":"完成！物品已保存。","Polar collection unlocked.":"极地收藏已解锁。","Finish this polar puzzle to place its objects.":"完成极地拼图以放置物品。","Show object clusters":"显示物品群组","Hide object clusters":"隐藏物品群组","Checking your existing game save…":"正在检查游戏存档…"},"hi":{"Rotatable Earth":"घूमने वाली पृथ्वी","Rotate west":"पश्चिम घुमाएँ","Rotate east":"पूर्व घुमाएँ","Rotate north":"उत्तर घुमाएँ","Rotate south":"दक्षिण घुमाएँ","Zoom in":"ज़ूम इन","Zoom out":"ज़ूम आउट","countries and territories placed":"रखे गए देश और क्षेत्र","pieces owned":"प्राप्त टुकड़े","assembled":"जोड़े गए","fitted":"फिट किए गए","owned":"प्राप्त","Missing pieces":"बाकी टुकड़े","None":"कोई नहीं","Complete! Your object has been saved.":"पूरा! आपकी वस्तु सहेज दी गई है।","Polar collection unlocked.":"ध्रुवीय संग्रह खुल गया।","Finish this polar puzzle to place its objects.":"वस्तुएँ रखने के लिए ध्रुवीय पहेली पूरी करें।","Show object clusters":"वस्तु समूह दिखाएँ","Hide object clusters":"वस्तु समूह छिपाएँ","Checking your existing game save…":"सहेजा गया खेल जाँच रहे हैं…"},"ar":{"Rotatable Earth":"كرة أرضية قابلة للدوران","Rotate west":"تدوير غربًا","Rotate east":"تدوير شرقًا","Rotate north":"تدوير شمالًا","Rotate south":"تدوير جنوبًا","Zoom in":"تكبير","Zoom out":"تصغير","countries and territories placed":"دول وأقاليم موضوعة","pieces owned":"قطع مملوكة","assembled":"مجمعة","fitted":"مثبتة","owned":"مملوكة","Missing pieces":"القطع الناقصة","None":"لا شيء","Complete! Your object has been saved.":"اكتمل! تم حفظ العنصر.","Polar collection unlocked.":"تم فتح المجموعة القطبية.","Finish this polar puzzle to place its objects.":"أكمل اللغز القطبي لوضع عناصره.","Show object clusters":"إظهار مجموعات العناصر","Hide object clusters":"إخفاء مجموعات العناصر","Checking your existing game save…":"جارٍ التحقق من حفظ اللعبة…"},"fr":{"Rotatable Earth":"Globe rotatif","Rotate west":"Tourner vers l’ouest","Rotate east":"Tourner vers l’est","Rotate north":"Tourner vers le nord","Rotate south":"Tourner vers le sud","Zoom in":"Zoom avant","Zoom out":"Zoom arrière","countries and territories placed":"pays et territoires placés","pieces owned":"pièces possédées","assembled":"assemblés","fitted":"emboîtées","owned":"possédées","Missing pieces":"Pièces manquantes","None":"Aucune","Complete! Your object has been saved.":"Terminé ! Votre objet a été enregistré.","Polar collection unlocked.":"Collection polaire déverrouillée.","Finish this polar puzzle to place its objects.":"Terminez ce puzzle polaire pour placer ses objets.","Show object clusters":"Afficher les groupes d’objets","Hide object clusters":"Masquer les groupes d’objets","Checking your existing game save…":"Vérification de votre sauvegarde…"},"pt":{"Rotatable Earth":"Globo giratório","Rotate west":"Girar para oeste","Rotate east":"Girar para leste","Rotate north":"Girar para norte","Rotate south":"Girar para sul","Zoom in":"Ampliar","Zoom out":"Reduzir","countries and territories placed":"países e territórios colocados","pieces owned":"peças obtidas","assembled":"montados","fitted":"encaixadas","owned":"obtidas","Missing pieces":"Peças faltantes","None":"Nenhuma","Complete! Your object has been saved.":"Concluído! Seu objeto foi salvo.","Polar collection unlocked.":"Coleção polar desbloqueada.","Finish this polar puzzle to place its objects.":"Conclua este quebra-cabeça polar para colocar seus objetos.","Show object clusters":"Mostrar grupos de objetos","Hide object clusters":"Ocultar grupos de objetos","Checking your existing game save…":"Verificando seu jogo salvo…"},"bn":{"Rotatable Earth":"ঘূর্ণনযোগ্য পৃথিবী","Rotate west":"পশ্চিমে ঘোরান","Rotate east":"পূর্বে ঘোরান","Rotate north":"উত্তরে ঘোরান","Rotate south":"দক্ষিণে ঘোরান","Zoom in":"বড় করুন","Zoom out":"ছোট করুন","countries and territories placed":"স্থাপিত দেশ ও অঞ্চল","pieces owned":"সংগৃহীত টুকরো","assembled":"সংযোজিত","fitted":"মেলানো","owned":"সংগৃহীত","Missing pieces":"অনুপস্থিত টুকরো","None":"কোনোটিই নয়","Complete! Your object has been saved.":"সম্পূর্ণ! আপনার বস্তু সংরক্ষিত হয়েছে।","Polar collection unlocked.":"মেরু সংগ্রহ উন্মুক্ত।","Finish this polar puzzle to place its objects.":"বস্তু স্থাপন করতে মেরু ধাঁধা সম্পূর্ণ করুন।","Show object clusters":"বস্তুর দল দেখান","Hide object clusters":"বস্তুর দল লুকান","Checking your existing game save…":"সংরক্ষিত খেলা পরীক্ষা করা হচ্ছে…"},"ru":{"Rotatable Earth":"Вращаемый глобус","Rotate west":"Повернуть на запад","Rotate east":"Повернуть на восток","Rotate north":"Повернуть на север","Rotate south":"Повернуть на юг","Zoom in":"Приблизить","Zoom out":"Отдалить","countries and territories placed":"размещено стран и территорий","pieces owned":"получено деталей","assembled":"собрано","fitted":"установлено","owned":"получено","Missing pieces":"Недостающие детали","None":"Нет","Complete! Your object has been saved.":"Готово! Объект сохранён.","Polar collection unlocked.":"Полярная коллекция открыта.","Finish this polar puzzle to place its objects.":"Завершите полярную головоломку для размещения объектов.","Show object clusters":"Показать группы объектов","Hide object clusters":"Скрыть группы объектов","Checking your existing game save…":"Проверяем сохранение игры…"},"ja":{"Rotatable Earth":"回転できる地球儀","Rotate west":"西へ回転","Rotate east":"東へ回転","Rotate north":"北へ回転","Rotate south":"南へ回転","Zoom in":"拡大","Zoom out":"縮小","countries and territories placed":"配置済みの国と地域","pieces owned":"所持ピース","assembled":"組み立て済み","fitted":"配置済み","owned":"所持","Missing pieces":"不足ピース","None":"なし","Complete! Your object has been saved.":"完成！アイテムを保存しました。","Polar collection unlocked.":"極地コレクションが解放されました。","Finish this polar puzzle to place its objects.":"極地パズルを完成させてアイテムを配置してください。","Show object clusters":"アイテムのグループを表示","Hide object clusters":"アイテムのグループを非表示","Checking your existing game save…":"セーブデータを確認中…"},"id":{"Rotatable Earth":"Bumi yang dapat diputar","Rotate west":"Putar ke barat","Rotate east":"Putar ke timur","Rotate north":"Putar ke utara","Rotate south":"Putar ke selatan","Zoom in":"Perbesar","Zoom out":"Perkecil","countries and territories placed":"negara dan wilayah ditempatkan","pieces owned":"keping dimiliki","assembled":"dirakit","fitted":"terpasang","owned":"dimiliki","Missing pieces":"Keping yang kurang","None":"Tidak ada","Complete! Your object has been saved.":"Selesai! Objek Anda telah disimpan.","Polar collection unlocked.":"Koleksi kutub terbuka.","Finish this polar puzzle to place its objects.":"Selesaikan teka-teki kutub untuk menempatkan objeknya.","Show object clusters":"Tampilkan kelompok objek","Hide object clusters":"Sembunyikan kelompok objek","Checking your existing game save…":"Memeriksa simpanan permainan…"}}))Object.assign(dictionaries[code],entries)
+ // Arabic UI copy and count labels: use neutral labels instead of English-style plurals.
+ Object.assign(dictionaries.ar,{
+ "Build the world, one piece at a time. Always free to play.": "ابنِ العالم قطعةً تلو الأخرى. اللعب مجاني دائمًا.",
+ "Geography puzzles": "ألغاز جغرافية",
+ "World Builder": "بناء العالم",
+ "Save & Sync": "الحفظ والمزامنة",
+ "Connect my website save": "ربط بيانات اللعبة المحفوظة على الموقع",
+ "Restore existing game progress": "استعادة تقدم اللعبة المحفوظ",
+ "Open official game website ↗": "فتح الموقع الرسمي للعبة ↗",
+ "Online rankings ↗": "التصنيفات عبر الإنترنت ↗",
+ "Close ×": "إغلاق ×",
+ "← Home": "الرئيسية →",
+ "← Puzzle library": "مكتبة الألغاز →",
+ "Play puzzle →": "العب اللغز ←",
+ "Play / resume USA puzzle →": "العب أو تابع لغز الولايات المتحدة ←",
+ "Play Vietnam puzzle →": "العب لغز فيتنام ←",
+ "Uncommon": "غير مألوف",
+ "Ready to place": "جاهز للتثبيت",
+ "Placed ✓": "تم التثبيت ✓",
+ "Confirm placement": "تأكيد التثبيت",
+ "Shuffled pieces": "قطع مخلوطة",
+ "State pieces": "قطع الخريطة",
+ "Tier complete": "اكتمل مستوى الندرة",
+ "Picture guide": "الصورة المرجعية",
+ "Pinch with two fingers; drag with one finger to move.": "استخدم إصبعين للتكبير والتصغير، واسحب بإصبع واحد للتحريك.",
+ "Natural Earth · Unplayable territories shown in grey. Choose a filled country to revisit it.": "Natural Earth · تظهر المناطق غير القابلة للعب باللون الرمادي. اختر دولة ملوّنة للعب من جديد.",
+ "Each box guarantees progress. No cash or purchases outside the game.": "يضمن كل صندوق إحراز تقدم. لا حاجة إلى أموال حقيقية أو مشتريات خارج اللعبة.",
+ "Every reward comes from gameplay. Your pieces stay in Inventory until you assemble them.": "تحصل على جميع المكافآت من خلال اللعب. تبقى قطعك في المخزون حتى تُجمّعها.",
+ "Chance per missing piece": "احتمال الحصول على كل قطعة ناقصة",
+ "Checking your existing game save…": "جارٍ التحقق من بيانات اللعبة المحفوظة…",
+ "Progress saves automatically on this device. When online, tap Save & Sync on each linked device to share your latest progress.": "يُحفظ تقدمك تلقائيًا على هذا الجهاز. عند الاتصال بالإنترنت، اضغط على الحفظ والمزامنة في كل جهاز مرتبط لمزامنة أحدث تقدم.",
+ "This device’s progress saved · Online backup up to date": "تم حفظ تقدم هذا الجهاز · النسخة الاحتياطية عبر الإنترنت محدّثة",
+ "Finish a country puzzle to unlock Earth.": "أكمل لغز دولة لفتح خريطة الأرض.",
+ "South America": "أمريكا الجنوبية",
+ "Europe": "أوروبا",
+ "Africa": "أفريقيا",
+ "Oceania": "أوقيانوسيا",
+ "Arctic": "القطب الشمالي",
+ "Antarctica": "القارة القطبية الجنوبية",
+ "North Pole": "القطب الشمالي",
+ "South Pole": "القطب الجنوبي",
+ "NORTH POLE": "القطب الشمالي",
+ "SOUTH POLE": "القطب الجنوبي",
+ "MY PLANET": "كوكبي",
+ "COLLECTIBLE BOXES": "صناديق المقتنيات",
+ "INVENTORY": "المخزون",
+ "CULTURAL COLLECTIONS": "المجموعات الثقافية",
+ "POLAR REGIONS": "المناطق القطبية",
+ "Explore a country": "استكشف دولة",
+ "Regional object map": "خريطة العناصر الإقليمية",
+ "Choose a region": "اختر منطقة",
+ "Original illustration": "رسم أصلي",
+ "Continue last puzzle": "متابعة اللغز الأخير",
+ "Checking online sync. You can play offline.": "جارٍ التحقق من المزامنة عبر الإنترنت. يمكنك اللعب دون اتصال.",
+ "Cancel connection": "إلغاء الربط",
+ "Transfer my progress to Android": "نقل تقدمي إلى أندرويد",
+ "Open installed Stormborn Worlds app": "فتح تطبيق Stormborn Worlds المثبّت",
+ "Shared game save": "بيانات اللعبة المحفوظة المشتركة",
+ "Link the website and Android app to one private save. The game always saves on this device first. Nothing syncs until you link.": "اربط الموقع وتطبيق أندرويد ببيانات حفظ خاصة مشتركة. تحفظ اللعبة تقدمك على هذا الجهاز أولًا دائمًا، ولا تبدأ المزامنة إلا بعد الربط.",
+ "Enable private online sync": "تفعيل المزامنة الخاصة عبر الإنترنت",
+ "Pause private online sync": "إيقاف المزامنة الخاصة مؤقتًا",
+ "Link another device or an existing save (optional)": "ربط جهاز آخر أو بيانات حفظ موجودة (اختياري)",
+ "Skip this if you're playing on one device. To bring progress from another device, get a pairing code there and enter it here.": "تجاوز هذه الخطوة إذا كنت تلعب على جهاز واحد. لنقل تقدمك من جهاز آخر، احصل على رمز الربط من ذلك الجهاز وأدخله هنا.",
+ "Get one-time pairing code": "الحصول على رمز ربط لمرة واحدة",
+ "Copy pairing code": "نسخ رمز الربط",
+ "Pairing code": "رمز الربط",
+ "Paste pairing code": "لصق رمز الربط",
+ "Restore this game save": "استعادة بيانات اللعبة هذه",
+ "Restore entered code": "الاستعادة باستخدام الرمز المدخل",
+ "Sync now": "المزامنة الآن",
+ "Keep this device’s progress": "الاحتفاظ بتقدم هذا الجهاز",
+ "Use online progress": "استخدام التقدم المحفوظ عبر الإنترنت",
+ "Delete shared online save": "حذف بيانات الحفظ المشتركة عبر الإنترنت",
+ "Switch to recovery save": "الانتقال إلى نسخة الاسترداد",
+ "Rankings": "التصنيفات",
+ "Passport": "جواز السفر",
+ "Players": "اللاعبون",
+ "Groups": "المجموعات",
+ "Compare": "مقارنة",
+ "Live online standings": "الترتيب المباشر عبر الإنترنت",
+ "Personal": "شخصي",
+ "On this device": "على هذا الجهاز",
+ "Private group": "مجموعة خاصة",
+ "World · exchanged": "العالم · نتائج متبادلة",
+ "Period": "الفترة",
+ "All time": "كل الأوقات",
+ "Today": "اليوم",
+ "This week": "هذا الأسبوع",
+ "This month": "هذا الشهر",
+ "This season · quarter": "هذا الموسم · ربع السنة",
+ "Map or collection": "خريطة أو مجموعة",
+ "All maps": "جميع الخرائط",
+ "Difficulty": "الصعوبة",
+ "All levels": "جميع المستويات",
+ "Easy": "سهل",
+ "Normal": "متوسط",
+ "Hard": "صعب",
+ "normal": "متوسط",
+ "Ranking": "التصنيف",
+ "Eligible scores": "النتائج المؤهلة",
+ "All accepted · includes offline": "جميع النتائج المقبولة · تشمل اللعب دون اتصال",
+ "Server-timed only": "النتائج المؤقتة بواسطة الخادم فقط",
+ "Refresh standings": "تحديث الترتيب",
+ "Refreshing…": "جارٍ التحديث…",
+ "Compete online / Family groups": "المنافسة عبر الإنترنت / المجموعات العائلية",
+ "Scoring guide": "دليل احتساب النقاط",
+ "Play on this device": "اللعب على هذا الجهاز",
+ "Each profile keeps separate saves. Anyone using this browser can switch players. Use a nickname and leave out personal details.": "يحتفظ كل ملف شخصي بتقدم مستقل. يمكن لأي شخص يستخدم هذا المتصفح تبديل اللاعب. استخدم اسمًا مستعارًا وتجنّب المعلومات الشخصية.",
+ "Nickname": "الاسم المستعار",
+ "Avatar": "الصورة الرمزية",
+ "No avatar": "بدون صورة رمزية",
+ "Country code · optional": "رمز الدولة · اختياري",
+ "Two letters": "حرفان",
+ "Save profile": "حفظ الملف الشخصي",
+ "Add as new player": "إضافة لاعب جديد",
+ "Device backup and restore": "النسخ الاحتياطي والاستعادة على الجهاز",
+ "Create backup": "إنشاء نسخة احتياطية",
+ "Save file": "حفظ الملف",
+ "Copy backup": "نسخ البيانات الاحتياطية",
+ "Backup text": "نص النسخة الاحتياطية",
+ "Open a saved backup": "فتح نسخة احتياطية محفوظة",
+ "Restore backup": "استعادة النسخة الاحتياطية",
+ "Family tournament": "بطولة عائلية",
+ "Invite code": "رمز الدعوة",
+ "Create group": "إنشاء مجموعة",
+ "Join group": "الانضمام إلى مجموعة",
+ "Leave": "مغادرة",
+ "Optional online competition": "المنافسة الاختيارية عبر الإنترنت",
+ "Stormborn server address": "عنوان خادم Stormborn",
+ "Share new results with": "مشاركة النتائج الجديدة مع",
+ "Current private group": "المجموعة الخاصة الحالية",
+ "Worldwide standings": "الترتيب العالمي",
+ "Enable sharing": "تفعيل المشاركة",
+ "Stop sharing": "إيقاف المشاركة",
+ "Open online standings": "فتح الترتيب عبر الإنترنت",
+ "Remove my online scores": "حذف نتائجي من الإنترنت",
+ "Exchange score cards": "تبادل بطاقات النتائج",
+ "Audience": "جهة المشاركة",
+ "Current group": "المجموعة الحالية",
+ "World · public card": "العالم · بطاقة عامة",
+ "Prepare my card": "إعداد بطاقتي",
+ "Copy": "نسخ",
+ "Score card": "بطاقة النتائج",
+ "Paste a card here to import": "ألصق بطاقة هنا لاستيرادها",
+ "Import card": "استيراد بطاقة",
+ "Remove imported cards": "حذف البطاقات المستوردة",
+ "Stormborn Coins": "عملات Stormborn",
+ "Earth assembled": "الأرض المجمّعة",
+ "Cultural objects": "مقتنيات ثقافية",
+ "Maps stamped": "الخرائط المكتملة",
+ "Tracked finishes": "مرات الإكمال المسجلة",
+ "Placements": "القطع المثبّتة",
+ "Misses": "الأخطاء",
+ "Assists": "المساعدات",
+ "Trophy room": "قاعة الجوائز",
+ "Recent finishes": "الإنجازات الأخيرة",
+ "Locked": "مغلق",
+ "🏅 Earned": "🏅 تم الحصول عليه",
+ "No active group": "لا توجد مجموعة نشطة",
+ "Cards cleared.": "تم حذف البطاقات.",
+ "No changes made.": "لم تُجرَ أي تغييرات.",
+ "Progress synced.": "تمت مزامنة التقدم.",
+ "Checking online save…": "جارٍ التحقق من بيانات الحفظ عبر الإنترنت…",
+ "Saving your existing progress online…": "جارٍ حفظ تقدمك الحالي عبر الإنترنت…",
+ "Offline. Your progress is saved on this device. Sync when connected.": "أنت غير متصل بالإنترنت. تقدمك محفوظ على هذا الجهاز. زامن تقدمك عند الاتصال.",
+ "Progress saved locally. Enable private online sync to share progress.": "تم حفظ التقدم على الجهاز. فعّل المزامنة الخاصة عبر الإنترنت لمشاركة التقدم بين أجهزتك.",
+ "You are offline. Local progress remains saved. Open the website when connected.": "أنت غير متصل بالإنترنت. تقدمك محفوظ على الجهاز. افتح الموقع عند الاتصال.",
+ "Restore cancelled. Your original save is safe. Retry with Restore entered code.": "أُلغيت الاستعادة. بياناتك الأصلية آمنة. حاول مجددًا باستخدام رمز الاستعادة المدخل.",
+ "Enter the one-time pairing code first.": "أدخل رمز الربط لمرة واحدة أولًا.",
+ "Connection cancelled. Your saves were not changed.": "أُلغي الربط. لم تتغير بيانات الحفظ.",
+ "Approve the save in Chrome, then return to this app. No code is needed.": "وافق على ربط بيانات الحفظ في Chrome، ثم عُد إلى التطبيق. لا حاجة إلى رمز.",
+ "Progress loaded. Your game saves locally, even offline.": "تم تحميل التقدم. تحفظ اللعبة تقدمك على الجهاز حتى دون اتصال.",
+ "Code entered. Tap Restore this game save or Restore entered code.": "تم إدخال الرمز. اضغط على استعادة بيانات اللعبة أو الاستعادة باستخدام الرمز المدخل.",
+ "Get a new pairing code first.": "احصل على رمز ربط جديد أولًا.",
+ "Paste or enter the pairing code in the field.": "ألصق رمز الربط أو أدخله في الحقل.",
+ "Copy your one-time pairing code from the website first.": "انسخ رمز الربط لمرة واحدة من الموقع أولًا.",
+ "Code copied. Switch to the other device’s Shared game save section.": "تم نسخ الرمز. انتقل إلى قسم بيانات الحفظ المشتركة على الجهاز الآخر.",
+ "Play now. No account, website, or pairing needed. The app saves on this phone, even offline, and privately syncs when you’re connected. You can pause online sync here. Scores are never shared unless you turn on rankings.": "ابدأ اللعب الآن، دون حساب أو موقع أو ربط. يحفظ التطبيق تقدمك على هذا الهاتف حتى دون اتصال، ويزامنه بشكل خاص عند الاتصال بالإنترنت. يمكنك إيقاف المزامنة مؤقتًا هنا. لا تُشارك النتائج إلا إذا فعّلت التصنيفات.",
+ "Leave your current group? Imported cards for this group will be cleared on this profile.": "هل تريد مغادرة مجموعتك الحالية؟ ستُحذف بطاقات هذه المجموعة المستوردة من هذا الملف الشخصي.",
+ "Clear imported cards for this audience?": "هل تريد حذف البطاقات المستوردة لهذه الجهة؟",
+ "Stop sharing and discard pending uploads? Previously submitted scores stay online.": "هل تريد إيقاف المشاركة وإلغاء عمليات الرفع المعلّقة؟ ستظل النتائج المرسلة سابقًا على الإنترنت.",
+ "Delete this player’s scores from the selected online board?": "هل تريد حذف نتائج هذا اللاعب من لوحة الترتيب المحددة؟",
+ "Privately back up this browser’s current game and create a one-time transfer to Android?": "هل تريد إنشاء نسخة احتياطية خاصة للعبة الحالية في هذا المتصفح ونقلها إلى أندرويد لمرة واحدة؟",
+ "Save this device’s player profiles and progress privately online? This does not share your progress on the leaderboard.": "هل تريد حفظ ملفات اللاعبين وتقدمهم على هذا الجهاز بشكل خاص عبر الإنترنت؟ لن يؤدي ذلك إلى مشاركة تقدمك على لوحة الترتيب.",
+ "Join a group in Groups first.": "انضم إلى مجموعة من قسم المجموعات أولًا.",
+ "No qualifying finishes for these filters yet.": "لا توجد نتائج مؤهلة لهذه الخيارات حتى الآن.",
+ "Loading live standings, or waiting for the server.": "جارٍ تحميل الترتيب المباشر أو انتظار الخادم.",
+ "Offline. Standings will load when you reconnect.": "أنت غير متصل. سيُحمّل الترتيب عند إعادة الاتصال.",
+ "Works offline": "يعمل دون اتصال",
+ "missing": "ناقصة",
+ "owned": "مملوكة",
+ "fitted": "مثبّتة",
+ "assembled": "مجمّعة"
+})
+ const interfaceLabels={"en":"Interface language","vi":"Ngôn ngữ giao diện","es":"Idioma de la interfaz","zh":"界面语言","hi":"इंटरफ़ेस की भाषा","ar":"لغة الواجهة","fr":"Langue de l’interface","pt":"Idioma da interface","bn":"ইন্টারফেসের ভাষা","ru":"Язык интерфейса","ja":"表示言語","id":"Bahasa antarmuka"}
+ const arabicDynamic=function arabicDynamic(clean,dict,regionName) {
+ const iso=v=>'\u2066'+v+'\u2069';
+ const n='([\\d,.]+(?:\\s*\\/\\s*[\\d,.]+)?)';
+ const amountLabels={'regions':'عدد المناطق','countries':'عدد الدول','misses':'عدد الأخطاء','states':'عدد الولايات','coins':'العملات','objects':'عدد العناصر','maps completed':'الخرائط المكتملة','countries and territories placed':'الدول والأقاليم المثبّتة','pieces owned':'القطع المملوكة','assembled':'القطع المجمّعة','fitted':'القطع المثبّتة','owned':'القطع المملوكة','missing':'القطع الناقصة','new pieces':'القطع الجديدة','collections':'عدد المجموعات','puzzles each':'الألغاز في كل مجموعة','assists':'عدد المساعدات','countries on Earth':'الدول على الأرض','regions decorated':'المناطق المزيّنة'};
+ const quantity=v=>{const m=v.match(new RegExp('^(◉\\s*)?'+n+' (.+)$'));return m&&amountLabels[m[3]]?(m[1]||'')+amountLabels[m[3]]+': '+iso(m[2]):null};
+ if(clean.includes(' · ')){const parts=clean.split(' · ');const rendered=parts.map(v=>quantity(v)||dict[v]||(/^v\d+\.\d+\.\d+$/.test(v)||/^\d+(?:\.\d+)?%$/.test(v)?iso(v):v));if(rendered.some((v,i)=>v!==parts[i]))return rendered.join(' · ');}
+ let m=clean.match(/^(Position|Piece) (\d+)$/);if(m)return (m[1]==='Position'?'الموضع ':'القطعة ')+iso(m[2]);
+ m=clean.match(/^Chance per missing piece ([\d.]+)%$/);if(m)return dict['Chance per missing piece']+': '+iso(m[1]+'%');
+ m=clean.match(/^(Continue|Play) (.+?)(?: puzzle →)?$/);if(m){const name=dict[m[2]]||regionName(m[2]);if(name)return (m[1]==='Continue'?'متابعة ':'العب لغز ')+name+(m[1]==='Play'?' ←':'');}
+ m=clean.match(/^One-time code: (\S+)(?:\. Keep it private\. Use it promptly in the other device’s Shared game save section\.)?$/);if(m)return 'رمز الربط لمرة واحدة: '+iso(m[1])+(clean.includes('Keep it private')?' · احتفظ به سرًا واستخدمه سريعًا في قسم بيانات الحفظ المشتركة على الجهاز الآخر.':'');
+ m=clean.match(/^Current invite code · (.+)$/);if(m)return 'رمز الدعوة الحالي: '+iso(m[1]);
+ m=clean.match(/^Finish another geography puzzle for ([\d,.]+) coins\.$/);if(m)return 'أكمل لغزًا جغرافيًا آخر للحصول على '+iso(m[1])+' عملة.';
+ m=clean.match(/^Permanently place (.+) in (.+)\?$/);if(m)return 'هل تريد تثبيت «'+m[1]+'» نهائيًا في «'+m[2]+'»؟';
+ m=clean.match(/^Spend ([\d,.]+) coins for (.+?) · (.+?) · (.+?)\? Each missing piece has a ([\d.]+)% chance\.$/);if(m)return 'هل تريد إنفاق '+iso(m[1])+' عملة على '+(dict[m[2]]||regionName(m[2])||m[2])+' · '+(dict[m[3]]||m[3])+' · '+(dict[m[4]]||m[4])+'؟ احتمال الحصول على كل قطعة ناقصة: '+iso(m[5]+'%')+'.';
+ m=clean.match(/^(.+) is now part of your world\.$/);if(m)return 'أصبح «'+m[1]+'» جزءًا من عالمك.';
+ return quantity(clean);
+}
+ const arabicRegion=name=>{try{const code=regionNames.get(name);return code?new Intl.DisplayNames(['ar'],{type:'region',fallback:'none'}).of(code):null}catch{return null}}
+ const translateMessage=value=>{const dict=dictionaries[language]||{};return dict[value]||(language==='ar'?arabicDynamic(value,dict,arabicRegion):null)||value}
+ window.StormbornTranslate=translateMessage
+ const localizedConfirm=value=>window.confirm(translateMessage(value))
+ const rtlStyle=document.createElement('style')
+ rtlStyle.textContent='html[dir=rtl] #planet .board,html[dir=rtl] #planet .loose,html[dir=rtl] #map,html[dir=rtl] #earthGlobe,html[dir=rtl] #planet .regionMap,html[dir=rtl] #swCloudCode,html[dir=rtl] #swCode,html[dir=rtl] #swHost,html[dir=rtl] #swCountry,html[dir=rtl] #swData,html[dir=rtl] #swCard{direction:ltr}html[dir=rtl] #planet .pgrid>button,html[dir=rtl] #planet .placed button{text-align:start}html[dir=rtl] #planet .pbar .money{margin-left:0;margin-inline-start:auto}html[dir=rtl] #planet h2,html[dir=rtl] #planet h3,html[dir=rtl] h1,html[dir=rtl] .brand,html[dir=rtl] .eyebrow{letter-spacing:normal;line-height:1.4}'
+ document.head.append(rtlStyle)
  const originals=new WeakMap()
  const translateNode=node=>{
   if(node.parentElement?.closest('script,style,#swLanguage,textarea,input,svg,[contenteditable]'))return
@@ -360,6 +579,7 @@
   const dict=dictionaries[language]||{}
   const clean=source.trim()
   let translated=dict[clean]
+  if(!translated&&language==='ar')translated=arabicDynamic(clean,dict,arabicRegion)
   if(!translated&&language!=='en'){
    const stats=clean.match(/^(\d+(?:\s*\/\s*\d+)?) (countries and territories placed|pieces owned|assembled|fitted|owned) · (\d+) (objects|missing|owned|fitted|%)$/)
    if(stats)translated=stats[1]+' '+dict[stats[2]]+' · '+stats[3]+' '+(dict[stats[4]]||stats[4])
@@ -395,7 +615,7 @@
    const quantity=clean.match(/^(◉\s*)?([\d,.]+(?:\s*\/\s*[\d,.]+)?) (coins|objects|maps completed)$/)
    if(quantity)translated=(quantity[1]||'')+quantity[2]+' '+dict[quantity[3]]
   }
-  const rendered=translated?source.replace(source.trim(),translated):source
+  const rendered=translated?source.replace(source.trim(),()=>translated):source
   originals.set(node,{source,rendered})
   if(current!==rendered)node.nodeValue=rendered
  }
@@ -409,7 +629,7 @@
    for(const attr of ['aria-label','title','placeholder','label']){
     if(!node.hasAttribute(attr))continue
     const current=node.getAttribute(attr),prior=saved[attr],source=prior&&current===prior.rendered?prior.source:current
-    const rendered=(dictionaries[language]||{})[source]||source
+    const rendered=translateMessage(source)
     saved[attr]={source,rendered}
     if(current!==rendered)node.setAttribute(attr,rendered)
    }
@@ -422,10 +642,10 @@
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
   while(walker.nextNode())translateNode(walker.currentNode)
  }
- const applyLanguage=()=>{document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';translateTree(document.body)}
+ const applyLanguage=()=>{document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';languageSelect.setAttribute('aria-label',interfaceLabels[language]||interfaceLabels.en);translateTree(document.body)}
  languageSelect.onchange=()=>{language=languageSelect.value;try{localStorage.setItem(languageKey,language)}catch{}applyLanguage()}
  applyLanguage()
- new MutationObserver(records=>{for(const record of records){if(record.type==='characterData')translateNode(record.target);else for(const node of record.addedNodes)translateTree(node)}}).observe(document.body,{childList:true,subtree:true,characterData:true})
+ new MutationObserver(records=>{for(const record of records){if(record.type==='characterData')translateNode(record.target);else if(record.type==='attributes')translateAttributes(record.target);else for(const node of record.addedNodes)translateTree(node)}}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['aria-label','title','placeholder','label']})
  const nativeAndroid=ProgressCloud.android
  const requestedGame=params.get('game')
  const resumable=id=>typeof id==='string'&&(id==='world'?World.totals().earned.length>0:!!SGE.get(id))
@@ -552,7 +772,7 @@
   if(!nativeAndroid){
    el('SendToApp').hidden=false
    click('SendToApp',cloudWork(async()=>{
-    if(!confirm('Privately back up this browser’s current game and create a one-time transfer to Android?'))return
+    if(!localizedConfirm('Privately back up this browser’s current game and create a one-time transfer to Android?'))return
     el('Move').open=true;el('OptionalLink').open=true
     transferStatus('Saving your existing progress online…')
     const r=await ProgressCloud.pair();pairingCode=r.code
@@ -571,7 +791,7 @@
    history.replaceState(null,'',location.pathname+(params.size?'?'+params:''))
   }
   click('CloudEnable',cloudWork(async()=>{
-   if(confirm('Save this device’s player profiles and progress privately online? This does not share your progress on the leaderboard.'))await ProgressCloud.enable()
+   if(localizedConfirm('Save this device’s player profiles and progress privately online? This does not share your progress on the leaderboard.'))await ProgressCloud.enable()
   }))
   click('CloudPause',cloudWork(()=>ProgressCloud.pause()))
   click('CloudPair',cloudWork(async()=>{
