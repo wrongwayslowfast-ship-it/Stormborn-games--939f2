@@ -319,7 +319,21 @@
  quickSave.textContent='Save & Sync'
  const quickHelp=document.createElement('p')
  quickHelp.textContent='Progress saves automatically on this device. When online, tap Save & Sync on each linked device to share your latest progress.'
+ const officialSite=document.createElement('button')
+ officialSite.type='button'
+ officialSite.id='swOfficialSite'
+ officialSite.textContent='Open official game website ↗'
+ officialSite.onclick=async()=>{
+  const url='https://stormborngames.netlify.app/'
+  if(!navigator.onLine){text('SaveBadge','You are offline. Local progress remains saved. Open the website when connected.');return}
+  try{
+   if(nativeAndroid&&window.Capacitor?.isPluginAvailable?.('Browser'))await window.Capacitor.Plugins.Browser.open({url})
+   else window.open(url,'_blank','noopener,noreferrer')
+  }catch(e){text('SaveBadge','Open '+url+' in your browser. Your local save is unchanged.')}
+ }
  el('SaveBadge').before(quickSave,quickHelp)
+ el('RestoreExisting').after(officialSite)
+ if(!nativeAndroid)officialSite.hidden=true
  el('SaveBadge').hidden=false
  let pairingCode=''
  const setupCloud=()=>{
