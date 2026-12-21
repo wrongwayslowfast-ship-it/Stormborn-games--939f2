@@ -670,6 +670,15 @@
  // Dynamic phrases are matched only against anchored, known source patterns.
  // Interpolated values are never treated as HTML or written back to player data.
  const dynamicMessages=[
+  [/^Selected: (.+)$/,'Selected: {area}',['area']],
+  [/^Place (.+) on the map\.$/,'Place {area} on the map.',['area']],
+  [/^Not quite — try another location for (.+)\.$/,'Not quite — try another location for {area}.',['area']],
+  [/^Try placing (.+) inside its map location\.$/,'Try placing {area} inside its map location.',['area']],
+  [/^(.+) fits! (\d+) (?:countries(?: and territories)?|federal entities|provinces and (?:cities|territories)|regions|states|pieces) left\.$/,'{area} fits! {count} pieces left.',['area','count']],
+  [/^The highlighted area is (.+)\.$/,'The highlighted area is {area}.',['area']],
+  [/^You completed (.+)!$/,'You completed {area}!',['area']],
+  [/^All (\d+) (?:countries(?: and territories)?|federal entities|provinces and (?:cities|territories)|regions|states|pieces) placed in (\d+:\d{2}) with (\d+) misses\. Great work!$/,'All {count} pieces placed in {time} with {misses} misses. Great work!',['count','time','misses']],
+  [/^(\d+) assists$/,'{count} assists',['count']],
   [/^Daily · (.+) · (easy|normal|hard) →$/,'Daily · {country} · {difficulty} →',['country','difficulty']],
   [/^(\d+) countries and territories$/,'{count} countries and territories',['count']],
   [/^Finish another geography puzzle for ([\d,.]+) coins\.$/,'Finish another geography puzzle for {coins} coins.',['coins']],
@@ -696,6 +705,7 @@
    const args=Object.fromEntries(slots.map((name,i)=>[name,match[i+1]]))
    for(const key of ['contents','rarity'])if(Object.hasOwn(args,key))args[key]=translateMessage(args[key])
    if(args.country){const name=args.country==='the USA'?'United States':args.country==='México'?'Mexico':args.country;args.country=dict[name]||localizedRegion(name)||name}
+   if(args.area)args.area=dict[args.area]||localizedRegion(args.area)||args.area
    if(args.pack)args.pack=dict[args.pack]||localizedRegion(args.pack)||translateMessage(args.pack)
    if(args.difficulty)args.difficulty=dict[args.difficulty]||dict[args.difficulty[0].toUpperCase()+args.difficulty.slice(1)]||args.difficulty
    if(args.pieces)args.pieces=args.pieces.split(' · ').map(part=>/^repeat \+\d+$/.test(part)?translateMessage(part):part).join(' · ')
@@ -708,6 +718,12 @@
   if(Object.hasOwn(dict,value))return dict[value]
   if(language==='en')return value
   if(heritage)return heritageCopy(value,dict)
+  if(/^Choose a (?:country(?: or territory)?|province(?: or territory)?|region|state) piece$/.test(value))return dict['Choose a piece']||value
+  // Victory can append assist count and storage failure to the same text node.
+  const victory=value.match(/^(All \d+ .+? Great work!)(?: (\d+ assists) · ([\d.]+s))?( Storage full\. Ranking could not be saved\.)$/)
+  if(victory)return translateMessage(victory[1])+(victory[2]?' '+translateMessage(victory[2])+' · '+safeSlot(victory[3]):'')+' '+translateMessage(victory[4].trim())
+  const finished=value.match(/^(All \d+ .+? Great work!) (\d+ assists) · ([\d.]+s)$/)
+  if(finished)return translateMessage(finished[1])+' '+translateMessage(finished[2])+' · '+safeSlot(finished[3])
   // Country label aliases use ISO display names, while retaining the native Greenland name.
   if(value==='México')return dict.Mexico||localizedRegion('Mexico')||value
   if(value==='Greenland · Kalaallit Nunaat')return (dict.Greenland||localizedRegion('Greenland')||'Greenland')+' · Kalaallit Nunaat'
@@ -802,7 +818,9 @@
    for(const attr of localizedAttributes){
     if(!node.hasAttribute(attr))continue
     const current=node.getAttribute(attr),prior=saved[attr],source=prior&&current===prior.rendered?prior.source:current
-    const rendered=translateMessage(source)
+    const area=attr==='aria-label'&&node.matches('.slot[data-state]')?source.match(/^(.+) location$/):null
+    const template=area&&(dictionaries[language]||{})['{area} location']
+    const rendered=template?template.replace('{area}',()=>safeSlot((dictionaries[language]||{})[area[1]]||localizedRegion(area[1])||area[1])):translateMessage(source)
     saved[attr]={source,rendered}
     if(current!==rendered)node.setAttribute(attr,rendered)
    }
@@ -815,13 +833,13 @@
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
   while(walker.nextNode())translateNode(walker.currentNode)
  }
- const originalTitle=document.title
  const applyLanguage=()=>{
   document.documentElement.lang=language
   document.documentElement.dir=rtlLanguages.has(language)?'rtl':'ltr'
   languageSelect.setAttribute('aria-label',extraLocales[language]?.strings['Interface language']||interfaceLabels[language]||interfaceLabels.en)
   if(document.getElementById('appRestore'))document.title=translateMessage('Restore your game in the Android app')
-  else if(gameScreen.hidden)document.title=originalTitle.replace('World Puzzles',()=>translateMessage('World Puzzles'))
+  else if(gameScreen.hidden)document.title='Stormborn '+translateMessage('World Puzzles')+' · Mobile'
+  else document.title=translateMessage(game.title+' Puzzle')+' · Stormborn'
   translateTree(document.body)
  }
  languageSelect.onchange=()=>{language=languageSelect.value;try{localStorage.setItem(languageKey,language)}catch{}applyLanguage()}

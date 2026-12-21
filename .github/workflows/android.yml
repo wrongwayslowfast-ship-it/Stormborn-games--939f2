@@ -56,6 +56,8 @@ jobs:
           node rankings/geography-placement-unit-test.cjs
           node rankings/geography-placement-browser-test.cjs /tmp/worlds-web-test.html
           node rankings/geography-placement-browser-test.cjs /tmp/worlds-android-test.html
+          node rankings/locale-geography-play-test.cjs /tmp/worlds-web-test.html
+          node rankings/locale-geography-play-test.cjs /tmp/worlds-android-test.html
           node storage/segmented-save-test.mjs
           node rankings/test.cjs
           node rankings/service-test.cjs

@@ -112,6 +112,22 @@ map.addEventListener('wheel',e=>"""
     if old not in s:
         raise ValueError("Geography marker anchor missing")
     s = s.replace(old, "if(session.mode!=='easy'&&hintId!==id&&Math.max(b[2],b[3])>12)return;\n marker.style.opacity='1';", 1)
+    # Localized display text must never be used as an interaction identifier.
+    locale_anchors = [
+        ("document.getElementById('neZoom').textContent='Zoom to piece';",
+         "document.getElementById('neZoom').dataset.action='piece';document.getElementById('neZoom').textContent='Zoom to piece';"),
+        ("$('neZoom').textContent==='Zoom to piece'", "$('neZoom').dataset.action==='piece'"),
+        ("confirm('Changing difficulty starts a new puzzle. Continue?')",
+         "confirm(window.StormbornTranslate?.('Changing difficulty starts a new puzzle. Continue?')||'Changing difficulty starts a new puzzle. Continue?')"),
+        ("document.title=game.title+' Puzzle · Stormborn'",
+         "document.title=(window.StormbornTranslate?.(game.title+' Puzzle')||game.title+' Puzzle')+' · Stormborn'"),
+        ("document.title='Stormborn World Puzzles · Mobile'",
+         "document.title='Stormborn '+(window.StormbornTranslate?.('World Puzzles')||'World Puzzles')+' · Mobile'"),
+    ]
+    for source, replacement in locale_anchors:
+        if s.count(source) != 1:
+            raise ValueError("Geography localization anchor missing or duplicated: " + source)
+        s = s.replace(source, replacement, 1)
     if android:
         s = s.replace('<html lang="en">', '<html lang="en" data-worlds-app="android">', 1)
         s = s.replace('id="swSaveBadge" hidden', 'id="swSaveBadge"', 1)
