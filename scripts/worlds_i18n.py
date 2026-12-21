@@ -35,7 +35,7 @@ def validate_message(path, code, source, value):
 
 def load_master(folder=DIR):
     groups = {}
-    merged = {code: {} for code in LANGUAGES}
+    merged = {code: {} for code in sorted(LANGUAGES)}
     paths = sorted(folder.glob("locale-master-*.json"))
     manifest_path = folder / "translation-inventory.json"
     manifest = read(manifest_path) if manifest_path.exists() else {}

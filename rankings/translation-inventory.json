@@ -133,6 +133,21 @@
     "Wildlife",
     "documented regional subject"
   ],
+  "locale-master-home.json": [
+    "Antarctica",
+    "Arctic",
+    "Build the world, one piece at a time. Always free to play.",
+    "Daily · {country} · {difficulty} →",
+    "Finish a country puzzle to unlock Earth.",
+    "Online rankings ↗",
+    "Online sync unavailable: this app is not running at its expected address. Local play is still available.",
+    "Progress saves automatically on this device. When online, tap Save & Sync on each linked device to share your latest progress.",
+    "South America",
+    "easy",
+    "hard",
+    "normal",
+    "{count} countries and territories"
+  ],
   "locale-master-puzzle-guide.json": [
     "Choose a state piece",
     "Country pieces",

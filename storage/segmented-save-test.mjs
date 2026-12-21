@@ -5,7 +5,7 @@ import {createRequire} from 'node:module'
 import {createSegmentedStorage,segment} from './segmented-save.mjs'
 const require=createRequire(import.meta.url)
 const Economy=require('../planet/economy.js')
-const slots=vm.runInNewContext(fs.readFileSync('planet/global-collections.js','utf8')+'\n;GlobalCollectionSlots',{Economy})
+const slots=vm.runInNewContext(fs.readFileSync('planet/global-collections.js','utf8')+'\n;CollectionShelves',{Economy})
 const map=new Map()
 let etag=0,failNextManifest=false
 const adapter={
@@ -22,14 +22,14 @@ const engine=createSegmentedStorage(adapter)
 const world=Economy.empty()
 for(const m of slots){
  Economy.earn(world,m.country,'qa-'+m.country,true)
- world.placed[m.country]={id:m.country,world:true,misses:[],ms:500}
+ if(!m.polar)world.placed[m.country]={id:m.country,world:true,misses:[],ms:500}
  for(let i=0;i<50;i++){
   const count=Economy.config.tiers[Math.floor(i/10)].count
   const owned=Array.from({length:count},(_,j)=>j)
   world.items[m.first+i]={count,owned,fixed:[...owned],version:1,completed:1797696000000,location:{country:m.country,region:'test',at:1797696000000}}
  }
 }
-assert.equal(Object.keys(world.items).length,9850)
+assert.equal(Object.keys(world.items).length,10000)
 Economy.validate(world)
 const snapshot={stormborn:1,entries:{'sw.profiles':[{id:'solo',name:'QA',avatar:'',country:'',tag:'qa'}],'sw.active':'solo','sw.planet.solo':world,'sw.runs.solo':[{text:'日本語🌎'.repeat(20000)}]}}
 const normalized=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v)
@@ -54,4 +54,4 @@ assert.equal(await engine.read('other-player'),null)
 await engine.put('other-player',snapshot,0)
 check((await engine.read('other-player')).snapshot,snapshot)
 check((await engine.read('qa-player')).snapshot,changed)
-console.log('PASS segmented storage prototype',JSON.stringify({items:9850,rawSnapshotBytes:Buffer.byteLength(JSON.stringify(snapshot)),initial:first,oneItemUpdate:second,staleRevisionRejected:true,interruptedCommitPreserved:true,independentSaveNamespaces:true}))
+console.log('PASS segmented storage prototype',JSON.stringify({items:Object.keys(world.items).length,rawSnapshotBytes:Buffer.byteLength(JSON.stringify(snapshot)),initial:first,oneItemUpdate:second,staleRevisionRejected:true,interruptedCommitPreserved:true,independentSaveNamespaces:true}))

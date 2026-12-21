@@ -71,27 +71,31 @@ def compile_game(android=False):
     s = re.sub(r'v\d+\.\d+\.\d+ · Pinch with two fingers', f'v{version} · Pinch with two fingers', s)
     # Shared geography placement: screen-pixel tolerance, independent of zoom.
     old = "function targetAt(x,y){const p=mapPoint(x,y);"
-    new = """function selectedNear(x,y){
- const id=session.selected,p=paths[id];if(!id||!p||session.placed.has(id))return false;
- const rect=map.getBoundingClientRect();if(x<rect.left||x>rect.right||y<rect.top||y>rect.bottom||!map.getScreenCTM())return false;
- if(p.isPointInFill(mapPoint(x,y)))return true;
- const mode=session.mode;if(mode==='hard')return false;
- const radius=mode==='easy'?18:9;
- const direct=document.elementFromPoint(x,y)?.closest('[data-state]')?.dataset.state;
- if(direct&&direct!==id&&!session.placed.has(direct))return false;
- for(let r=3;r<=radius;r+=3)for(let a=0;a<16;a++){
-  const t=a*Math.PI/8;
-  if(p.isPointInFill(mapPoint(x+r*Math.cos(t),y+r*Math.sin(t))))return true;
- }
- return false;
-}
-function targetAt(x,y){if(selectedNear(x,y))return session.selected;const p=mapPoint(x,y);"""
+    new = (root / "scripts" / "geography-placement.js").read_text() + "\n" \
+        + "function targetAt(x,y){if(selectedNear(x,y))return session.selected;const p=mapPoint(x,y);"
     if old not in s:
         raise ValueError("Geography placement anchor missing")
     s = s.replace(old, new, 1)
     old = "map.addEventListener('wheel',e=>"
-    new = """map.addEventListener('click',e=>{
- if(e.detail===0||!session.selected||!selectedNear(e.clientX,e.clientY))return;
+    new = """// Use the original touch coordinate, not Chromium's adjusted synthetic click.
+// Keep pan and pinch gestures out of placement, including the last lifted finger.
+let placementMultiTouch=false;
+map.addEventListener('touchstart',e=>{
+ if(e.touches.length===1&&!touchNav)placementMultiTouch=false;
+ if(e.touches.length>1)placementMultiTouch=true;
+},{capture:true,passive:true});
+map.addEventListener('touchend',e=>{
+ if(placementMultiTouch||!session.selected||suppressClick||!touchNav||touchNav.moved||touchNav.n!==1||e.touches.length||e.changedTouches.length!==1)return;
+ const t=e.changedTouches[0];
+ if(Math.hypot(t.clientX-touchNav.x,t.clientY-touchNav.y)>5)return;
+ // Chromium may retarget a near-ocean tap to an adjacent SVG path. The exact
+ // screen coordinate preserves neighboring geography and hard-mode accuracy.
+ const target=targetAt(t.clientX,t.clientY);
+ e.preventDefault();blockMapClickUntil=Date.now()+350;
+ if(target)place(target);
+},{capture:true,passive:false});
+map.addEventListener('click',e=>{
+ if(e.detail===0||suppressClick||Date.now()<blockMapClickUntil||!session.selected||!selectedNear(e.clientX,e.clientY))return;
  e.preventDefault();e.stopImmediatePropagation();place(session.selected);
 },true);
 map.addEventListener('wheel',e=>"""
@@ -102,6 +106,12 @@ map.addEventListener('wheel',e=>"""
     if old not in s:
         raise ValueError("Geography tray anchor missing")
     s = s.replace(old, "const pad=Math.max(.01,Math.min(b[2],b[3])*.06);", 1)
+    # The existing microstate marker can be visually transparent but still
+    # intercept taps on adjacent geography. Make hidden markers noninteractive.
+    old = "marker.style.opacity=session.mode==='easy'||hintId===id||Math.max(b[2],b[3])<=12?'1':'0';"
+    if old not in s:
+        raise ValueError("Geography marker anchor missing")
+    s = s.replace(old, "if(session.mode!=='easy'&&hintId!==id&&Math.max(b[2],b[3])>12)return;\n marker.style.opacity='1';", 1)
     if android:
         s = s.replace('<html lang="en">', '<html lang="en" data-worlds-app="android">', 1)
         s = s.replace('id="swSaveBadge" hidden', 'id="swSaveBadge"', 1)

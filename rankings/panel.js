@@ -670,6 +670,8 @@
  // Dynamic phrases are matched only against anchored, known source patterns.
  // Interpolated values are never treated as HTML or written back to player data.
  const dynamicMessages=[
+  [/^Daily · (.+) · (easy|normal|hard) →$/,'Daily · {country} · {difficulty} →',['country','difficulty']],
+  [/^(\d+) countries and territories$/,'{count} countries and territories',['count']],
   [/^Finish another geography puzzle for ([\d,.]+) coins\.$/,'Finish another geography puzzle for {coins} coins.',['coins']],
   [/^Received (.+)$/,'Received {pieces}',['pieces']],
   [/^(.+) is now part of your world\.$/,'{name} is now part of your world.',['name']],
@@ -695,6 +697,7 @@
    for(const key of ['contents','rarity'])if(Object.hasOwn(args,key))args[key]=translateMessage(args[key])
    if(args.country){const name=args.country==='the USA'?'United States':args.country==='México'?'Mexico':args.country;args.country=dict[name]||localizedRegion(name)||name}
    if(args.pack)args.pack=dict[args.pack]||localizedRegion(args.pack)||translateMessage(args.pack)
+   if(args.difficulty)args.difficulty=dict[args.difficulty]||dict[args.difficulty[0].toUpperCase()+args.difficulty.slice(1)]||args.difficulty
    if(args.pieces)args.pieces=args.pieces.split(' · ').map(part=>/^repeat \+\d+$/.test(part)?translateMessage(part):part).join(' · ')
    return template.replace(/\{([a-zA-Z]+)\}/g,(_,key)=>safeSlot(args[key]))
   }
@@ -705,6 +708,9 @@
   if(Object.hasOwn(dict,value))return dict[value]
   if(language==='en')return value
   if(heritage)return heritageCopy(value,dict)
+  // Country label aliases use ISO display names, while retaining the native Greenland name.
+  if(value==='México')return dict.Mexico||localizedRegion('Mexico')||value
+  if(value==='Greenland · Kalaallit Nunaat')return (dict.Greenland||localizedRegion('Greenland')||'Greenland')+' · Kalaallit Nunaat'
   const invite=value.match(/^Current invite code · ([a-f0-9]{24})$/)
   if(invite&&Object.hasOwn(dict,'Current invite code'))return dict['Current invite code']+' · '+safeSlot(invite[1])
   const dynamic=dynamicCopy(value,dict)

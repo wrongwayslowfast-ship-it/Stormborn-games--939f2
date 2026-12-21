@@ -12,6 +12,7 @@ class TranslationInventoryTest(unittest.TestCase):
     def test_real_catalog(self):
         merged,groups=load_master()
         self.assertEqual(set(merged),LANGUAGES)
+        self.assertEqual(list(merged),sorted(LANGUAGES))
         self.assertIn('locale-master-dynamic.json',groups)
         self.assertIn('locale-master-save.json',groups)
 

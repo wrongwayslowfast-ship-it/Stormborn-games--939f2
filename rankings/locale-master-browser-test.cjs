@@ -3,6 +3,7 @@ const assert=require('node:assert/strict')
 const path=require('node:path')
 const {chromium}=require('playwright')
 const dynamic=require('./locale-master-dynamic.json')
+const home=require('./locale-master-home.json')
 const base='https://stormborngames.netlify.app'
 const lose='Replace all local profiles, groups, statistics and progress with this backup?'
 const purchase='Spend 20 coins for Canada · Common · 4 draws · first new, then 25% new · repeats return 3 coins? Each missing piece has a 40% chance.'
@@ -42,6 +43,12 @@ async function main(){
 
   for(const [code,strings] of Object.entries(dynamic)){
    await picker.selectOption(code)
+   const newHomeKeys=Object.keys(home[code]).filter(k=>!k.includes('{')&&home[code][k]!==k)
+   const newHomeSources=[...newHomeKeys,'Daily · Madagascar · normal →','13 countries and territories']
+   const newHomeTranslated=await page.evaluate(values=>values.map(value=>window.StormbornTranslate(value)),newHomeSources)
+   for(let i=0;i<newHomeSources.length;i++)assert.notEqual(newHomeTranslated[i],newHomeSources[i],code+': untranslated '+newHomeSources[i])
+   assert.match(stripBidi(newHomeTranslated.at(-1)),/13/)
+   assert.ok(!stripBidi(await page.locator('#swDaily').textContent()).startsWith('Daily · '),code+': visible Daily label')
    const msgs=await page.evaluate(values=>values.map(value=>window.StormbornTranslate(value)),[
     purchase,restore,'Finish another geography puzzle for 250 coins.',
     'Received Banff #2 · repeat +4','Permanently place Banff in Alberta?',
