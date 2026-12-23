@@ -54,7 +54,7 @@ const server=http.createServer((req,res)=>{
     assert.equal(await p.locator('#placeNow').textContent(),'Place on Earth')
    }
   }
-  await p.locator('#placeNow').tap()
+  await Promise.all([p.waitForURL(url=>url.searchParams.get('polar')==='antarctica',{waitUntil:'load'}),p.locator('#placeNow').tap()])
   assert.equal(new URL(p.url()).searchParams.get('polar'),'antarctica')
   await settle()
   assert.deepEqual(await statuses(),{arctic:'ready',antarctica:'ready',coins:750,countries:1})
