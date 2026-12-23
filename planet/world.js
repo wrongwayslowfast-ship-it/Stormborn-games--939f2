@@ -131,14 +131,35 @@ const World=(()=>{
    }
   }
  }
+ // Polar regions are permanent per-player decorations, not country placements.
+ // Keep these flags inside the existing versioned wallet so backups and updates
+ // retain them without changing country totals, scores or legacy save keys.
+ const poles=['arctic','antarctica']
+ const polarKey=id=>'polarPlaced.'+id
+ function polarStatus(state,id){
+  if(!poles.includes(id))return 'locked'
+  if(state.preferences[polarKey(id)]===true)return 'placed'
+  return Object.values(state.earned).includes(id)?'ready':'locked'
+ }
+ function placePolar(id){
+  if(!poles.includes(id))return false
+  return change(state=>{
+   if(polarStatus(state,id)!=='ready')return false
+   state.preferences[polarKey(id)]=true
+   state.revision++
+   return true
+  })
+ }
  function offer(s){
   const button=document.getElementById('placeNow')
   const {s:state}=totals(),id=s.game.id
-  const available=state.unlocked[id]&&!state.placed[id]
+  const polar=poles.includes(id)
+  const available=polar?polarStatus(state,id)==='ready':state.unlocked[id]&&!state.placed[id]
   button.hidden=!available
-  button.onclick=()=>location.href='?game=world&place='+encodeURIComponent(id)
+  button.textContent=polar?'Place on Earth':'Place country now'
+  button.onclick=()=>location.href=polar?'?polar='+encodeURIComponent(id):'?game=world&place='+encodeURIComponent(id)
   const label=document.getElementById('rewardText')
   label.textContent=(s.rewarded?'+'+Economy.config.reward+' Stormborn Coins · ':'')+state.coins.toLocaleString()+' coins'+(available?' · Your piece is saved. Place it now or later.':'')
  }
- return {game,active,setup,restore,select,commit,card,afterRender,totals,change,reward,offer,names}
+ return {game,active,setup,restore,select,commit,card,afterRender,totals,change,reward,offer,names,polarStatus,placePolar}
 })()

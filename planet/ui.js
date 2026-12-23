@@ -65,7 +65,7 @@
    btn('Geography puzzles',()=>{home(false);document.querySelector('.collections').scrollIntoView()})+
    btn('Boxes',()=>shop())+btn('Inventory',()=>list(true))+btn('Collections',()=>list(false))+
    btn('My World',()=>myWorld())+btn('Progress',()=>{if($('swPanel').hidden)$('swOpen').click();$('swTabs').children[1].click();$('league').scrollIntoView()})+
-   btn('Settings',settings)+'</nav>'
+   btn('Tutorial',tutorial)+btn('Settings',settings)+'</nav>'
  }
  function mount(title,make,scroll=true){
   buttons.length=0;message=''
@@ -81,18 +81,59 @@
   buttons.length=0
   const {s,ready,earned,placed}=World.totals()
   const {placed:objects,groups}=InventoryLibrary.stats(s)
-  const globe='<div><canvas id="earthGlobe" width="640" height="640" aria-label="Rotatable Earth" tabindex="0" style="width:100%;height:auto;display:block;touch-action:none"></canvas><div class="pbar"><button id="earthWest" aria-label="Rotate west">←</button><button id="earthEast" aria-label="Rotate east">→</button><button id="earthNorth" aria-label="Rotate north">↑</button><button id="earthSouth" aria-label="Rotate south">↓</button><button id="earthIn" aria-label="Zoom in">+</button><button id="earthOut" aria-label="Zoom out">−</button></div></div>'
+  const globe='<div><div class="earth-stage"><canvas id="earthGlobe" width="640" height="640" aria-label="Rotatable Earth" tabindex="0" style="width:100%;height:auto;display:block;touch-action:none"></canvas><button id="pole-arctic" class="pole-target" type="button" hidden>North Pole</button><button id="pole-antarctica" class="pole-target" type="button" hidden>South Pole</button></div><div class="pbar"><button id="earthWest" aria-label="Rotate west">←</button><button id="earthEast" aria-label="Rotate east">→</button><button id="earthNorth" aria-label="Rotate north">↑</button><button id="earthSouth" aria-label="Rotate south">↓</button><button id="earthIn" aria-label="Zoom in">+</button><button id="earthOut" aria-label="Zoom out">−</button></div><p id="polarStatus" role="status">Select a polar region.</p></div>'
 
   present('<div class="phero">'+globe+'<div>'+header('MY PLANET')+'<h2>World Builder</h2><p>'+placed.length+' / 198 countries and territories placed · '+objects+' objects</p>'+
    (earned.length?btn(ready.length?'Place countries · '+ready.length:'Explore Earth',()=>goto('world'),'main'):'<p>Finish a country puzzle to unlock Earth.</p>')+
    '<div class="pbar">'+btn('Cultural collections',()=>list(false))+
    ['arctic','antarctica'].map(id=>btn(destinations[id]+' · '+(groups[id]||0)+'/50',()=>myWorld(id))).join('')+'</div>'+
+   '<section class="polar-panel"><h3>Polar regions</h3><div class="pbar">'+
+   ['arctic','antarctica'].map(id=>'<button type="button" id="polarPiece-'+id+'" aria-pressed="false"><strong>'+SGE.get(id).title+'</strong><small></small></button>').join('')+
+   '</div></section>'+
    (ProgressCloud.android?'':'<a href="/storage-lab.html" target="_blank" rel="noopener">Storage laboratory (website)</a>')+'</div></div>'+nav(),scroll)
-  mountEarth(s,groups)
+  mountEarth(s,groups,query.get('polar'))
  }
- function mountEarth(state,groups){
+ function mountEarth(state,groups,requestedPolar){
   const canvas=$('earthGlobe'),ctx=canvas.getContext('2d'),rad=Math.PI/180
-  let lon=0,lat=15,zoom=1,frame=0
+  let lon=0,lat=15,zoom=1,frame=0,selectedPolar=null
+  const polarIds=['arctic','antarctica']
+  const statusNode=$('polarStatus')
+  const poleVectors={arctic:[0,0,1],antarctica:[0,0,-1]}
+  const poleButtons=Object.fromEntries(polarIds.map(id=>[id,$('pole-'+id)]))
+  const pieceButtons=Object.fromEntries(polarIds.map(id=>[id,$('polarPiece-'+id)]))
+  function updatePieces(){
+   for(const id of polarIds){
+    const status=World.polarStatus(state,id),button=pieceButtons[id]
+    button.setAttribute('aria-pressed',String(selectedPolar===id))
+    button.classList.toggle('chosen',selectedPolar===id)
+    button.querySelector('small').textContent=status==='placed'?'Region placed':status==='ready'?'Ready to place':'Finish the polar puzzle first.'
+    poleButtons[id].classList.toggle('placed',status==='placed')
+   }
+  }
+  function selectPolar(id){
+   const status=World.polarStatus(state,id)
+   if(status==='locked'){goto(id);return}
+   if(status==='placed'){statusNode.textContent='Region placed';return}
+   selectedPolar=id;statusNode.textContent='Rotate Earth and tap the correct pole.'
+   updatePieces();refresh();canvas.parentElement.scrollIntoView({block:'start'})
+  }
+  function placePolar(id){
+   if(!selectedPolar){statusNode.textContent='Select a polar region.';return}
+   if(id!==selectedPolar){statusNode.textContent='Try the other pole.';return}
+   try{
+    if(!World.placePolar(id)){statusNode.textContent='Finish the polar puzzle first.';return}
+    state=World.totals().s;selectedPolar=null
+    statusNode.textContent='Region placed';updatePieces();refresh()
+   }catch{statusNode.textContent='Could not save. Check available storage and try again.'}
+  }
+  for(const id of polarIds){
+   pieceButtons[id].onclick=()=>selectPolar(id)
+   poleButtons[id].onclick=()=>placePolar(id)
+  }
+  updatePieces()
+  if(polarIds.includes(requestedPolar)&&World.polarStatus(state,requestedPolar)==='ready'){
+   selectedPolar=requestedPolar;statusNode.textContent='Rotate Earth and tap the correct pole.';updatePieces()
+  }
   const points=new Map(),pointers=new Map()
   const vector=(x,y)=>{const a=((x-14)/2.7-180)*rad,b=(85-(y-19)/3)*rad;return [Math.cos(b)*Math.cos(a),Math.cos(b)*Math.sin(a),Math.sin(b)]}
   function rings(d){return d.split('M').filter(Boolean).map(r=>Array.from(r.matchAll(/(-?[\d.]+),(-?[\d.]+)/g),m=>vector(+m[1],+m[2]))).filter(r=>r.length>2)}
@@ -101,7 +142,7 @@
   shapes.unshift({id:'',rings:rings(land)})
   // Natural Earth 1:110m simplified Antarctic coastline; triangulate toward the pole to preserve the cap at the horizon.
   const ice=[[-179.1,-84.1],[-143.1,-85],[-153.6,-83.7],[-152.9,-82],[-156.8,-81.1],[-146.4,-80.3],[-155.3,-79.1],[-158.4,-76.9],[-151.3,-77.4],[-146.1,-76.5],[-146.2,-75.4],[-135.2,-74.3],[-121.1,-74.5],[-113.9,-73.7],[-107.6,-75.2],[-100.1,-74.9],[-103.7,-72.6],[-74.9,-73.9],[-67.4,-72.5],[-68.5,-69.7],[-67.7,-67.3],[-63.6,-64.9],[-57.8,-63.3],[-62,-64.8],[-62.1,-66.2],[-65.7,-68],[-61.8,-70.7],[-60.8,-73.7],[-70.6,-76.6],[-77.2,-76.7],[-73.7,-77.9],[-78,-79.2],[-58.2,-83.2],[-28.5,-80.3],[-29.7,-79.3],[-35.6,-79.5],[-35.8,-78.3],[-17.5,-75.1],[-15.7,-74.5],[-16.5,-73.9],[-15.4,-73.1],[-6.9,-70.9],[-0.2,-71.6],[7.7,-69.9],[10.8,-70.8],[13.4,-70],[27.1,-70.5],[33.9,-68.5],[38.6,-69.8],[54.5,-65.8],[61.4,-68],[68.9,-67.9],[69.7,-69.2],[67.8,-70.3],[69.1,-70.7],[67.9,-71.9],[69.9,-72.3],[73.9,-69.9],[88,-66.2],[95.8,-67.4],[99.7,-67.2],[102.8,-65.6],[106.2,-66.9],[113.6,-65.9],[119.8,-67.3],[134.8,-66.2],[135.1,-65.3],[137.5,-67],[145.5,-66.9],[148.8,-68.4],[171.2,-71.7],[163.6,-76.2],[164.7,-78.2],[167,-78.8],[161.8,-79.2],[159.8,-80.9],[169.4,-83.8],[180,-84.7]].map(([a,b])=>vector(14+(180+a)*2.7,19+(85-b)*3))
-  const south=vector(500,544)
+  const south=poleVectors.antarctica
   shapes.push({id:'antarctica',rings:ice.map((v,i)=>[south,v,ice[(i+1)%ice.length]]),center:south,ice:true})
   function draw(){
    frame=0
@@ -118,13 +159,29 @@
     for(let i=1;i<out.length;i++)ctx.lineTo(...xy(out[i]))
     ctx.closePath()
    }
-   for(const shape of shapes){ctx.fillStyle=shape.ice?'#e4f2f5':state.placed[shape.id]?'#ffc971':shape.id?'#67bac1':'#657b89';if(shape.ice){for(const ring of shape.rings){ctx.beginPath();outline(ring);ctx.fill()}continue}ctx.beginPath();for(const ring of shape.rings)outline(ring);ctx.fill('evenodd');ctx.strokeStyle='#163a50';ctx.lineWidth=.65;ctx.stroke()}
+   for(const shape of shapes){ctx.fillStyle=shape.ice?(World.polarStatus(state,'antarctica')==='placed'?'#ffc971':'#e4f2f5'):state.placed[shape.id]?'#ffc971':shape.id?'#67bac1':'#657b89';if(shape.ice){for(const ring of shape.rings){ctx.beginPath();outline(ring);ctx.fill()}continue}ctx.beginPath();for(const ring of shape.rings)outline(ring);ctx.fill('evenodd');ctx.strokeStyle='#163a50';ctx.lineWidth=.65;ctx.stroke()}
+   if(World.polarStatus(state,'arctic')==='placed'){
+    const ring=[],b=66.56*rad
+    for(let i=0;i<360;i+=4){const a=i*rad;ring.push([Math.cos(b)*Math.cos(a),Math.cos(b)*Math.sin(a),Math.sin(b)])}
+    ctx.fillStyle='rgba(255,201,113,.32)'
+    for(let i=0;i<ring.length;i++){ctx.beginPath();outline([poleVectors.arctic,ring[i],ring[(i+1)%ring.length]]);ctx.fill()}
+   }
    // Polar circles are geographic guides, not invented country boundaries.
    for(const pole of [-66.56,66.56]){ctx.beginPath();let pen=false;for(let i=0;i<=360;i+=2){const a=i*rad,b=pole*rad,p=project([Math.cos(b)*Math.cos(a),Math.cos(b)*Math.sin(a),Math.sin(b)]);if(p[2]<0){pen=false;continue}const q=xy(p);if(pen)ctx.lineTo(...q);else ctx.moveTo(...q);pen=true}ctx.strokeStyle='#d5eef5';ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
    points.clear()
    if(!state.preferences.hide)for(const shape of shapes){if(!shape.center||!groups[shape.id])continue;const p=project(shape.center);if(p[2]<0)continue;const [x,y]=xy(p);ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fillStyle='#ffc25b';ctx.fill();ctx.fillStyle='#132c36';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText(groups[shape.id],x,y+4);points.set(shape.id,[x,y])}
    const shade=ctx.createRadialGradient(C-R*.32,C-R*.36,R*.12,C,C,R);shade.addColorStop(0,'rgba(255,255,255,.12)');shade.addColorStop(.65,'rgba(0,0,0,0)');shade.addColorStop(1,'rgba(0,12,30,.38)');ctx.fillStyle=shade;ctx.fillRect(0,0,640,640)
    ctx.restore()
+   // The two targets follow the projected poles, disappear on the far side
+   // and are never placed by a pan or pinch on the canvas. Keyboard users
+   // can focus either visible target button.
+   for(const id of polarIds){
+    const projected=project(poleVectors[id]),[x,y]=xy(projected),button=poleButtons[id]
+    button.hidden=projected[2]<=0.025||x<20||x>620||y<20||y>620
+    button.style.left=(x/640*100)+'%'
+    button.style.top=(y/640*100)+'%'
+    button.classList.toggle('chosen',selectedPolar===id)
+   }
   }
   function refresh(){if(!frame)frame=requestAnimationFrame(draw)}
   function move(dx,dy){lon=(lon+dx)%360;lat=Math.max(-90,Math.min(90,lat+dy));refresh()}
@@ -137,11 +194,63 @@
   canvas.addEventListener('keydown',e=>{const f={ArrowLeft:()=>move(-15,0),ArrowRight:()=>move(15,0),ArrowUp:()=>move(0,15),ArrowDown:()=>move(0,-15),'+':()=>scale(1.2),'-':()=>scale(1/1.2)}[e.key];if(f){e.preventDefault();f()}})
   draw()
  }
+ // A self-contained practice board. No wallet, rankings, timer, persistence
+ // or network calls: replaying or quitting cannot affect real puzzle progress.
+ function tutorial(){
+  buttons.length=0
+  let selected=null,fitted=new Set(),drag=null
+  const paths=['M15 15L78 10 87 48 65 85 20 75 8 48Z','M20 8L66 20 94 50 70 88 35 90 14 61Z']
+  const icon=(i,filled)=>'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="'+paths[i]+'" fill="'+(filled?['#83edd2','#ffd17a'][i]:'none')+'" stroke="'+(filled?'#113b4c':'#80aabc')+'" stroke-width="3" stroke-linejoin="round"/></svg>'
+  present('<section class="pbox worlds-tutorial"><h2>Tutorial</h2><p>Practice only — no coins or scores.</p>'+
+   '<p>Drag a piece to the map, or tap a piece and then tap its location.</p>'+
+   '<div class="tutorial-map" aria-label="Practice map">'+[1,0].map(i=>'<button data-tutorial-target="'+i+'" aria-label="Position '+(i+1)+'">'+icon(i,false)+'</button>').join('')+'</div>'+
+   '<div class="tutorial-tray">'+[0,1].map(i=>'<button data-tutorial-piece="'+i+'" aria-pressed="false" aria-label="Piece '+(i+1)+'">'+icon(i,true)+'</button>').join('')+'</div>'+
+   '<p id="tutorialStatus" role="status">Choose a piece</p><div class="pbar">'+
+   btn('Replay tutorial',tutorial)+btn('Exit tutorial',()=>home(), 'main')+'</div></section>')
+  const status=$('tutorialStatus')
+  const loose=[...root.querySelectorAll('[data-tutorial-piece]')]
+  const targets=[...root.querySelectorAll('[data-tutorial-target]')]
+  function choose(i){
+   if(fitted.has(i))return
+   selected=i
+   for(const b of loose){const on=+b.dataset.tutorialPiece===i;b.classList.toggle('chosen',on);b.setAttribute('aria-pressed',String(on))}
+   status.textContent='Piece selected. Choose its position.'
+  }
+  function fit(i){
+   if(fitted.has(i))return
+   if(selected===null){status.textContent='Choose a piece first.';return}
+   if(i!==selected){status.textContent='Try a different position.';return}
+   fitted.add(i);selected=null
+   const piece=loose.find(b=>+b.dataset.tutorialPiece===i)
+   piece.disabled=true;piece.classList.remove('chosen');piece.setAttribute('aria-pressed','false')
+   const target=targets.find(b=>+b.dataset.tutorialTarget===i)
+   target.innerHTML=icon(i,true);target.disabled=true
+   status.textContent=fitted.size===2?'Practice complete!':'Piece fitted.'
+  }
+  for(const target of targets)target.onclick=()=>fit(+target.dataset.tutorialTarget)
+  for(const piece of loose){
+   const i=+piece.dataset.tutorialPiece
+   piece.onclick=()=>choose(i)
+   piece.onpointerdown=e=>{if(e.button!==0)return;choose(i);drag={id:e.pointerId,x:e.clientX,y:e.clientY,ghost:null};piece.setPointerCapture(e.pointerId)}
+   piece.onpointermove=e=>{
+    if(!drag||drag.id!==e.pointerId)return
+    if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return
+    if(!drag.ghost){drag.ghost=piece.cloneNode(true);drag.ghost.removeAttribute('data-tutorial-piece');drag.ghost.style.cssText='position:fixed;z-index:99;width:72px;height:72px;padding:0;pointer-events:none;opacity:.85';root.append(drag.ghost)}
+    drag.ghost.style.left=e.clientX-36+'px';drag.ghost.style.top=e.clientY-36+'px'
+   }
+   piece.onpointerup=e=>{
+    if(!drag||drag.id!==e.pointerId)return
+    const moved=!!drag.ghost;drag.ghost?.remove();drag=null
+    if(moved){const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-tutorial-target]');if(target)fit(+target.dataset.tutorialTarget)}
+   }
+   piece.onpointercancel=()=>{drag?.ghost?.remove();drag=null}
+  }
+ }
  function settings(){
   mount('SETTINGS',()=>btn(World.totals().s.preferences.hide?'Show object clusters':'Hide object clusters',()=>{
    World.change(s=>s.preferences.hide=!s.preferences.hide);settings()
   })+'<p>These settings belong to this player. Use Rankings → Players for backups and profile switching.</p>'+
-  btn('Players and backups',()=>{if($('swPanel').hidden)$('swOpen').click();$('swTabs').children[2].click();$('league').scrollIntoView()})+
+  btn('Tutorial',tutorial)+btn('Players and backups',()=>{if($('swPanel').hidden)$('swOpen').click();$('swTabs').children[2].click();$('league').scrollIntoView()})+
   '<p>Earn '+config.reward+' coins for each geography finish, including replays. Coins have no cash value. Country maps unlock Earth pieces. Finish a polar board to place its objects in My World.</p>')
  }
  function choosePack(){
@@ -317,5 +426,6 @@
  if(query.get('planet')==='my')myWorld()
  else if(query.get('planet')==='collections')list(false)
  else if(query.get('planet')==='inventory')list(true)
+ else if(query.get('planet')==='tutorial')tutorial()
  else home(false)
 })()

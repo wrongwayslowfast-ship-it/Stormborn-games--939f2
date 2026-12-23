@@ -1,5 +1,20 @@
 # Stormborn Worlds
 
+## Polar placement and practice (1.4.3)
+
+Complete the Arctic and Antarctica geography boards to unlock their own
+polar-region pieces. Return to the rotating Earth, select an earned region,
+rotate to the correct pole and tap its marker. Both placements persist with
+the player's existing wallet and portable backup, independently of the
+198 countries and territories. They do not grant extra coins or ranking
+scores. Previously completed polar boards unlock their pieces immediately.
+
+Open **Tutorial** from the home screen or Settings for an optional,
+replayable, offline two-piece practice board. Practice uses no real
+inventory, scores, timers or rewards. The new UI is bundled in all 24
+interface languages, including RTL layouts. The Android package name and
+existing upgrade certificate are unchanged.
+
 ## Global field guide and polar puzzles (1.4.0)
 
 The [game](https://stormborngames.netlify.app/) now includes Greenland, the Arctic and Antarctica. Find all three on the geography screen. Under **Cultural collections**, choose from 198 country and territory series and two additional polar series. Every series has 50 playable objects and 650 pieces. Players earn all currency through geography play. For the Arctic and Antarctica, finish the relevant geography board before placing objects in **My World**.

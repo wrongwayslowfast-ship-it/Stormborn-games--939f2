@@ -67,7 +67,7 @@ const ProgressCloud=(()=>{
   const earned=dictionary(base.earned,local.earned,remote.earned)
   const unlocked=dictionary(base.unlocked,local.unlocked,remote.unlocked)
   const placed=dictionary(base.placed,local.placed,remote.placed)
-  const preferences=value(base.preferences,local.preferences,remote.preferences)
+  const preferences=dictionary(base.preferences,local.preferences,remote.preferences)
   if([earned,unlocked,placed,preferences].includes(incompatible))return incompatible
   const coins=base.coins+Economy.config.reward*(Object.keys(earned).length-Object.keys(base.earned).length)
   const result={...base,earned,unlocked,placed,preferences,coins,revision:Math.max(local.revision,remote.revision)+1}

@@ -242,5 +242,23 @@
     "Sharing is optional. You can view live standings without sharing your scores. Choose a nickname without personal details if you want to compete. The official server is filled in for you. New attempts share your display name, avatar, optional country, finish history and placement timing with that server. Anyone with a group code can see group standings. Offline results are queued and marked as community scores.",
     "Source · Heritage reference ↗",
     "Stored in this browser. No account required."
+  ],
+  "locale-master-polar-tutorial.json": [
+    "Exit tutorial",
+    "Finish the polar puzzle first.",
+    "North Pole",
+    "Place on Earth",
+    "Polar regions",
+    "Practice complete!",
+    "Practice map",
+    "Practice only — no coins or scores.",
+    "Ready to place",
+    "Region placed",
+    "Replay tutorial",
+    "Rotate Earth and tap the correct pole.",
+    "Select a polar region.",
+    "South Pole",
+    "Try the other pole.",
+    "Tutorial"
   ]
 }
