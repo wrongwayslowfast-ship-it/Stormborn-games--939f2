@@ -10,6 +10,14 @@ const packaged=fs.readFileSync(process.argv[2]||'index.html')
 const previous=process.argv[3]?fs.readFileSync(process.argv[3]):packaged
 const cors={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type'}
 ;(async()=>{
+ // Current Android builds also provision a private progress backup. Serve
+ // that route in this isolated harness; no network reaches a live site.
+ const {makeProgress}=await import('../netlify/functions/progress.mjs')
+ const saves=new Map();let revision=0
+ const progress=makeProgress({isEnabled:()=>true,getProgressStore:()=>({
+  getWithMetadata:async key=>structuredClone(saves.get(key)||null),
+  setJSON:async(key,data,o)=>{const old=saves.get(key);if(o.onlyIfNew&&old||o.onlyIfMatch&&old?.etag!==o.onlyIfMatch)return {modified:false};saves.set(key,{data:structuredClone(data),etag:String(++revision)});return {modified:true}}
+ })})
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox']})
  try{
   const c=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'})
@@ -18,6 +26,11 @@ const cors={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':
   await c.route('**/*',async route=>{
    const q=route.request(),h=q.headers()
    if(q.url().startsWith(origin+'/'))return route.fulfill({body:current,contentType:'text/html'})
+   if(q.url()==='https://stormborngames.netlify.app/.netlify/functions/progress'){
+    if(!connected)return route.abort('internetdisconnected')
+    const response=await progress(new Request(q.url(),{method:q.method(),headers:{...h,origin},body:q.postData()||undefined}))
+    return route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:await response.text()})
+   }
    if(q.url()!==api){unexpected.push(q.url());return route.abort()}
    if(q.method()==='OPTIONS')return route.fulfill({status:204,headers:cors})
    if(!connected)return route.abort('internetdisconnected')
@@ -48,7 +61,8 @@ const cors={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':
   assert.match(group,/^[0-9a-f]{24}$/)
   await p.getByText('Optional online competition',{exact:true}).tap()
   assert.equal(await p.inputValue('#swShare'),'group')
-  assert.deepEqual(requests,[])
+  // Current releases permit read-only standings before sharing consent.
+  assert(requests.every(r=>r.action==='rank'))
   await p.tap('#swConnect')
   await p.tap('#swOnlineBoard')
   await p.waitForFunction(()=>document.querySelector('#swNote').textContent.includes('Last sync'))

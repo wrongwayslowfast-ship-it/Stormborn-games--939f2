@@ -7,7 +7,8 @@ const key=x=>typeof x==='string'&&/^[a-f0-9]{24}$/.test(x)
 function check(ok){if(!ok)throw new RangeError('Invalid request')}
 function replay(run,now){
  check(SRE.valid(run,maps)&&key(run.uid))
- const {uid,id,mode,ms,end,hints,misses,challenge,events}=run
+ const {uid,id,mode,ms,end,hints,misses,challenge,events,attempt}=run
+ check(attempt===undefined||key(attempt))
  const world=run.world===true
  if(world)check(!maps.get(id).board&&challenge===undefined)
  const m=world?{n:1}:maps.get(id)
@@ -32,19 +33,29 @@ function replay(run,now){
   else placed.add(piece)
  }
  check(placed.size===m.n&&errors===misses.length&&assists===hints&&ms-prev<2000)
- return {uid,id,mode,ms,end,hints,misses,challenge,world}
+ return {uid,id,mode,ms,end,hints,misses,challenge,world,...(attempt?{attempt}:{}),trace:hash(JSON.stringify([id,mode,end,ms,hints,misses,challenge,world,events]))}
 }
-async function update(store,k,fn){
- for(let n=0;n<5;n++){
+// Serialize mutations of the same scope/token in this function instance.
+// Cross-instance consistency retains strong reads and conditional writes.
+const locks=new Map()
+async function locked(k,fn){
+ const prior=locks.get(k)||Promise.resolve();let release
+ const gate=new Promise(r=>{release=r});locks.set(k,gate)
+ await prior
+ try{return await fn()}finally{release();if(locks.get(k)===gate)locks.delete(k)}
+}
+async function update(store,k,fn){return locked(k,async()=>{
+ for(let n=0;n<8;n++){
   const old=await store.getWithMetadata(k,{type:'json'})
   const data=old?.data||{runs:[],starts:{}}
   const result=fn(data)
   if(result==='duplicate')return result
   const {modified}=await store.setJSON(k,data,old?{onlyIfMatch:old.etag}:{onlyIfNew:true})
   if(modified)return result
+  await new Promise(r=>setTimeout(r,Math.min(100,2**n)+Math.floor(Math.random()*8)))
  }
  throw Error('Please retry')
-}
+})}
 async function handle(store,body,now=Date.now()){
  check(body&&typeof body==='object')
  const {scope,token,action,run,name,filter}=body
@@ -55,7 +66,10 @@ async function handle(store,body,now=Date.now()){
   check(key(run?.uid)&&maps.has(run.id)&&SRE.modes.includes(run.mode))
   return update(store,id,data=>{
    if(data.runs.some(r=>r.uid===run.uid)||data.starts[run.uid])return 'duplicate'
-   data.starts={[run.uid]:{at:now,id:run.id,mode:run.mode}}
+   // Keep multiple active device attempts, bounded in age and count.
+   const starts=Object.entries(data.starts).filter(([,v])=>v.at>=now-86400000).sort((a,b)=>a[1].at-b[1].at)
+   data.starts=Object.fromEntries(starts.slice(-31))
+   data.starts[run.uid]={at:now,id:run.id,mode:run.mode}
    return 'started'
   })
  }
@@ -63,7 +77,10 @@ async function handle(store,body,now=Date.now()){
   check(typeof name==='string'&&name.length>0&&name.length<=40&&!/[\u0000-\u001f\u202a-\u202e]/.test(name))
   const r=replay(run,now)
   return update(store,id,data=>{
-   if(data.runs.some(x=>x.uid===r.uid||(x.id===r.id&&x.mode===r.mode&&x.end===r.end)))return 'duplicate'
+   if(data.runs.some(x=>x.uid===r.uid||
+    (r.attempt&&x.attempt===r.attempt)||
+    (!r.attempt&&x.trace===r.trace)||
+    (!x.trace&&x.id===r.id&&x.mode===r.mode&&x.end===r.end)))return 'duplicate'
    if(r.world){
     check(data.runs.some(x=>!x.world&&x.id===r.id))
     if(data.runs.some(x=>x.world&&x.id===r.id))return 'duplicate'
@@ -79,11 +96,15 @@ async function handle(store,body,now=Date.now()){
   })
  }
  if(action==='withdraw'){
-  await store.delete(id)
+  await locked(id,()=>store.delete(id))
   return 'removed'
  }
  check(action==='rank'&&filter)
- const {map,mode,period,n,timed}=filter
+ const {map,mode,period,n,timed,limit,offset=0}=filter
+ check(map===undefined||map===null||typeof map==='string')
+ check(timed===undefined||typeof timed==='boolean')
+ check(limit===undefined||(Number.isInteger(limit)&&limit>=1&&limit<=100))
+ check(Number.isSafeInteger(offset)&&offset>=0&&(limit!==undefined||offset===0))
  check(Number.isInteger(n)&&n>=1&&n<=45&&['all',...SRE.modes].includes(mode))
  check(['all','day','week','month','season'].includes(period))
  const day=Math.floor(now/86400000),daily=map==='!daily'
@@ -98,16 +119,25 @@ async function handle(store,body,now=Date.now()){
  }
  const results=[]
  const {blobs}=await store.list({prefix})
- for(let i=0;i<blobs.length;i+=12){
-  await Promise.all(blobs.slice(i,i+12).map(async b=>{
+ for(let i=0;i<blobs.length;i+=32){
+  await Promise.all(blobs.slice(i,i+32).map(async b=>{
    const data=await store.get(b.key,{type:'json'})
    if(!data?.name)return
    const eligible=data.runs.filter(r=>(!timed||r.timed)&&(!daily||r.challenge===day))
    const value=SRE.score(n,eligible,selected,mode,period==='all'&&!daily?0:+from)
-   if(Number.isFinite(value))results.push({name:data.name,value,self:b.key===id})
+   if(Number.isFinite(value))results.push({name:data.name,value,self:b.key===id,identity:b.key})
   }))
  }
- results.sort((a,b)=>(a.value-b.value)*(SRE.low.has(n)?1:-1))
- return {results,at:now}
+ // Use exact score direction, then deterministic nickname and private key
+ // order. Equal displayed scores share competition rank across page bounds.
+ results.sort((a,b)=>(a.value-b.value)*(SRE.low.has(n)?1:-1)||(a.name<b.name?-1:a.name>b.name?1:0)||(a.identity<b.identity?-1:a.identity>b.identity?1:0))
+ if(limit===undefined)return {results:results.map(({identity,...r})=>r),at:now}
+ let position=0
+ const orderedResults=results.map(({identity,...r},i)=>{
+  if(!i||SRE.format(n,r.value)!==SRE.format(n,results[i-1].value))position=i+1
+  return {...r,position}
+ })
+ const self=orderedResults.find(r=>r.self)||null
+ return {results:orderedResults.slice(offset,offset+limit),at:now,total:orderedResults.length,offset,limit,self}
 }
 module.exports={handle}

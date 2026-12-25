@@ -11,7 +11,9 @@
     "States placed": "ایالت‌های جانمایی‌شده",
     "USA puzzle map": "نقشهٔ معمای ایالات متحده",
     "Piece {number}": "قطعهٔ {number}",
-    "Position {number}": "موقعیت {number}"
+    "Position {number}": "موقعیت {number}",
+    "Previous standings page": "صفحه قبلی جدول رتبه‌بندی",
+    "Next standings page": "صفحه بعدی جدول رتبه‌بندی"
   },
   "he": {
     "Regional object map": "מפת פריטים לפי אזור",
@@ -25,7 +27,9 @@
     "States placed": "מדינות ארה״ב שהוצבו",
     "USA puzzle map": "מפת הפאזל של ארה״ב",
     "Piece {number}": "חלק {number}",
-    "Position {number}": "מיקום {number}"
+    "Position {number}": "מיקום {number}",
+    "Previous standings page": "העמוד הקודם בדירוג",
+    "Next standings page": "העמוד הבא בדירוג"
   },
   "ko": {
     "Regional object map": "지역별 물품 지도",
@@ -39,7 +43,9 @@
     "States placed": "배치한 주",
     "USA puzzle map": "미국 퍼즐 지도",
     "Piece {number}": "조각 {number}",
-    "Position {number}": "위치 {number}"
+    "Position {number}": "위치 {number}",
+    "Previous standings page": "이전 순위 페이지",
+    "Next standings page": "다음 순위 페이지"
   },
   "th": {
     "Regional object map": "แผนที่ไอเทมตามภูมิภาค",
@@ -53,7 +59,9 @@
     "States placed": "รัฐที่วางแล้ว",
     "USA puzzle map": "แผนที่ปริศนาสหรัฐอเมริกา",
     "Piece {number}": "ชิ้นส่วน {number}",
-    "Position {number}": "ตำแหน่ง {number}"
+    "Position {number}": "ตำแหน่ง {number}",
+    "Previous standings page": "หน้าการจัดอันดับก่อนหน้า",
+    "Next standings page": "หน้าการจัดอันดับถัดไป"
   },
   "sw": {
     "Regional object map": "Ramani ya vitu kulingana na eneo",
@@ -67,7 +75,9 @@
     "States placed": "Majimbo yaliyowekwa",
     "USA puzzle map": "Ramani ya fumbo la Marekani",
     "Piece {number}": "Kipande {number}",
-    "Position {number}": "Nafasi {number}"
+    "Position {number}": "Nafasi {number}",
+    "Previous standings page": "Ukurasa uliotangulia wa viwango",
+    "Next standings page": "Ukurasa unaofuata wa viwango"
   },
   "fil": {
     "Regional object map": "Mapa ng mga bagay ayon sa rehiyon",
@@ -81,7 +91,9 @@
     "States placed": "Mga estadong nailagay na",
     "USA puzzle map": "Mapa ng palaisipan ng Estados Unidos",
     "Piece {number}": "Piraso {number}",
-    "Position {number}": "Posisyon {number}"
+    "Position {number}": "Posisyon {number}",
+    "Previous standings page": "Nakaraang pahina ng ranggo",
+    "Next standings page": "Susunod na pahina ng ranggo"
   },
   "de": {
     "Regional object map": "Karte regionaler Objekte",
@@ -95,7 +107,9 @@
     "States placed": "Platzierte Bundesstaaten",
     "USA puzzle map": "USA-Puzzlekarte",
     "Piece {number}": "Teil {number}",
-    "Position {number}": "Position {number}"
+    "Position {number}": "Position {number}",
+    "Previous standings page": "Vorherige Ranglistenseite",
+    "Next standings page": "Nächste Ranglistenseite"
   },
   "it": {
     "Regional object map": "Mappa degli oggetti regionali",
@@ -109,7 +123,9 @@
     "States placed": "Stati posizionati",
     "USA puzzle map": "Mappa del puzzle USA",
     "Piece {number}": "Pezzo {number}",
-    "Position {number}": "Posizione {number}"
+    "Position {number}": "Posizione {number}",
+    "Previous standings page": "Pagina precedente della classifica",
+    "Next standings page": "Pagina successiva della classifica"
   },
   "nl": {
     "Regional object map": "Kaart met regionale voorwerpen",
@@ -123,7 +139,9 @@
     "States placed": "Geplaatste staten",
     "USA puzzle map": "Puzzelkaart van de VS",
     "Piece {number}": "Stukje {number}",
-    "Position {number}": "Positie {number}"
+    "Position {number}": "Positie {number}",
+    "Previous standings page": "Vorige ranglijstpagina",
+    "Next standings page": "Volgende ranglijstpagina"
   },
   "pl": {
     "Regional object map": "Mapa przedmiotów regionalnych",
@@ -137,7 +155,9 @@
     "States placed": "Umieszczone stany",
     "USA puzzle map": "Mapa puzzli USA",
     "Piece {number}": "Element {number}",
-    "Position {number}": "Pozycja {number}"
+    "Position {number}": "Pozycja {number}",
+    "Previous standings page": "Poprzednia strona rankingu",
+    "Next standings page": "Następna strona rankingu"
   },
   "tr": {
     "Regional object map": "Bölgesel nesne haritası",
@@ -151,7 +171,9 @@
     "States placed": "Yerleştirilen eyaletler",
     "USA puzzle map": "ABD yapboz haritası",
     "Piece {number}": "Parça {number}",
-    "Position {number}": "Konum {number}"
+    "Position {number}": "Konum {number}",
+    "Previous standings page": "Önceki sıralama sayfası",
+    "Next standings page": "Sonraki sıralama sayfası"
   },
   "uk": {
     "Regional object map": "Карта регіональних предметів",
@@ -165,7 +187,9 @@
     "States placed": "Розміщені штати",
     "USA puzzle map": "Карта пазла США",
     "Piece {number}": "Деталь {number}",
-    "Position {number}": "Позиція {number}"
+    "Position {number}": "Позиція {number}",
+    "Previous standings page": "Попередня сторінка рейтингу",
+    "Next standings page": "Наступна сторінка рейтингу"
   },
   "vi": {
     "Regional object map": "Bản đồ vật phẩm vùng miền",
@@ -179,7 +203,9 @@
     "States placed": "Bang đã đặt",
     "USA puzzle map": "Bản đồ ghép hình Hoa Kỳ",
     "Piece {number}": "Mảnh {number}",
-    "Position {number}": "Vị trí {number}"
+    "Position {number}": "Vị trí {number}",
+    "Previous standings page": "Trang xếp hạng trước",
+    "Next standings page": "Trang xếp hạng tiếp theo"
   },
   "es": {
     "Regional object map": "Mapa de objetos regionales",
@@ -193,7 +219,9 @@
     "States placed": "Estados colocados",
     "USA puzzle map": "Mapa del puzle de EE. UU.",
     "Piece {number}": "Pieza {number}",
-    "Position {number}": "Posición {number}"
+    "Position {number}": "Posición {number}",
+    "Previous standings page": "Página anterior de la clasificación",
+    "Next standings page": "Página siguiente de la clasificación"
   },
   "zh": {
     "Regional object map": "地区物品地图",
@@ -207,7 +235,9 @@
     "States placed": "已放置的州",
     "USA puzzle map": "美国拼图地图",
     "Piece {number}": "拼图块 {number}",
-    "Position {number}": "位置 {number}"
+    "Position {number}": "位置 {number}",
+    "Previous standings page": "上一页排名",
+    "Next standings page": "下一页排名"
   },
   "hi": {
     "Regional object map": "क्षेत्रीय वस्तुओं का मानचित्र",
@@ -221,7 +251,9 @@
     "States placed": "लगाए गए राज्य",
     "USA puzzle map": "अमेरिका का पहेली मानचित्र",
     "Piece {number}": "टुकड़ा {number}",
-    "Position {number}": "स्थान {number}"
+    "Position {number}": "स्थान {number}",
+    "Previous standings page": "पिछला रैंकिंग पृष्ठ",
+    "Next standings page": "अगला रैंकिंग पृष्ठ"
   },
   "ar": {
     "Regional object map": "خريطة العناصر الإقليمية",
@@ -235,7 +267,9 @@
     "States placed": "الولايات المثبّتة",
     "USA puzzle map": "خريطة لغز الولايات المتحدة",
     "Piece {number}": "القطعة {number}",
-    "Position {number}": "الموضع {number}"
+    "Position {number}": "الموضع {number}",
+    "Previous standings page": "صفحة الترتيب السابقة",
+    "Next standings page": "صفحة الترتيب التالية"
   },
   "fr": {
     "Regional object map": "Carte des objets régionaux",
@@ -249,7 +283,9 @@
     "States placed": "États placés",
     "USA puzzle map": "Carte du puzzle des États-Unis",
     "Piece {number}": "Pièce {number}",
-    "Position {number}": "Position {number}"
+    "Position {number}": "Position {number}",
+    "Previous standings page": "Page précédente du classement",
+    "Next standings page": "Page suivante du classement"
   },
   "pt": {
     "Regional object map": "Mapa de objetos regionais",
@@ -263,7 +299,9 @@
     "States placed": "Estados posicionados",
     "USA puzzle map": "Mapa do quebra-cabeça dos EUA",
     "Piece {number}": "Peça {number}",
-    "Position {number}": "Posição {number}"
+    "Position {number}": "Posição {number}",
+    "Previous standings page": "Página anterior da classificação",
+    "Next standings page": "Próxima página da classificação"
   },
   "bn": {
     "Regional object map": "আঞ্চলিক বস্তুর মানচিত্র",
@@ -277,7 +315,9 @@
     "States placed": "বসানো অঙ্গরাজ্য",
     "USA puzzle map": "যুক্তরাষ্ট্রের ধাঁধার মানচিত্র",
     "Piece {number}": "টুকরো {number}",
-    "Position {number}": "অবস্থান {number}"
+    "Position {number}": "অবস্থান {number}",
+    "Previous standings page": "আগের র‍্যাঙ্কিং পৃষ্ঠা",
+    "Next standings page": "পরবর্তী র‍্যাঙ্কিং পৃষ্ঠা"
   },
   "ru": {
     "Regional object map": "Карта региональных предметов",
@@ -291,7 +331,9 @@
     "States placed": "Размещённые штаты",
     "USA puzzle map": "Карта пазла США",
     "Piece {number}": "Деталь {number}",
-    "Position {number}": "Позиция {number}"
+    "Position {number}": "Позиция {number}",
+    "Previous standings page": "Предыдущая страница рейтинга",
+    "Next standings page": "Следующая страница рейтинга"
   },
   "ja": {
     "Regional object map": "地域のアイテムマップ",
@@ -305,7 +347,9 @@
     "States placed": "配置済みの州",
     "USA puzzle map": "アメリカパズルの地図",
     "Piece {number}": "ピース {number}",
-    "Position {number}": "位置 {number}"
+    "Position {number}": "位置 {number}",
+    "Previous standings page": "前のランキングページ",
+    "Next standings page": "次のランキングページ"
   },
   "id": {
     "Regional object map": "Peta benda regional",
@@ -319,6 +363,8 @@
     "States placed": "Negara bagian yang dipasang",
     "USA puzzle map": "Peta puzzle Amerika Serikat",
     "Piece {number}": "Kepingan {number}",
-    "Position {number}": "Posisi {number}"
+    "Position {number}": "Posisi {number}",
+    "Previous standings page": "Halaman peringkat sebelumnya",
+    "Next standings page": "Halaman peringkat berikutnya"
   }
 }

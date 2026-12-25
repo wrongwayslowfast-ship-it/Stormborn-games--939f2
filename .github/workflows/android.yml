@@ -63,6 +63,9 @@ jobs:
           node storage/segmented-save-test.mjs
           node rankings/test.cjs
           node rankings/service-test.cjs
+          node rankings/stress-cross-instance-test.cjs
+          VERSION=fixed node rankings/stress-isolated.mjs 100 /tmp/worlds-leaderboard-100.json
+          node rankings/worlds-two-origin-test.cjs /tmp/worlds-web-test.html /tmp/worlds-android-test.html /tmp/worlds-two-origin.json
           node planet/catalog-test.cjs
           node planet/economy-test.cjs
           node planet/library-test.cjs
@@ -88,8 +91,8 @@ jobs:
         run: |
           VERSION=$(node -p "require('./release.json').version")
           CODE=$(node -p "require('./release.json').androidVersionCode")
-          test "$VERSION" = '1.4.3'
-          test "$CODE" -gt 133
+          test "$VERSION" = '1.4.4'
+          test "$CODE" -gt 134
           grep -F "stormborn-worlds-$VERSION" sw.js
           echo "WORLDS_VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "WORLDS_CODE=$CODE" >> "$GITHUB_ENV"
@@ -102,7 +105,7 @@ jobs:
           app=(root/'www/index.html').read_text()
           expected=web.replace('<html lang="en">','<html lang="en" data-worlds-app="android">',1).replace('id="swSaveBadge" hidden','id="swSaveBadge"',1)
           assert app==expected.replace("location.href='/?game=usa'", "location.href='/index.html?game=usa'").replace("location.href='/'", "location.href='/index.html'")
-          assert 'OFFLINE EDITION' not in app and 'v1.4.3 · Works offline' in app
+          assert 'OFFLINE EDITION' not in app and 'v1.4.4 · Works offline' in app
           PY2
           cd /tmp/stormborn-app
           npm init -y
@@ -166,14 +169,14 @@ jobs:
           grep -F "package: name='com.stormborn.worldpuzzles' versionCode='$WORLDS_CODE' versionName='$WORLDS_VERSION'" "$RUNNER_TEMP/apk-badging.txt"
           grep -F "uses-permission: name='android.permission.INTERNET'" "$RUNNER_TEMP/apk-badging.txt"
           unzip -t "$APK" | tail -1
-          cp "$APK" "$RUNNER_TEMP/Stormborn-Worlds-v1.4.3-update.apk"
+          cp "$APK" "$RUNNER_TEMP/Stormborn-Worlds-v1.4.4-update.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: Stormborn-Worlds-v1.4.3-verified-update
-          path: ${{ runner.temp }}/Stormborn-Worlds-v1.4.3-update.apk
+          name: Stormborn-Worlds-v1.4.4-verified-update
+          path: ${{ runner.temp }}/Stormborn-Worlds-v1.4.4-update.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: Stormborn-Worlds-v1.4.3-unsigned-AAB
+          name: Stormborn-Worlds-v1.4.4-unsigned-AAB
           path: /tmp/stormborn-app/android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error

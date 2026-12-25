@@ -1,5 +1,13 @@
 # Stormborn Worlds
 
+## Leaderboard reliability (1.4.4)
+
+Deterministic tie ordering, shared ranks across 100-row pages, bounded timed
+attempt tracking and idempotent score retries. Existing data keys, online
+consent, private family scopes, Android application ID, signing certificate
+and save format are unchanged. No synthetic leaderboard data is part of
+the release. See [isolated stress test](rankings/LEADERBOARD-STRESS-TEST.md).
+
 ## Polar placement and practice (1.4.3)
 
 Complete the Arctic and Antarctica geography boards to unlock their own

@@ -87,6 +87,9 @@ const Sync=(()=>{
    const data=await call(c,{action:'rank',filter:f})
    if(!Array.isArray(data?.results)||!Number.isFinite(data.at)||boardKey(board())!==boardKey(c)||
       !data.results.every(r=>typeof r?.name==='string'&&r.name.length<=40&&Number.isFinite(r.value)))throw Error()
+   if(data.total!==undefined&&(!Number.isSafeInteger(data.total)||data.total<0||data.offset!==(f.offset??0)||
+      data.limit!==f.limit||data.results.length>f.limit||!data.results.every(r=>Number.isSafeInteger(r.position)&&r.position>=1&&r.position<=data.total)||
+      (data.self!==null&&(!data.self?.self||typeof data.self.name!=='string'||data.self.name.length>40||!Number.isFinite(data.self.value)||!Number.isSafeInteger(data.self.position)))))throw Error()
    if(ticket!==sequence)return
    // Bound expendable cache space so it cannot displace puzzle saves.
    const name=filterKey(c,f)

@@ -98,7 +98,7 @@
   const g=group(el('Map'),title)
   for(const k of collections[id])option(g,maps.get(k).title+(k===id?' board':''),k)
  }
- let filter=null, refreshTimer, refreshing=false
+ let filter=null, refreshTimer, refreshing=false, rankOffset=0, rankPageKey=""
  function rank(fetchNew=true){
   const n=Number(val('Category')), map=val('Map'), scope=val('Scope')
   const filtered=map==='!earth'?SRE.worldMaps(maps):new Map([...maps].filter(([id,m])=>!map||id===map||'@'+m.region===map))
@@ -115,7 +115,7 @@
    for(const card of get(key(scope),[]))if(!entrants.some(x=>x.tag===card.tag))entrants.push(card)
   }
   let results=entrants.map(p=>({...p,value:SRE.score(n,isDaily?p.rows.filter(r=>r.challenge===day):p.rows,filtered,mode,since)}))
-   .filter(p=>p.value!=null).sort((a,b)=>(a.value-b.value)*(SRE.low.has(n)?1:-1))
+   .filter(p=>p.value!=null).sort((a,b)=>(a.value-b.value)*(SRE.low.has(n)?1:-1)||(a.name<b.name?-1:a.name>b.name?1:0)||(a.tag<b.tag?-1:a.tag>b.tag?1:0))
   text('Rule',SRE.rules[n-1]+'. '+(SRE.low.has(n)?'Lower':'Higher')+' wins.'+(n<=6&&filtered.size>1?' Times adjusted to 10 weighted pieces on Normal. Select one map for actual times.':'')+
    ([28,29,30,32,35].includes(n)?' Compare the first three and latest three of at least six finishes on the same map and difficulty.':''))
   if(map==='!earth')text('Rule',n===23?'Percentage of the 198 countries placed.':n===19?'Unique countries placed.':'Placement results only. Each country counts as one piece. Difficulty and replay awards do not apply.')
@@ -124,7 +124,10 @@
   el('Refresh').hidden=!online
   el('Competition').hidden=!online
   el('Refresh').disabled=refreshing||!navigator.onLine
-  filter=online?{map,mode,period:val('Period'),n,timed:val('Verified')==='timed'}:null
+  const base=online?{map,mode,period:val('Period'),n,timed:val('Verified')==='timed'}:null
+  const pageKey=JSON.stringify([base,scope,online?Sync.board().scope:null])
+  if(pageKey!==rankPageKey){rankOffset=0;rankPageKey=pageKey}
+  filter=online?{...base,limit:100,offset:rankOffset}:null
   const cache=online?Sync.cached(filter):null
   if(online){
    results=(cache?.results||[]).map(r=>({...r,name:r.name+(r.self?' · you':'')}))
@@ -133,10 +136,19 @@
   const table=el('Table');table.replaceChildren()
   let position=0
   results.forEach((p,i)=>{
-   if(!i||SRE.format(n,p.value)!==SRE.format(n,results[i-1].value))position=i+1
+   if(Number.isInteger(p.position)&&p.position>0)position=p.position
+   else if(!i||SRE.format(n,p.value)!==SRE.format(n,results[i-1].value))position=i+1
    row(table,(position===1?'🏆 ':'#'+position+' ')+p.name,SRE.format(n,p.value)).setAttribute('data-no-translate','')
   })
   if(!results.length)table.textContent=scope==='group'&&!code()?'Join a group in Groups first.':'No qualifying finishes for these filters yet.'
+  const paginated=online&&Number.isSafeInteger(cache?.total)&&cache?.offset===rankOffset
+  el('RankPager').hidden=!online||(!paginated&&!rankOffset)||(paginated&&cache.total<=100&&!rankOffset)
+  el('PrevRank').disabled=rankOffset===0
+  el('NextRank').disabled=!paginated||rankOffset+100>=cache.total
+  text('RankPage',paginated?((cache.results.length?rankOffset+1:0)+'–'+Math.min(rankOffset+cache.results.length,cache.total)+' / '+cache.total):'…')
+  const own=el('OwnRank');own.replaceChildren()
+  own.hidden=!paginated||!cache.self||results.some(r=>r.self)
+  if(!own.hidden)row(own,'#'+cache.self.position+' '+cache.self.name+' · you',SRE.format(n,cache.self.value)).setAttribute('data-no-translate','')
   if(online){
    const c=Sync.settings(),board=Sync.board()
    if(!cache)table.textContent=navigator.onLine?'Loading live standings, or waiting for the server.':'Offline. Standings will load when you reconnect.'
@@ -149,6 +161,8 @@
     scope==='group'?'Current group · Imported cards are self-reported.':'Stored in this browser. No account required.')
  }
  for(const id of ['Scope','Period','Map','Mode','Category','Verified'])el(id).onchange=rank
+ click('PrevRank',()=>{rankOffset=Math.max(0,rankOffset-100);rank()})
+ click('NextRank',()=>{rankOffset+=100;rank()})
  function passport(){
   const box=el('Passport'),all=records(),history=runs(player)
   box.replaceChildren()
