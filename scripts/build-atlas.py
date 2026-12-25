@@ -33,6 +33,8 @@ world = {f['properties']['ADM0_A3']:f for f in features}
 codes = {f['properties']['ADMIN'].lower().replace(' ','-'):k for k,f in world.items()}
 codes.update({'usa':'USA','serbia':'SRB','vatican-city':'VAT','turkiye':'TUR',
               'timor-leste':'TLS','tanzania':'TZA','micronesia':'FSM','bahamas':'BHS'})
+coverage=json.loads(Path('planet/geography-coverage.json').read_text())
+codes.update({x['puzzleId']:x['sourceCode'] for x in coverage['countryUnits'] if x['kind']=='independent'})
 catalog = json.loads(Path('rankings/catalog.json').read_text())
 atlas = {}
 used = set()
@@ -69,6 +71,7 @@ for g in catalog:
     nearby = [r for r in outlines if abs(r[0][0]-c[0])<120 and abs(r[0][1]-c[1])<100]
     b = bounds(p for r in nearby or outlines for p in r)
     atlas[k] = dict(d=path(outlines),c=c,b=b,size=size,iso=iso)
-assert len(atlas)==199
+assert len(atlas)==coverage["worldCount"]
 land = path([r for code in world if code not in used and code!='ATA' for r in project(code)])
+assert not land,'Unaccounted neutral geography'
 Path('planet/atlas.json').write_text(json.dumps(dict(geometry=atlas,land=land),separators=(',',':')))

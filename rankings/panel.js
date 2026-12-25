@@ -14,8 +14,9 @@
  let active
  for(const id of regionIds){
   if(['africa','oceania','central-america','caribbean'].includes(id))collections[active=id]=[]
-  collections[active].push(id)
+  if(typeof STORMBORN_TERRITORY_REGIONS==='undefined'||!STORMBORN_TERRITORY_REGIONS[id])collections[active].push(id)
  }
+ if(typeof STORMBORN_TERRITORY_REGIONS!=='undefined')for(const [id,region] of Object.entries(STORMBORN_TERRITORY_REGIONS))if(!collections[region].includes(id))collections[region].push(id)
  const maps=SRE.catalog(SGE.list(),collections)
  const titles=Object.fromEntries(Object.keys(collections).map(k=>[k,maps.get(k)?.title||'North America']))
  const label=p=>[p.avatar,p.name,p.country].filter(Boolean).join(' ')
@@ -692,11 +693,12 @@
   [/^Place (.+) on the map\.$/,'Place {area} on the map.',['area']],
   [/^Not quite — try another location for (.+)\.$/,'Not quite — try another location for {area}.',['area']],
   [/^Try placing (.+) inside its map location\.$/,'Try placing {area} inside its map location.',['area']],
-  [/^(.+) fits! (\d+) (?:countries(?: and territories)?|federal entities|provinces and (?:cities|territories)|regions|states|municipios|pieces) left\.$/,'{area} fits! {count} pieces left.',['area','count']],
+  [/^(.+) fits! (\d+) (?:countries(?: and territories)?|federal entities|provinces and (?:cities|territories)|regions|states|municipios|land outlines|geography areas|pieces) left\.$/,'{area} fits! {count} pieces left.',['area','count']],
   [/^The highlighted area is (.+)\.$/,'The highlighted area is {area}.',['area']],
   [/^You completed (.+)!$/,'You completed {area}!',['area']],
-  [/^All (\d+) (?:countries(?: and territories)?|federal entities|provinces and (?:cities|territories)|regions|states|municipios|pieces) placed in (\d+:\d{2}) with (\d+) misses\. Great work!$/,'All {count} pieces placed in {time} with {misses} misses. Great work!',['count','time','misses']],
+  [/^All (\d+) (?:countries(?: and territories)?|federal entities|provinces and (?:cities|territories)|regions|states|municipios|land outlines|geography areas|pieces) placed in (\d+:\d{2}) with (\d+) misses\. Great work!$/,'All {count} pieces placed in {time} with {misses} misses. Great work!',['count','time','misses']],
   [/^(\d+) assists$/,'{count} assists',['count']],
+  [/^(\d+) matching areas$/,'{count} matching areas',['count']],
   [/^Daily · (.+) · (easy|normal|hard) →$/,'Daily · {country} · {difficulty} →',['country','difficulty']],
   [/^(\d+) countries and territories$/,'{count} countries and territories',['count']],
   [/^Finish another geography puzzle for ([\d,.]+) coins\.$/,'Finish another geography puzzle for {coins} coins.',['coins']],
@@ -1036,8 +1038,8 @@
   click('CloudKeep',cloudWork(()=>ProgressCloud.keepLocal()))
   click('CloudUse',cloudWork(()=>ProgressCloud.useOnline()))
   click('CloudDelete',cloudWork(()=>ProgressCloud.deleteCloud()))
-  click('MoveUndo',cloudWork(()=>{
-   if(!ProgressCloud.recover())text('MoveStatus','No changes made.')
+  click('MoveUndo',cloudWork(async()=>{
+   if(!await ProgressCloud.recover())text('MoveStatus','No changes made.')
   }))
   // Android App Links deliver a short-lived credential directly into the installed app.
   // Never navigate the WebView to an untrusted URL; the fragment is processed locally.

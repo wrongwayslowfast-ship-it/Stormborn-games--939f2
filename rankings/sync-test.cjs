@@ -83,7 +83,7 @@ const server=require('http').createServer(async(req,res)=>{
   await p.goto(url+'/?game=world&place=singapore')
   await p.click('#hint')
   await p.click('#microstateTarget')
-  assert.equal(await p.innerText('#count'),'1/199')
+  assert.equal(await p.innerText('#count'),'1/237')
   assert.equal(await p.evaluate(()=>Sync.pending(League.player).length),1)
   await browser.setOffline(false)
   await p.waitForFunction(()=>Sync.pending(League.player).length===0)

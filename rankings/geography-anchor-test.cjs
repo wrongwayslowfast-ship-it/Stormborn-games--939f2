@@ -56,7 +56,7 @@ const [file,repair]=process.argv.slice(2);assert(file)
  assert.deepEqual(errors,[])
  const corrections=Object.values(result.corrections).reduce((n,m)=>n+Object.keys(m).length,0)
  console.log(JSON.stringify({worldPieces:result.world.count,worldInvalid:result.world.bad,registeredPuzzles:result.regions,regionalPieces:result.regionPieces,regionalInvalid:result.regionBad.length,corrections}))
- assert.equal(result.world.count,199);assert.deepEqual(result.world.bad,[]);assert.equal(result.regions,208);assert.equal(result.regionPieces,3480)
+ assert.equal(result.world.count,237);assert.deepEqual(result.world.bad,[]);assert.equal(result.regions,246);assert.equal(result.regionPieces,3574)
  if(repair){assert.equal(corrections,result.regionBad.length);fs.writeFileSync(repair,JSON.stringify(result.corrections,null,2)+'\n')}
  else assert.deepEqual(result.regionBad,[])
  }finally{await b.close()}

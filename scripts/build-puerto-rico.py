@@ -35,7 +35,15 @@ def attrs(s):
     d=path([points(r) for p in polygons(s) for r in [p.exterior,*p.interiors]])
     return dict(d=d,c=[round(c.x,3),round(c.y,3)],b=[round(x,3),round(y,3),round(X-x,3),round(Y-y,3)],size=round(min(bX-bx,bY-by),3))
 game=dict(id='puerto-rico',title='Puerto Rico',width=1000,height=635,pieceName='municipio',piecePlural='municipios',names={k:names[k] for k in sorted(names)},geometry={k:attrs(transform(proj,shapes[k])) for k in sorted(names)})
-(root/'planet/territory-puzzles.json').write_text(json.dumps([game],ensure_ascii=False,separators=(',',':'))+'\n')
+territory_file=root/'planet/territory-puzzles.json'
+existing=json.loads(territory_file.read_text()) if territory_file.exists() else []
+for i,prior in enumerate(existing):
+    if prior['id']=='puerto-rico':
+        if 'region' in prior:game['region']=prior['region']
+        existing[i]=game
+        break
+else:existing.append(game)
+territory_file.write_text(json.dumps(existing,ensure_ascii=False,separators=(',',':'))+'\n')
 
 feature=next(f for f in json.loads(Path(sys.argv[2]).read_text())['features'] if f['properties']['ADM0_A3']=='PRI')
 assert feature['properties']['ISO_A2']=='PR' and feature['properties']['ISO_A3']=='PRI'
@@ -54,11 +62,14 @@ atlas_path=root/'planet/atlas.json'
 atlas=json.loads(atlas_path.read_text())
 if 'puerto-rico' in atlas['geometry']:
     assert atlas['geometry']['puerto-rico']['d']==world['d']
+    world=atlas['geometry']['puerto-rico']
 else:
     assert len(atlas['geometry'])==198
     assert atlas['land'].count(world['d'])==1,'PRI must occur exactly once in original neutral land'
     atlas['land']=atlas['land'].replace(world['d'],'',1)
 atlas['geometry']['puerto-rico']=world
-assert len(atlas['geometry'])==199
+coverage_file=root/'planet/geography-coverage.json'
+expected=json.loads(coverage_file.read_text())['worldCount'] if coverage_file.exists() else 199
+assert len(atlas['geometry'])==expected
 atlas_path.write_text(json.dumps(atlas,separators=(',',':')))
-print('78 Puerto Rico municipios and 199 playable atlas entries')
+print('78 Puerto Rico municipios and',expected,'playable atlas entries')

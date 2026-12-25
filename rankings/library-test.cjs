@@ -9,7 +9,7 @@ const server=require('http').createServer((q,r)=>{if(q.url==='/sw.js'){r.writeHe
 const data=require('fs').readFileSync(process.env.WORLDS_WEB_HTML||'/tmp/worlds-web-test.html'),url='http://127.0.0.1:4169/'
 await p.goto(url)
 const levels=await p.evaluate(()=>[...document.querySelectorAll('a[href^="?game"]')].map(a=>a.href).concat(location.origin+'/?game=usa'))
-assert.equal(new Set(levels).size,208)
+assert.equal(new Set(levels).size,246)
 await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
 await p.context().setOffline(true)
 const play=async (page,link)=>{
@@ -30,14 +30,14 @@ const play=async (page,link)=>{
 }
 p.on('console',m=>{if(m.type()==='warning') console.log(m.text())})
 for(const link of levels) console.log(...await play(p,link))
-assert.equal(await p.evaluate(()=>League.get('runs.solo',[]).length),208)
-assert.equal(await p.evaluate(()=>World.totals().earned.length),199)
-assert.equal(await p.evaluate(()=>World.totals().s.coins),52000)
+assert.equal(await p.evaluate(()=>League.get('runs.solo',[]).length),246)
+assert.equal(await p.evaluate(()=>World.totals().earned.length),237)
+assert.equal(await p.evaluate(()=>World.totals().s.coins),61500)
 await play(p,url+'?game=world')
 await p.reload()
-assert.equal(await p.innerText('#count'),'199/199')
-assert.equal(await p.evaluate(()=>World.totals().s.coins),52000)
-assert.equal(await p.evaluate(()=>League.get('runs.solo',[]).length),208)
+assert.equal(await p.innerText('#count'),'237/237')
+assert.equal(await p.evaluate(()=>World.totals().s.coins),61500)
+assert.equal(await p.evaluate(()=>League.get('runs.solo',[]).length),246)
 console.log('World completed and restored without duplicate rewards')
 }finally{await b.close()}
 })()

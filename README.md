@@ -1,5 +1,9 @@
 # Stormborn Worlds
 
+## Complete displayed-world coverage, territory collections and cloud sync (v1.4.6 candidate)
+
+237 World Builder areas, 246 registered geography puzzles, 239 collectible shelves and 11,950 items. All 38 previously neutral map units now route to independent territory puzzles, including Åland as an autonomous region of Finland with a separate gameplay placement. Puerto Rico and all 38 new territories have 50 collectibles each. Existing geography, player progress and 10,000 collectible identities/content remain preserved. See the [complete prerelease audit](planet/GEOGRAPHY-COVERAGE-REPORT.md). The new bounded, authenticated cloud sync protocol supports the entire 11,950-item collection in isolated actual browser and local Blob SDK tests, including resumable uploads, unchanged-chunk reuse and version conflicts. No production deployment or APK release has occurred in this workspace.
+
 ## Puerto Rico geography and small-island accessibility (1.4.5 release candidate)
 
 Puerto Rico (PR / PRI) has a separate, playable 78-municipio board in the

@@ -42,7 +42,7 @@ const origin='http://127.0.0.1:4194/'
   }
   assert.deepEqual(await p.evaluate(()=>[World.totals().placed,World.totals().s.coins]),[['greenland'],750])
   await p.goto(origin+'?planet=collections&collection=greenland')
-  assert.equal(await p.locator('#packPick option').count(),200)
+  assert.equal(await p.locator('#packPick option').count(),239)
   await p.locator('#planet button').filter({hasText:/^Boxes$/}).first().tap()
   await p.locator('#planet .pgrid button').first().tap()
   assert.equal(await p.evaluate(()=>World.totals().s.coins),730)
@@ -58,7 +58,7 @@ const origin='http://127.0.0.1:4194/'
   await p.reload()
   const keys=await p.locator('#packPick option').evaluateAll(a=>a.map(o=>o.value))
   const full=process.env.ALL_PACKS==='1'
-  for(const key of (full?keys:['arctic','antarctica','greenland','canada','mexico','vatican-city','nauru','japan','south-africa','usa','vn'])){
+  for(const key of (full?keys:['arctic','antarctica','greenland','canada','mexico','vatican-city','nauru','japan','south-africa','usa','vn','puerto-rico','aland-islands','sint-maarten'])){
    await p.evaluate(key=>{
     const q=sel=>document.querySelector('#planet '+sel)
     const click=text=>{
@@ -104,7 +104,7 @@ const origin='http://127.0.0.1:4194/'
   p=await start(true)
   await p.goto(origin+'?planet=my&country=greenland')
   assert.equal(await p.locator('.placed button').count(),50)
-  const expected=49+(full?200:11)
+  const expected=49+(full?239:14)
   assert.equal(await p.evaluate(()=>InventoryLibrary.stats(World.totals().s).placed),expected)
   assert.equal(await p.evaluate(()=>Object.values(JSON.parse(Backup.prepare()).entries['sw.planet.solo'].items).filter(i=>i.location).length),expected)
   await p.locator('.placed button').first().tap()

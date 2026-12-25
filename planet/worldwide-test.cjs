@@ -8,7 +8,9 @@ for(const match of html.matchAll(/SGE\.register\((\{"id":.*?\})\);/g)){
 }
 const usaAt=html.indexOf("root.SGE.register({id:'usa'")
 vm.runInNewContext(html.slice(html.lastIndexOf('<script>',usaAt)+8,html.indexOf('</script>',usaAt)),{SGE:{register:m=>maps.set(m.id,m)}})
-const compiled=['global-collections','vietnam','usa','field-data','field','field-art','art'].map(n=>fs.readFileSync('planet/'+n+'.js','utf8')).join('\n')
+for(const map of require('./territory-puzzles.json'))maps.set(map.id,map)
+const supplemental='const STORMBORN_TERRITORY_COLLECTIONS='+JSON.stringify(require('./territory-collectibles.json'))+';\n'
+const compiled=supplemental+['global-collections','vietnam','usa','field-data','field','field-art','art'].map(n=>fs.readFileSync('planet/'+n+'.js','utf8')).join('\n')
 const {slots,art,pack}=vm.runInNewContext(compiled+`
 ;({slots:CollectionShelves,art:postcard,pack(m){
  const names=SGE.get(m.country).names
@@ -57,6 +59,6 @@ for(const meta of slots){
  assert.equal(s.coins,0)
  assert.equal(Object.values(Economy.validate(JSON.parse(JSON.stringify(s))).items).filter(a=>a.location).length,50)
 }
-assert.equal(tiles,130000)
-assert.equal(keys.size,10000)
+assert.equal(tiles,155350)
+assert.equal(keys.size,11950)
 console.log('PASS',slots.length,'packs,',images.size,'distinct SVGs,',refs.size,'distinct GeoNames IDs,',tiles,'tiles earned through boxes, fitted, placed and round-tripped in the engine')

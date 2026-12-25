@@ -30,4 +30,4 @@ function GlobalHeritagePack(country,names){
 const CollectionShelves=GlobalCollectionSlots.concat([
  {country:'arctic',title:'Arctic',region:'polar-regions',first:398001,count:50,polar:true},
  {country:'antarctica',title:'Antarctica',region:'polar-regions',first:399001,count:50,polar:true}
-])
+],typeof STORMBORN_TERRITORY_COLLECTIONS==='undefined'?[]:STORMBORN_TERRITORY_COLLECTIONS.shelves)

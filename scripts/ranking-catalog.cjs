@@ -13,8 +13,8 @@ for(const id of ids('regionIds')){
 }
 for(const territory of JSON.parse(fs.readFileSync("planet/territory-puzzles.json"))){
  if(!games.some(g=>g.id===territory.id))games.push(territory)
- if(!groups.caribbean.includes(territory.id))groups.caribbean.push(territory.id)
+ const group=groups[territory.region||'caribbean'];if(!group.includes(territory.id))group.push(territory.id)
 }
 const maps=SRE.catalog(games,groups)
-if(maps.size!==208)throw Error('Unexpected catalog size')
+if(maps.size!==246)throw Error('Unexpected catalog size')
 fs.writeFileSync('rankings/catalog.json',JSON.stringify([...maps.values()].map(({pieces,...m})=>m)))

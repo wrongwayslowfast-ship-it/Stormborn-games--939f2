@@ -118,5 +118,41 @@ const InventoryLibrary=(()=>{
   }
   return {state,commit}
  }
- return {open,expand,stats}
+ // Stage a fully validated incoming wallet as ten-item immutable pages,
+ // without first writing a multi-megabyte flat wallet. Reuse unchanged
+ // previously published pages; never delete or overwrite a live page.
+ function stageRestore(profile,expanded,oldRaw,reuse){
+  Economy.validate(expanded)
+  const next={...expanded,items:{}},pages=new Map(),created=[]
+  delete next.library
+  for(const [id,item] of Object.entries(expanded.items)){
+   const here=address(id)
+   if(!here){next.items[id]=item;continue}
+   if(!pages.has(here.start))pages.set(here.start,{here,page:{}})
+   pages.get(here.start).page[id]=item
+  }
+  const library={}
+  try{
+   for(const {here,page} of pages.values()){
+    const encoded=JSON.stringify(page),signature=ProgressSegmentsCore.canonical(page),cacheKey=profile+'/'+here.start+'/'+signature
+    let desc=reuse.get(cacheKey)
+    const previous=oldRaw?.library?.[here.start]
+    if(!desc&&previous){
+     // An unreadable rollback page is never used for reuse.
+     try{if(ProgressSegmentsCore.canonical(load(profile,here.start,previous))===signature)desc=previous}catch{}
+    }
+    if(!desc){
+     const key=prefix(profile)+here.path+'/'+League.uid()
+     const records=Object.values(page)
+     desc={key,done:records.filter(i=>i.completed).length,placed:records.filter(i=>i.location).length}
+     localStorage.setItem(key,encoded);created.push(key)
+    }
+    library[here.start]=desc;reuse.set(cacheKey,desc)
+   }
+   if(Object.keys(library).length)next.library=library
+   Economy.validate(next)
+   return {wallet:next,created}
+  }catch(e){for(const key of created)localStorage.removeItem(key);throw e}
+ }
+ return {open,expand,stats,stageRestore}
 })()
