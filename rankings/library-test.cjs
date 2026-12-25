@@ -6,10 +6,10 @@ const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true});
 p.setDefaultTimeout(5000)
 p.on('pageerror',e=>console.log(e.message))
 const server=require('http').createServer((q,r)=>{if(q.url==='/sw.js'){r.writeHead(200,{'Content-Type':'application/javascript'});r.end(require('fs').readFileSync('sw.js'));return}r.writeHead(200,{'Content-Type':'text/html'});r.end(data)}).listen(4169,'127.0.0.1');server.unref()
-const data=require('fs').readFileSync('index.html'),url='http://127.0.0.1:4169/'
+const data=require('fs').readFileSync(process.env.WORLDS_WEB_HTML||'/tmp/worlds-web-test.html'),url='http://127.0.0.1:4169/'
 await p.goto(url)
 const levels=await p.evaluate(()=>[...document.querySelectorAll('a[href^="?game"]')].map(a=>a.href).concat(location.origin+'/?game=usa'))
-assert.equal(new Set(levels).size,207)
+assert.equal(new Set(levels).size,208)
 await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
 await p.context().setOffline(true)
 const play=async (page,link)=>{
@@ -30,14 +30,14 @@ const play=async (page,link)=>{
 }
 p.on('console',m=>{if(m.type()==='warning') console.log(m.text())})
 for(const link of levels) console.log(...await play(p,link))
-assert.equal(await p.evaluate(()=>League.get('runs.solo',[]).length),207)
-assert.equal(await p.evaluate(()=>World.totals().earned.length),198)
-assert.equal(await p.evaluate(()=>World.totals().s.coins),51750)
+assert.equal(await p.evaluate(()=>League.get('runs.solo',[]).length),208)
+assert.equal(await p.evaluate(()=>World.totals().earned.length),199)
+assert.equal(await p.evaluate(()=>World.totals().s.coins),52000)
 await play(p,url+'?game=world')
 await p.reload()
-assert.equal(await p.innerText('#count'),'198/198')
-assert.equal(await p.evaluate(()=>World.totals().s.coins),51750)
-assert.equal(await p.evaluate(()=>League.get('runs.solo',[]).length),207)
+assert.equal(await p.innerText('#count'),'199/199')
+assert.equal(await p.evaluate(()=>World.totals().s.coins),52000)
+assert.equal(await p.evaluate(()=>League.get('runs.solo',[]).length),208)
 console.log('World completed and restored without duplicate rewards')
 }finally{await b.close()}
 })()

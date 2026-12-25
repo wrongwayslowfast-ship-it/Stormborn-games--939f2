@@ -43,7 +43,7 @@ if(require.main===module)(async()=>{
  assert.equal(await call('finish',{run:world}),'community')
  assert.equal(await call('finish',{run:{...world,uid:'4'.repeat(24),end:now+200}}),'duplicate')
  assert.equal((await rank({map:'!earth',n:19,timed:false})).results[0].value,1)
- assert.equal((await rank({map:'!earth',n:23,timed:false})).results[0].value,100/198)
+ assert.equal((await rank({map:'!earth',n:23,timed:false})).results[0].value,100/199)
  assert.equal((await rank({timed:false})).results[0].value,500/6)
  await call('withdraw')
  assert.equal((await rank()).results.length,0)

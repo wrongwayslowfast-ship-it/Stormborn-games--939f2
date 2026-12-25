@@ -54,7 +54,7 @@
     "Wildlife populations depend on routes between feeding areas and breeding grounds."
   ],
   "locale-master-geography-play.json": [
-    "All 198 countries and territories are in place. Keep exploring cultural collections in My World.",
+    "All 199 countries and territories are in place. Keep exploring cultural collections in My World.",
     "All {count} pieces placed in {time} with {misses} misses. Great work!",
     "Atlantic",
     "Central Mexico",
@@ -78,7 +78,9 @@
     "Zoom to piece",
     "{area} fits! {count} pieces left.",
     "{area} location",
-    "{count} assists"
+    "{count} assists",
+    "Choose a country or territory…",
+    "Geography puzzle available. No cultural collection is available for this territory yet."
   ],
   "locale-master-groups-events.json": [
     "Create or join a group first.",

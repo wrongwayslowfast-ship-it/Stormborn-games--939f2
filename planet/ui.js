@@ -83,7 +83,7 @@
   const {placed:objects,groups}=InventoryLibrary.stats(s)
   const globe='<div><div class="earth-stage"><canvas id="earthGlobe" width="640" height="640" aria-label="Rotatable Earth" tabindex="0" style="width:100%;height:auto;display:block;touch-action:none"></canvas><button id="pole-arctic" class="pole-target" type="button" hidden>North Pole</button><button id="pole-antarctica" class="pole-target" type="button" hidden>South Pole</button></div><div class="pbar"><button id="earthWest" aria-label="Rotate west">←</button><button id="earthEast" aria-label="Rotate east">→</button><button id="earthNorth" aria-label="Rotate north">↑</button><button id="earthSouth" aria-label="Rotate south">↓</button><button id="earthIn" aria-label="Zoom in">+</button><button id="earthOut" aria-label="Zoom out">−</button></div><p id="polarStatus" role="status">Select a polar region.</p></div>'
 
-  present('<div class="phero">'+globe+'<div>'+header('MY PLANET')+'<h2>World Builder</h2><p>'+placed.length+' / 198 countries and territories placed · '+objects+' objects</p>'+
+  present('<div class="phero">'+globe+'<div>'+header('MY PLANET')+'<h2>World Builder</h2><p>'+placed.length+' / '+Object.keys(World.game.geometry).length+' countries and territories placed · '+objects+' objects</p>'+
    (earned.length?btn(ready.length?'Place countries · '+ready.length:'Explore Earth',()=>goto('world'),'main'):'<p>Finish a country puzzle to unlock Earth.</p>')+
    '<div class="pbar">'+btn('Cultural collections',()=>list(false))+
    ['arctic','antarctica'].map(id=>btn(destinations[id]+' · '+(groups[id]||0)+'/50',()=>myWorld(id))).join('')+'</div>'+
@@ -355,7 +355,14 @@
  }
  function myWorld(country=query.get('country')||World.totals().placed[0]||collection(pack)[0].locations[0].country,region=null,toPlace=null){
   const {s,earned,placed}=World.totals()
-  if(!Object.hasOwn(destinations,country))country=collection(pack)[0].locations[0].country
+  if(!Object.hasOwn(destinations,country)){
+   if(World.game.geometry[country]){
+    const g=SGE.get(country)
+    mount('MY WORLD',()=>'<h2>'+g.title+'</h2><p>Geography puzzle available. No cultural collection is available for this territory yet.</p><div class="pbar">'+btn('Visit geography puzzle',()=>goto(country))+(s.unlocked[country]&&!s.placed[country]?btn('Place country',()=>location.href='?game=world&place='+encodeURIComponent(country)):'')+btn('Planet Earth',()=>goto('world'),'',!earned.length)+'</div>')
+    return
+   }
+   country=collection(pack)[0].locations[0].country
+  }
   const g=SGE.get(country)
   const objects=collection(packKey(country)).filter(i=>s.items[i.id]?.location?.country===country)
   const inRegion=id=>objects.filter(i=>s.items[i.id].location.region===id)

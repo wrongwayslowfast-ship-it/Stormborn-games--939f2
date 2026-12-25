@@ -38,7 +38,7 @@ const server=http.createServer((req,res)=>{
     for(const b of [...document.querySelectorAll('.piece')]){
      b.click()
      const slot=document.querySelector('.slot[data-state="'+b.dataset.id+'"]')
-     if(!slot.isPointInFill(new DOMPoint(...geometry[b.dataset.id].c)))throw Error('Anchor outside '+b.dataset.id)
+     if(!slot.isPointInFill(Object.assign(map.createSVGPoint(),{x:geometry[b.dataset.id].c[0],y:geometry[b.dataset.id].c[1]})))throw Error('Anchor outside '+b.dataset.id)
      slot.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}))
     }
     if(!session.complete)throw Error('Incomplete '+game.id)

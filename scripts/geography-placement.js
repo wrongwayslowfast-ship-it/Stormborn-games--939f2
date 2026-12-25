@@ -40,3 +40,25 @@ function selectedNear(x,y){
  }
  return false;
 }
+
+// Browse the world without requiring an earned piece. Exact polygons take
+// priority over a small screen-space area around tiny-island interior anchors.
+// If two islands are comparably close, leave the tap unassigned; the accessible
+// all-country picker offers an unambiguous alternative.
+function worldCountryAt(x,y){
+ if(!building||session.selected)return null;
+ const rect=map.getBoundingClientRect(),matrix=map.getScreenCTM();
+ if(!matrix||x<rect.left||x>rect.right||y<rect.top||y>rect.bottom)return null;
+ const point=mapPoint(x,y),candidates=[];
+ for(const id of ids){
+  const p=paths[id];if(!p)continue;
+  if(p.isPointInFill(point))return id;
+  const {c,b}=geometry[id],screen=map.createSVGPoint();[screen.x,screen.y]=c;
+  const q=screen.matrixTransform(matrix),scale=Math.hypot(matrix.a,matrix.b);
+  if(Math.min(b[2],b[3])*scale>=18)continue;
+  const distance=Math.hypot(q.x-x,q.y-y);
+  if(distance<=10)candidates.push([distance,id]);
+ }
+ candidates.sort((a,b)=>a[0]-b[0]);
+ return candidates.length&&(!candidates[1]||candidates[1][0]-candidates[0][0]>=2)?candidates[0][1]:null;
+}
