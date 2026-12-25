@@ -16,6 +16,10 @@ function selectedNear(x,y){
  const direct=document.elementFromPoint(x,y)?.closest('[data-state]')?.dataset.state;
  if(direct&&direct!==id)return false;
  const radius=mode==='easy'?18:9;
+ if(typeof building!=='undefined'&&building){
+  const targets=worldAreasAt(x,y,radius);
+  if(targets.length!==1||targets[0]!==id)return false;
+ }
  const scale=Math.hypot(matrix.a,matrix.b);
  if(!Number.isFinite(scale)||scale<=0)return false;
  try{
@@ -41,24 +45,54 @@ function selectedNear(x,y){
  return false;
 }
 
-// Browse the world without requiring an earned piece. Exact polygons take
-// priority over a small screen-space area around tiny-island interior anchors.
-// If two islands are comparably close, leave the tap unassigned; the accessible
-// all-country picker offers an unambiguous alternative.
-function worldCountryAt(x,y){
- if(!building||session.selected)return null;
- const rect=map.getBoundingClientRect(),matrix=map.getScreenCTM();
- if(!matrix||x<rect.left||x>rect.right||y<rect.top||y>rect.bottom)return null;
- const point=mapPoint(x,y),candidates=[];
+// Browse/assist the whole projected map. Full geometry bounding boxes include
+// overseas rings that the tray's mainland bounding box intentionally omits.
+// Distances use CSS pixels; exact polygon hits win, and an ambiguous cluster
+// returns all plausible nearby areas for explicit user selection.
+const geographyBoxes=new WeakMap()
+function worldAreasAt(x,y,radius=12){
+ if(!building)return []
+ const rect=map.getBoundingClientRect(),matrix=map.getScreenCTM()
+ if(!matrix||x<rect.left||x>rect.right||y<rect.top||y>rect.bottom)return []
+ const scale=Math.hypot(matrix.a,matrix.b)
+ if(!Number.isFinite(scale)||scale<=0)return []
+ const point=mapPoint(x,y),margin=radius/scale,exact=[],nearby=[]
  for(const id of ids){
-  const p=paths[id];if(!p)continue;
-  if(p.isPointInFill(point))return id;
-  const {c,b}=geometry[id],screen=map.createSVGPoint();[screen.x,screen.y]=c;
-  const q=screen.matrixTransform(matrix),scale=Math.hypot(matrix.a,matrix.b);
-  if(Math.min(b[2],b[3])*scale>=18)continue;
-  const distance=Math.hypot(q.x-x,q.y-y);
-  if(distance<=10)candidates.push([distance,id]);
+  const p=paths[id];if(!p)continue
+  let b=geographyBoxes.get(p)
+  if(!b){b=p.getBBox();geographyBoxes.set(p,b)}
+  if(point.x<b.x-margin||point.x>b.x+b.width+margin||point.y<b.y-margin||point.y>b.y+b.height+margin)continue
+  if(p.isPointInFill(point)){exact.push(id);continue}
+  // Native distance-to-shore tests in the same SVG coordinate system; the
+  // screen-space threshold does not change when the player pinches to zoom.
+  let distance=null
+  try{
+   placementContext??=document.createElement('canvas').getContext('2d')
+   if(placementContext&&typeof Path2D==='function'){
+    let outline=placementPaths.get(p)
+    if(!outline){outline=new Path2D(p.getAttribute('d'));placementPaths.set(p,outline)}
+    placementContext.lineJoin='round';placementContext.lineCap='round'
+    const within=css=>{placementContext.lineWidth=2*css/scale;return placementContext.isPointInStroke(outline,point.x,point.y)}
+    if(within(radius)){let low=0,high=radius;for(let i=0;i<6;i++){let mid=(low+high)/2;if(within(mid))high=mid;else low=mid}distance=high}
+   }
+  }catch{/* Native fallback below. */}
+  if(distance===null){
+   // Older WebViews: sample a bounded screen-pixel search, not degree offsets.
+   for(let r=2;r<=radius&&distance===null;r+=2)for(let a=0;a<20;a++){
+    const t=a*Math.PI/10
+    if(p.isPointInFill(mapPoint(x+r*Math.cos(t),y+r*Math.sin(t)))){distance=r;break}
+   }
+  }
+  if(distance!==null)nearby.push({id,distance})
  }
- candidates.sort((a,b)=>a[0]-b[0]);
- return candidates.length&&(!candidates[1]||candidates[1][0]-candidates[0][0]>=2)?candidates[0][1]:null;
+ if(exact.length)return exact
+ nearby.sort((a,b)=>a.distance-b.distance||a.id.localeCompare(b.id))
+ if(!nearby.length)return []
+ // More than one plausible target within a 3-pixel distance difference is
+ // unresolved. Never silently pick one island in a closely spaced cluster.
+ return nearby.filter(r=>r.distance-nearby[0].distance<=3).map(r=>r.id)
+}
+function worldCountryAt(x,y){
+ const found=worldAreasAt(x,y)
+ return found.length===1?found[0]:null
 }

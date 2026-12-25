@@ -37,6 +37,8 @@ def compile_game(android=False):
 
     for name in ["style.css", "panel.html", "engine.js", "storage.js", "sync.js", "backup.js", "progress.js", "player-link.js", "panel.js"]:
         content = (root / "rankings" / name).read_text()
+        if name == "progress.js":
+            content = (root / "storage" / "progress-segments-core.js").read_text() + "\n" + (root / "rankings" / "progress-segments-client.js").read_text() + "\n" + content
         if name == "panel.js":
             locales = json.loads((root / "rankings" / "locale-extra.json").read_text())
             restore = json.loads((root / "rankings" / "locale-recovery.json").read_text())
@@ -60,6 +62,9 @@ def compile_game(android=False):
 
     for name in ["atlas.json", "style.css", "economy.js", "library.js", "world.js", "vietnam.js", "usa.js", "global-collections.js", "field-data.js", "field.js", "field-art.js", "art.js", "ui.js"]:
         content = (root / "planet" / name).read_text()
+        if name=='global-collections.js':
+            territory_collections=json.loads((root/'planet/territory-collectibles.json').read_text())
+            content='const STORMBORN_TERRITORY_COLLECTIONS = '+json.dumps(territory_collections,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+';\n'+content
         tag = "style" if name.endswith(".css") else "script"
         attrs = ' type="application/json" id="atlas-data"' if name.endswith(".json") else ""
         inject(name, "planet", f"<{tag}{attrs}>\n{content}</{tag}>")
@@ -87,7 +92,7 @@ def compile_game(android=False):
     # Shared geography placement: screen-pixel tolerance, independent of zoom.
     old = "function targetAt(x,y){const p=mapPoint(x,y);"
     new = (root / "scripts" / "geography-placement.js").read_text() + "\n" \
-        + "function targetAt(x,y){if(selectedNear(x,y))return session.selected;const p=mapPoint(x,y);"
+        + "function targetAt(x,y){if(selectedNear(x,y))return session.selected;if(building){const point=mapPoint(x,y);const exact=ids.filter(id=>paths[id]?.isPointInFill(point));return exact.length===1?exact[0]:null;}const p=mapPoint(x,y);"
     if old not in s:
         raise ValueError("Geography placement anchor missing")
     s = s.replace(old, new, 1)
@@ -107,17 +112,30 @@ map.addEventListener('touchend',e=>{
  // screen coordinate preserves neighboring geography and hard-mode accuracy.
  if(!session.selected){
   if(e.target.closest?.('#objectLayer'))return;
-  const country=worldCountryAt(t.clientX,t.clientY);
+  const candidates=worldAreasAt(t.clientX,t.clientY);
   e.preventDefault();blockMapClickUntil=Date.now()+350;
-  if(country)World.card(country);
+  if(candidates.length===1)World.card(candidates[0]);
+  else if(candidates.length>1)World.chooseNearby(candidates);
   return;
+ }
+ if(building&&session.selected&&session.mode!=='hard'){
+  const near=worldAreasAt(t.clientX,t.clientY,session.mode==='easy'?18:9);
+  if(near.length>1&&near.includes(session.selected)){
+   e.preventDefault();blockMapClickUntil=Date.now()+350;World.chooseNearby(near,true);return;
+  }
  }
  const target=targetAt(t.clientX,t.clientY);
  e.preventDefault();blockMapClickUntil=Date.now()+350;
  if(target)place(target);
 },{capture:true,passive:false});
 map.addEventListener('click',e=>{
- if(e.detail===0||suppressClick||Date.now()<blockMapClickUntil||!session.selected||!selectedNear(e.clientX,e.clientY))return;
+ if(e.detail===0||suppressClick||Date.now()<blockMapClickUntil)return;
+ if(building&&!session.selected&&!e.target.closest?.('#objectLayer')){
+  const candidates=worldAreasAt(e.clientX,e.clientY);
+  if(candidates.length){e.preventDefault();e.stopImmediatePropagation();if(candidates.length===1)World.card(candidates[0]);else World.chooseNearby(candidates)}
+  return;
+ }
+ if(!session.selected||!selectedNear(e.clientX,e.clientY))return;
  e.preventDefault();e.stopImmediatePropagation();place(session.selected);
 },true);
 map.addEventListener('wheel',e=>"""

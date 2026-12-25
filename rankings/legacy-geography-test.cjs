@@ -41,13 +41,13 @@ assert.equal(new Set(legacy.maps).size,207);assert.equal(new Set(legacy.world).s
    return {earth:text('Earth assembled'),maps:text('Maps stamped'),planet:text('Planet builder'),atlas:text('World atlas')}
   })
   const old=await passport()
-  assert.equal(old.earth,oldFiles.length?'198 / 198':'198 / 199')
-  assert.equal(old.maps,oldFiles.length?'207 / 207':'207 / 208')
+  assert.equal(old.earth,oldFiles.length?('198 / '+await p.evaluate(()=>Object.keys(World.game.geometry).length)):'198 / 237')
+  assert.equal(old.maps,oldFiles.length?('207 / '+await p.evaluate(()=>SGE.list().length)):'207 / 246')
   assert.equal(old.planet,'🏅 Earned');assert.equal(old.atlas,'🏅 Earned')
   html=fs.readFileSync(files[i]);await p.goto(origin+'/?upgrade=1')
   assert.equal(await snapshot(),before,'Legacy wallet, records and runs must never be rewritten by upgrade')
   const current=await passport()
-  assert.deepEqual(current,{earth:'198 / 199',maps:'207 / 208',planet:'🏅 Earned',atlas:'🏅 Earned'})
+  assert.deepEqual(current,{earth:'198 / 237',maps:'207 / 246',planet:'🏅 Earned',atlas:'🏅 Earned'})
   // Equal counts with the wrong set are not legacy trophies.
   await p.evaluate(()=>{
    World.change(s=>{
@@ -59,7 +59,7 @@ assert.equal(new Set(legacy.maps).size,207);assert.equal(new Set(legacy.world).s
    SGE.write(League.store,'stormborn.record.puerto-rico.easy',{seconds:1})
   })
   const replaced=await passport()
-  assert.deepEqual(replaced,{earth:'198 / 199',maps:'207 / 208',planet:'Locked',atlas:'Locked'})
+  assert.deepEqual(replaced,{earth:'198 / 237',maps:'207 / 246',planet:'Locked',atlas:'Locked'})
   assert.deepEqual(errors,[])
   console.log(origin+' PASS 198 original placement / 207 original map records, trophies retained, wallet/runs/records byte-identical, near-count replacement rejected')
   await c.close()

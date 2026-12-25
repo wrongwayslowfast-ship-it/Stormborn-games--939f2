@@ -36,21 +36,26 @@ const FieldGuide=(()=>{
  theme('GLCR NTK',7,'peak','Moving ice grinds rock and carries sediment. A nunatak is an exposed summit surrounded by ice.')
  theme('CRTR VLC',7,'peak','Volcanic landscapes can change suddenly in an eruption and then weather slowly over centuries.')
  theme('AREA BLOW CAVE CLF CNYN DUNE GRGE HLL LCTY MND MT MTS OAS PASS PK PLAT RDGE RGN RKS VAL',7,'peak','Relief is the difference between high and low ground. It affects drainage, travel and settlement.')
- const icons={1:'grain',5:'fish',7:'peak',11:'tower',12:'arch',13:'columns',14:'cloth',15:'music',17:'bowl',19:'cloth',20:'columns',21:'town',23:'boat',39:'columns'}
+ const expansion=typeof STORMBORN_TERRITORY_COLLECTIONS==='undefined'?{pages:{},extraTypes:{}}:STORMBORN_TERRITORY_COLLECTIONS
+ for(const code of Object.keys(expansion.extraTypes))if(!themes[code]){
+  const aquatic=['CHN','PND','RFS'].includes(code)
+  theme(code,aquatic?5:7,aquatic?'waves':'peak','A named geographic feature recorded in the gazetteer. The game uses generalized map outlines, not detailed surveys.')
+ }
+ const icons={1:'grain',5:'fish',7:'peak',11:'tower',12:'arch',13:'columns',14:'cloth',15:'music',17:'bowl',19:'cloth',20:'columns',21:'town',23:'boat',32:'star',39:'columns',40:'forest'}
  function page(meta,n,names){
   const {country,first,title}=meta
-  return JSON.parse(FieldData[country+'/'+n]).map(([ref,name,code,region,a,b],i)=>{
+  return JSON.parse(FieldData[country+'/'+n]??expansion.pages[country+'/'+n]).map(([ref,name,code,region,a,b,association],i)=>{
    const {count,rows,cols}=Economy.config.tiers[n]
    const place=names[region]
    const {category,symbol,note}=ref?themes[code]:{category:code,symbol:icons[code]}
-   const type=ref?FieldTypes[code]:Economy.categories[category-1]
+   const type=ref?(FieldTypes[code]||expansion.extraTypes[code]):Economy.categories[category-1]
    const coord=(v,p,m)=>Math.abs(v).toFixed(3)+'° '+(v<0?m:p)
    const detail=ref?coord(a,'N','S')+' · '+coord(b,'E','W'):place+' · '+title
-   const countries=country==='arctic'?[['usa','canada','greenland','iceland','norway','sweden','finland','russia'][+region-1]]:country==='antarctica'?[]:[country]
-   return {id:first+n*10+i,name,version:1,collection:country,countries,territories:countries.includes('greenland')?['greenland']:[],
-    cultures:[title+' · '+place+' regional collection'],category,art:symbol,field:true,ref,detail,type:'regional stamp · '+type,place,
-    description:ref?name+' · '+type+' · '+place+', '+title+'. '+detail+'.':a,
-    context:ref?note+' Map data © GeoNames, CC BY 4.0.':detail+'. The marker represents one regional connection.',
+   const countries=meta.geographyExpansion?[]:country==='arctic'?[['usa','canada','greenland','iceland','norway','sweden','finland','russia'][+region-1]]:country==='antarctica'?[]:[country]
+   return {id:first+n*10+i,name,version:1,collection:country,countries,territories:meta.geographyExpansion?[country]:countries.includes('greenland')?['greenland']:[],
+    cultures:[meta.geographyExpansion&&!ref?'Geography map study · '+title:title+' · '+place+' regional collection'],category,art:symbol,field:true,ref,detail,type:'regional stamp · '+type,place,
+    description:ref?name+' · '+type+' · '+place+', '+title+'. '+detail+'.'+(association==='near-coast'?' Near the generalized mapped outline.':association==='territory-wide'?' Territory-wide record; the small-scale map may omit its exact island or component.':''):a,
+    context:ref?note+' Map data © GeoNames, CC BY 4.0.':meta.geographyExpansion?'Educational map study based on the generalized Natural Earth source, not a named attraction.':detail+'. The marker represents one regional connection.',
     sources:ref?['https://www.geonames.org/'+ref+'/','https://creativecommons.org/licenses/by/4.0/']:[b],
     locations:[{country,region}],tier:n,count,rows,cols}
   })

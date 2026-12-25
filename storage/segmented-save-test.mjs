@@ -5,7 +5,9 @@ import {createRequire} from 'node:module'
 import {createSegmentedStorage,segment} from './segmented-save.mjs'
 const require=createRequire(import.meta.url)
 const Economy=require('../planet/economy.js')
-const slots=vm.runInNewContext(fs.readFileSync('planet/global-collections.js','utf8')+'\n;CollectionShelves',{Economy})
+const expanded=process.env.EXPANDED==='1'
+const extra=expanded?'const STORMBORN_TERRITORY_COLLECTIONS='+fs.readFileSync('planet/territory-collectibles.json','utf8')+';\n':''
+const slots=vm.runInNewContext(extra+fs.readFileSync('planet/global-collections.js','utf8')+'\n;CollectionShelves',{Economy})
 const map=new Map()
 let etag=0,failNextManifest=false
 const adapter={
@@ -29,7 +31,7 @@ for(const m of slots){
   world.items[m.first+i]={count,owned,fixed:[...owned],version:1,completed:1797696000000,location:{country:m.country,region:'test',at:1797696000000}}
  }
 }
-assert.equal(Object.keys(world.items).length,10000)
+assert.equal(Object.keys(world.items).length,expanded?11950:10000)
 Economy.validate(world)
 const snapshot={stormborn:1,entries:{'sw.profiles':[{id:'solo',name:'QA',avatar:'',country:'',tag:'qa'}],'sw.active':'solo','sw.planet.solo':world,'sw.runs.solo':[{text:'日本語🌎'.repeat(20000)}]}}
 const normalized=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v)

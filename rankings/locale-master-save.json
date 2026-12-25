@@ -12,7 +12,11 @@
     "Progress synced.": "Fortschritt synchronisiert.",
     "This device’s progress saved · Online backup up to date": "Fortschritt dieses Geräts gespeichert · Online-Sicherung aktuell",
     "{country} Puzzle": "Puzzle: {country}",
-    "{country} complete!": "{country}: Puzzle abgeschlossen!"
+    "{country} complete!": "{country}: Puzzle abgeschlossen!",
+    "Update the game to sync this larger save. Your full local progress remains on this device.": "Aktualisiere das Spiel, um diesen größeren Spielstand zu synchronisieren. Dein gesamter lokaler Fortschritt bleibt auf diesem Gerät.",
+    "A private save transfer is incomplete or busy. Sync again to resume. Your local progress is unchanged.": "Die private Sicherung ist unvollständig oder beschäftigt. Synchronisiere erneut. Dein lokaler Fortschritt bleibt unverändert.",
+    "Online save integrity check failed. Local progress is unchanged.": "Die Integritätsprüfung der Online-Sicherung ist fehlgeschlagen. Dein lokaler Fortschritt bleibt unverändert.",
+    "Recovery save is unavailable. Your local progress is unchanged.": "Der Wiederherstellungsspielstand ist nicht verfügbar. Dein lokaler Fortschritt bleibt unverändert."
   },
   "it": {
     "Continue with the progress on this device? The other progress stays available as a recovery save here.": "Continuare con i progressi di questo dispositivo? Gli altri progressi resteranno disponibili qui come salvataggio di recupero.",
@@ -27,7 +31,11 @@
     "Progress synced.": "Progressi sincronizzati.",
     "This device’s progress saved · Online backup up to date": "Progressi del dispositivo salvati · Backup online aggiornato",
     "{country} Puzzle": "Puzzle: {country}",
-    "{country} complete!": "{country}: puzzle completato!"
+    "{country} complete!": "{country}: puzzle completato!",
+    "Update the game to sync this larger save. Your full local progress remains on this device.": "Aggiorna il gioco per sincronizzare questo salvataggio più grande. Tutti i progressi locali restano su questo dispositivo.",
+    "A private save transfer is incomplete or busy. Sync again to resume. Your local progress is unchanged.": "Il trasferimento privato è incompleto o occupato. Sincronizza di nuovo. I progressi locali non sono cambiati.",
+    "Online save integrity check failed. Local progress is unchanged.": "La verifica del salvataggio online non è riuscita. I progressi locali non sono cambiati.",
+    "Recovery save is unavailable. Your local progress is unchanged.": "Il salvataggio di recupero non è disponibile. I progressi locali non sono cambiati."
   },
   "nl": {
     "Continue with the progress on this device? The other progress stays available as a recovery save here.": "Doorgaan met de voortgang van dit apparaat? De andere voortgang blijft hier beschikbaar als herstelopslag.",
@@ -42,7 +50,11 @@
     "Progress synced.": "Voortgang gesynchroniseerd.",
     "This device’s progress saved · Online backup up to date": "Voortgang van dit apparaat opgeslagen · Online back-up is actueel",
     "{country} Puzzle": "Puzzel: {country}",
-    "{country} complete!": "{country}: puzzel voltooid!"
+    "{country} complete!": "{country}: puzzel voltooid!",
+    "Update the game to sync this larger save. Your full local progress remains on this device.": "Werk de game bij om deze grotere opgeslagen voortgang te synchroniseren. Alle lokale voortgang blijft op dit apparaat.",
+    "A private save transfer is incomplete or busy. Sync again to resume. Your local progress is unchanged.": "De privéoverdracht is onvolledig of bezig. Synchroniseer opnieuw. Je lokale voortgang is ongewijzigd.",
+    "Online save integrity check failed. Local progress is unchanged.": "De integriteitscontrole van de online opslag is mislukt. Je lokale voortgang is ongewijzigd.",
+    "Recovery save is unavailable. Your local progress is unchanged.": "De herstelopslag is niet beschikbaar. Je lokale voortgang is ongewijzigd."
   },
   "pl": {
     "Continue with the progress on this device? The other progress stays available as a recovery save here.": "Kontynuować od postępów na tym urządzeniu? Drugie postępy pozostaną tutaj dostępne jako zapis odzyskiwania.",
@@ -57,7 +69,11 @@
     "Progress synced.": "Postępy zsynchronizowano.",
     "This device’s progress saved · Online backup up to date": "Zapisano postępy urządzenia · Kopia online jest aktualna",
     "{country} Puzzle": "Puzzle: {country}",
-    "{country} complete!": "{country}: puzzle ukończone!"
+    "{country} complete!": "{country}: puzzle ukończone!",
+    "Update the game to sync this larger save. Your full local progress remains on this device.": "Zaktualizuj grę, aby zsynchronizować ten większy zapis. Cały lokalny postęp pozostaje na urządzeniu.",
+    "A private save transfer is incomplete or busy. Sync again to resume. Your local progress is unchanged.": "Prywatny transfer jest niepełny lub zajęty. Zsynchronizuj ponownie. Lokalny postęp się nie zmienił.",
+    "Online save integrity check failed. Local progress is unchanged.": "Weryfikacja integralności zapisu online nie powiodła się. Lokalny postęp się nie zmienił.",
+    "Recovery save is unavailable. Your local progress is unchanged.": "Kopia odzyskiwania jest niedostępna. Lokalny postęp się nie zmienił."
   },
   "tr": {
     "Continue with the progress on this device? The other progress stays available as a recovery save here.": "Bu cihazdaki ilerlemeyle devam edilsin mi? Diğer ilerleme burada kurtarma kaydı olarak kalır.",
@@ -72,7 +88,11 @@
     "Progress synced.": "İlerleme eşitlendi.",
     "This device’s progress saved · Online backup up to date": "Bu cihazın ilerlemesi kaydedildi · Çevrimiçi yedek güncel",
     "{country} Puzzle": "{country} yapbozu",
-    "{country} complete!": "{country} yapbozu tamamlandı!"
+    "{country} complete!": "{country} yapbozu tamamlandı!",
+    "Update the game to sync this larger save. Your full local progress remains on this device.": "Bu daha büyük kaydı eşitlemek için oyunu güncelle. Tüm yerel ilerlemen bu cihazda kalır.",
+    "A private save transfer is incomplete or busy. Sync again to resume. Your local progress is unchanged.": "Özel kayıt aktarımı tamamlanmadı veya meşgul. Devam etmek için yeniden eşitle. Yerel ilerlemen değişmedi.",
+    "Online save integrity check failed. Local progress is unchanged.": "Çevrimiçi kayıt bütünlük denetimi başarısız oldu. Yerel ilerlemen değişmedi.",
+    "Recovery save is unavailable. Your local progress is unchanged.": "Kurtarma kaydı kullanılamıyor. Yerel ilerlemen değişmedi."
   },
   "uk": {
     "Continue with the progress on this device? The other progress stays available as a recovery save here.": "Продовжити з прогресом цього пристрою? Інший прогрес залишиться тут як збереження для відновлення.",
@@ -87,7 +107,11 @@
     "Progress synced.": "Прогрес синхронізовано.",
     "This device’s progress saved · Online backup up to date": "Прогрес пристрою збережено · Онлайн-копія актуальна",
     "{country} Puzzle": "Пазл: {country}",
-    "{country} complete!": "{country}: пазл завершено!"
+    "{country} complete!": "{country}: пазл завершено!",
+    "Update the game to sync this larger save. Your full local progress remains on this device.": "Оновіть гру, щоб синхронізувати це більше збереження. Увесь локальний прогрес залишається на пристрої.",
+    "A private save transfer is incomplete or busy. Sync again to resume. Your local progress is unchanged.": "Передавання приватного збереження не завершене або зайняте. Синхронізуйте повторно. Локальний прогрес не змінився.",
+    "Online save integrity check failed. Local progress is unchanged.": "Перевірка цілісності онлайн-збереження не вдалася. Локальний прогрес не змінився.",
+    "Recovery save is unavailable. Your local progress is unchanged.": "Копія відновлення недоступна. Локальний прогрес не змінився."
   },
   "fa": {
     "Continue with the progress on this device? The other progress stays available as a recovery save here.": "پیشرفت این دستگاه را ادامه می‌دهید؟ پیشرفت دیگر به‌عنوان ذخیرهٔ بازیابی در اینجا می‌ماند.",
@@ -102,7 +126,11 @@
     "Progress synced.": "پیشرفت همگام‌سازی شد.",
     "This device’s progress saved · Online backup up to date": "پیشرفت دستگاه ذخیره شد · پشتیبان آنلاین به‌روز است",
     "{country} Puzzle": "معمای «{country}»",
-    "{country} complete!": "معمای «{country}» کامل شد!"
+    "{country} complete!": "معمای «{country}» کامل شد!",
+    "Update the game to sync this larger save. Your full local progress remains on this device.": "برای همگام‌سازی این ذخیره بزرگ‌تر بازی را به‌روز کنید. تمام پیشرفت محلی روی این دستگاه باقی می‌ماند.",
+    "A private save transfer is incomplete or busy. Sync again to resume. Your local progress is unchanged.": "انتقال ذخیره خصوصی ناقص یا مشغول است. برای ادامه دوباره همگام کنید. پیشرفت محلی تغییر نکرده است.",
+    "Online save integrity check failed. Local progress is unchanged.": "بررسی صحت ذخیره آنلاین ناموفق بود. پیشرفت محلی تغییر نکرده است.",
+    "Recovery save is unavailable. Your local progress is unchanged.": "ذخیره بازیابی در دسترس نیست. پیشرفت محلی تغییر نکرده است."
   },
   "he": {
     "Continue with the progress on this device? The other progress stays available as a recovery save here.": "להמשיך עם ההתקדמות שבמכשיר הזה? ההתקדמות האחרת תישאר כאן כשמירת שחזור.",
@@ -117,7 +145,11 @@
     "Progress synced.": "ההתקדמות סונכרנה.",
     "This device’s progress saved · Online backup up to date": "התקדמות המכשיר נשמרה · הגיבוי המקוון מעודכן",
     "{country} Puzzle": "פאזל: {country}",
-    "{country} complete!": "הפאזל של {country} הושלם!"
+    "{country} complete!": "הפאזל של {country} הושלם!",
+    "Update the game to sync this larger save. Your full local progress remains on this device.": "עדכנו את המשחק כדי לסנכרן את השמירה הגדולה יותר. כל ההתקדמות המקומית נשארת במכשיר הזה.",
+    "A private save transfer is incomplete or busy. Sync again to resume. Your local progress is unchanged.": "העברת השמירה הפרטית לא הושלמה או עסוקה. סנכרנו שוב. ההתקדמות המקומית לא השתנתה.",
+    "Online save integrity check failed. Local progress is unchanged.": "בדיקת תקינות השמירה המקוונת נכשלה. ההתקדמות המקומית לא השתנתה.",
+    "Recovery save is unavailable. Your local progress is unchanged.": "שמירת השחזור אינה זמינה. ההתקדמות המקומית לא השתנתה."
   },
   "ko": {
     "Continue with the progress on this device? The other progress stays available as a recovery save here.": "이 기기의 진행 상황으로 계속할까요? 다른 진행 상황은 여기에 복구용으로 남습니다.",
@@ -132,7 +164,11 @@
     "Progress synced.": "진행 상황이 동기화되었습니다.",
     "This device’s progress saved · Online backup up to date": "이 기기의 진행 상황 저장됨 · 온라인 백업 최신 상태",
     "{country} Puzzle": "{country} 퍼즐",
-    "{country} complete!": "{country} 퍼즐 완료!"
+    "{country} complete!": "{country} 퍼즐 완료!",
+    "Update the game to sync this larger save. Your full local progress remains on this device.": "더 큰 저장 데이터를 동기화하려면 게임을 업데이트하세요. 전체 로컬 진행 상황은 이 기기에 남아 있습니다.",
+    "A private save transfer is incomplete or busy. Sync again to resume. Your local progress is unchanged.": "비공개 저장 전송이 완료되지 않았거나 사용 중입니다. 다시 동기화하세요. 로컬 진행 상황은 변경되지 않았습니다.",
+    "Online save integrity check failed. Local progress is unchanged.": "온라인 저장 무결성 검사에 실패했습니다. 로컬 진행 상황은 변경되지 않았습니다.",
+    "Recovery save is unavailable. Your local progress is unchanged.": "복구 저장을 사용할 수 없습니다. 로컬 진행 상황은 변경되지 않았습니다."
   },
   "th": {
     "Continue with the progress on this device? The other progress stays available as a recovery save here.": "เล่นต่อโดยใช้ความคืบหน้าบนอุปกรณ์นี้ไหม? ความคืบหน้าอีกชุดจะยังเก็บไว้ที่นี่เป็นข้อมูลสำหรับกู้คืน",
@@ -147,7 +183,11 @@
     "Progress synced.": "ซิงค์ความคืบหน้าแล้ว",
     "This device’s progress saved · Online backup up to date": "บันทึกความคืบหน้าของอุปกรณ์แล้ว · ข้อมูลสำรองออนไลน์เป็นปัจจุบัน",
     "{country} Puzzle": "ปริศนา {country}",
-    "{country} complete!": "ต่อปริศนา {country} เสร็จแล้ว!"
+    "{country} complete!": "ต่อปริศนา {country} เสร็จแล้ว!",
+    "Update the game to sync this larger save. Your full local progress remains on this device.": "อัปเดตเกมเพื่อซิงค์ข้อมูลบันทึกขนาดใหญ่นี้ ความคืบหน้าในเครื่องทั้งหมดยังอยู่ในอุปกรณ์นี้",
+    "A private save transfer is incomplete or busy. Sync again to resume. Your local progress is unchanged.": "การโอนข้อมูลบันทึกส่วนตัวยังไม่เสร็จหรือไม่ว่าง ซิงค์อีกครั้งเพื่อดำเนินการต่อ ความคืบหน้าในเครื่องไม่เปลี่ยนแปลง",
+    "Online save integrity check failed. Local progress is unchanged.": "การตรวจสอบความสมบูรณ์ของข้อมูลออนไลน์ล้มเหลว ความคืบหน้าในเครื่องไม่เปลี่ยนแปลง",
+    "Recovery save is unavailable. Your local progress is unchanged.": "ไม่สามารถใช้ข้อมูลกู้คืนได้ ความคืบหน้าในเครื่องไม่เปลี่ยนแปลง"
   },
   "sw": {
     "Continue with the progress on this device? The other progress stays available as a recovery save here.": "Uendelee na maendeleo ya kifaa hiki? Maendeleo mengine yatabaki hapa kama hifadhi ya urejeshaji.",
@@ -162,7 +202,11 @@
     "Progress synced.": "Maendeleo yamesawazishwa.",
     "This device’s progress saved · Online backup up to date": "Maendeleo ya kifaa hiki yamehifadhiwa · Nakala rudufu ya mtandaoni imesasishwa",
     "{country} Puzzle": "Fumbo la {country}",
-    "{country} complete!": "Fumbo la {country} limekamilika!"
+    "{country} complete!": "Fumbo la {country} limekamilika!",
+    "Update the game to sync this larger save. Your full local progress remains on this device.": "Sasisha mchezo ili kusawazisha hifadhi hii kubwa. Maendeleo yako yote ya ndani yapo kwenye kifaa hiki.",
+    "A private save transfer is incomplete or busy. Sync again to resume. Your local progress is unchanged.": "Uhamisho wa hifadhi binafsi haujakamilika au una shughuli. Sawazisha tena. Maendeleo ya ndani hayajabadilika.",
+    "Online save integrity check failed. Local progress is unchanged.": "Ukaguzi wa uadilifu wa hifadhi mtandaoni umeshindwa. Maendeleo ya ndani hayajabadilika.",
+    "Recovery save is unavailable. Your local progress is unchanged.": "Hifadhi ya urejeshaji haipatikani. Maendeleo ya ndani hayajabadilika."
   },
   "fil": {
     "Continue with the progress on this device? The other progress stays available as a recovery save here.": "Magpatuloy gamit ang pag-usad sa device na ito? Mananatili rito ang isa pang pag-usad bilang recovery save.",
@@ -177,7 +221,11 @@
     "Progress synced.": "Na-sync na ang pag-usad.",
     "This device’s progress saved · Online backup up to date": "Na-save ang pag-usad ng device na ito · Napapanahon ang backup online",
     "{country} Puzzle": "Palaisipan: {country}",
-    "{country} complete!": "Nakumpleto ang palaisipan ng {country}!"
+    "{country} complete!": "Nakumpleto ang palaisipan ng {country}!",
+    "Update the game to sync this larger save. Your full local progress remains on this device.": "I-update ang laro para i-sync ang mas malaking save. Nasa device pa rin ang lahat ng lokal mong progreso.",
+    "A private save transfer is incomplete or busy. Sync again to resume. Your local progress is unchanged.": "Hindi pa tapos o abala ang pribadong paglilipat. Mag-sync muli para magpatuloy. Hindi nagbago ang lokal mong progreso.",
+    "Online save integrity check failed. Local progress is unchanged.": "Nabigo ang pagsusuri sa online save. Hindi nagbago ang lokal mong progreso.",
+    "Recovery save is unavailable. Your local progress is unchanged.": "Hindi available ang recovery save. Hindi nagbago ang lokal mong progreso."
   },
   "vi": {
     "Continue with the progress on this device? The other progress stays available as a recovery save here.": "Tiếp tục với tiến độ trên thiết bị này? Tiến độ kia vẫn được lưu ở đây dưới dạng bản khôi phục.",
@@ -192,7 +240,11 @@
     "Progress synced.": "Đã đồng bộ tiến độ.",
     "This device’s progress saved · Online backup up to date": "Đã lưu tiến độ trên thiết bị này · Bản sao lưu trực tuyến đã cập nhật",
     "{country} Puzzle": "Ghép hình {country}",
-    "{country} complete!": "Đã hoàn thành câu đố {country}!"
+    "{country} complete!": "Đã hoàn thành câu đố {country}!",
+    "Update the game to sync this larger save. Your full local progress remains on this device.": "Cập nhật trò chơi để đồng bộ bản lưu lớn hơn này. Toàn bộ tiến độ cục bộ vẫn ở trên thiết bị này.",
+    "A private save transfer is incomplete or busy. Sync again to resume. Your local progress is unchanged.": "Quá trình chuyển bản lưu riêng chưa hoàn tất hoặc đang bận. Đồng bộ lại để tiếp tục. Tiến độ cục bộ không thay đổi.",
+    "Online save integrity check failed. Local progress is unchanged.": "Kiểm tra tính toàn vẹn bản lưu trực tuyến thất bại. Tiến độ cục bộ không thay đổi.",
+    "Recovery save is unavailable. Your local progress is unchanged.": "Bản lưu khôi phục không khả dụng. Tiến độ cục bộ không thay đổi."
   },
   "es": {
     "Continue with the progress on this device? The other progress stays available as a recovery save here.": "¿Continuar con el progreso de este dispositivo? El otro progreso seguirá disponible aquí como partida de recuperación.",
@@ -207,7 +259,11 @@
     "Progress synced.": "Progreso sincronizado.",
     "This device’s progress saved · Online backup up to date": "Progreso de este dispositivo guardado · Copia en línea al día",
     "{country} Puzzle": "Puzle de {country}",
-    "{country} complete!": "¡Puzle de {country} completado!"
+    "{country} complete!": "¡Puzle de {country} completado!",
+    "Update the game to sync this larger save. Your full local progress remains on this device.": "Actualiza el juego para sincronizar este guardado más grande. Todo tu progreso local sigue en este dispositivo.",
+    "A private save transfer is incomplete or busy. Sync again to resume. Your local progress is unchanged.": "La transferencia privada está incompleta u ocupada. Sincroniza de nuevo para continuar. Tu progreso local no ha cambiado.",
+    "Online save integrity check failed. Local progress is unchanged.": "Falló la verificación del guardado en línea. Tu progreso local no ha cambiado.",
+    "Recovery save is unavailable. Your local progress is unchanged.": "El guardado de recuperación no está disponible. Tu progreso local no ha cambiado."
   },
   "zh": {
     "Continue with the progress on this device? The other progress stays available as a recovery save here.": "继续使用此设备的进度？另一份进度会在此处保留为恢复存档。",
@@ -222,7 +278,11 @@
     "Progress synced.": "进度已同步。",
     "This device’s progress saved · Online backup up to date": "此设备进度已保存 · 在线备份已更新",
     "{country} Puzzle": "{country}拼图",
-    "{country} complete!": "已完成{country}拼图！"
+    "{country} complete!": "已完成{country}拼图！",
+    "Update the game to sync this larger save. Your full local progress remains on this device.": "更新游戏以同步此较大的存档。全部本地进度仍保留在此设备上。",
+    "A private save transfer is incomplete or busy. Sync again to resume. Your local progress is unchanged.": "私人存档传输未完成或正忙。请再次同步以继续。本地进度未改变。",
+    "Online save integrity check failed. Local progress is unchanged.": "在线存档完整性检查失败。本地进度未改变。",
+    "Recovery save is unavailable. Your local progress is unchanged.": "恢复存档不可用。本地进度未改变。"
   },
   "hi": {
     "Continue with the progress on this device? The other progress stays available as a recovery save here.": "क्या इस डिवाइस की प्रगति के साथ जारी रखें? दूसरी प्रगति यहाँ रिकवरी सेव के रूप में उपलब्ध रहेगी।",
@@ -237,7 +297,11 @@
     "Progress synced.": "प्रगति सिंक हो गई।",
     "This device’s progress saved · Online backup up to date": "इस डिवाइस की प्रगति सहेजी गई · ऑनलाइन बैकअप अद्यतन है",
     "{country} Puzzle": "{country} की पहेली",
-    "{country} complete!": "{country} की पहेली पूरी हुई!"
+    "{country} complete!": "{country} की पहेली पूरी हुई!",
+    "Update the game to sync this larger save. Your full local progress remains on this device.": "इस बड़े सेव को सिंक करने के लिए गेम अपडेट करें। आपकी सारी स्थानीय प्रगति इसी डिवाइस पर है।",
+    "A private save transfer is incomplete or busy. Sync again to resume. Your local progress is unchanged.": "निजी सेव ट्रांसफर अधूरा या व्यस्त है। जारी रखने के लिए फिर सिंक करें। स्थानीय प्रगति नहीं बदली है।",
+    "Online save integrity check failed. Local progress is unchanged.": "ऑनलाइन सेव की जाँच विफल हुई। स्थानीय प्रगति नहीं बदली है।",
+    "Recovery save is unavailable. Your local progress is unchanged.": "रिकवरी सेव उपलब्ध नहीं है। स्थानीय प्रगति नहीं बदली है।"
   },
   "ar": {
     "Continue with the progress on this device? The other progress stays available as a recovery save here.": "هل تريد المتابعة بتقدم هذا الجهاز؟ سيبقى التقدم الآخر هنا كنسخة استرداد.",
@@ -252,7 +316,11 @@
     "Progress synced.": "تمت مزامنة التقدم.",
     "This device’s progress saved · Online backup up to date": "حُفظ تقدم هذا الجهاز · النسخة الاحتياطية عبر الإنترنت محدّثة",
     "{country} Puzzle": "لغز {country}",
-    "{country} complete!": "اكتمل لغز {country}!"
+    "{country} complete!": "اكتمل لغز {country}!",
+    "Update the game to sync this larger save. Your full local progress remains on this device.": "حدّث اللعبة لمزامنة هذا الحفظ الكبير. كل تقدمك المحلي محفوظ على هذا الجهاز.",
+    "A private save transfer is incomplete or busy. Sync again to resume. Your local progress is unchanged.": "نقل الحفظ الخاص غير مكتمل أو مشغول. زامن مرة أخرى للمتابعة. تقدمك المحلي لم يتغير.",
+    "Online save integrity check failed. Local progress is unchanged.": "فشل التحقق من سلامة الحفظ عبر الإنترنت. تقدمك المحلي لم يتغير.",
+    "Recovery save is unavailable. Your local progress is unchanged.": "حفظ الاسترداد غير متاح. تقدمك المحلي لم يتغير."
   },
   "fr": {
     "Continue with the progress on this device? The other progress stays available as a recovery save here.": "Continuer avec la progression de cet appareil ? L’autre progression restera accessible ici comme sauvegarde de récupération.",
@@ -267,7 +335,11 @@
     "Progress synced.": "Progression synchronisée.",
     "This device’s progress saved · Online backup up to date": "Progression de cet appareil enregistrée · Sauvegarde en ligne à jour",
     "{country} Puzzle": "Puzzle : {country}",
-    "{country} complete!": "Puzzle de {country} terminé !"
+    "{country} complete!": "Puzzle de {country} terminé !",
+    "Update the game to sync this larger save. Your full local progress remains on this device.": "Mettez le jeu à jour pour synchroniser cette sauvegarde plus volumineuse. Toute votre progression locale reste sur cet appareil.",
+    "A private save transfer is incomplete or busy. Sync again to resume. Your local progress is unchanged.": "Le transfert privé est incomplet ou occupé. Synchronisez à nouveau. Votre progression locale est inchangée.",
+    "Online save integrity check failed. Local progress is unchanged.": "La vérification de la sauvegarde en ligne a échoué. Votre progression locale est inchangée.",
+    "Recovery save is unavailable. Your local progress is unchanged.": "La sauvegarde de récupération est indisponible. Votre progression locale est inchangée."
   },
   "pt": {
     "Continue with the progress on this device? The other progress stays available as a recovery save here.": "Continuar com o progresso deste dispositivo? O outro progresso ficará disponível aqui para recuperação.",
@@ -282,7 +354,11 @@
     "Progress synced.": "Progresso sincronizado.",
     "This device’s progress saved · Online backup up to date": "Progresso do dispositivo salvo · Backup online atualizado",
     "{country} Puzzle": "Quebra-cabeça: {country}",
-    "{country} complete!": "Quebra-cabeça de {country} concluído!"
+    "{country} complete!": "Quebra-cabeça de {country} concluído!",
+    "Update the game to sync this larger save. Your full local progress remains on this device.": "Atualize o jogo para sincronizar este salvamento maior. Todo o progresso local permanece neste dispositivo.",
+    "A private save transfer is incomplete or busy. Sync again to resume. Your local progress is unchanged.": "A transferência privada está incompleta ou ocupada. Sincronize novamente. Seu progresso local não mudou.",
+    "Online save integrity check failed. Local progress is unchanged.": "A verificação da integridade do salvamento online falhou. Seu progresso local não mudou.",
+    "Recovery save is unavailable. Your local progress is unchanged.": "O salvamento de recuperação está indisponível. Seu progresso local não mudou."
   },
   "bn": {
     "Continue with the progress on this device? The other progress stays available as a recovery save here.": "এই ডিভাইসের অগ্রগতি দিয়ে চালিয়ে যাবেন? অন্য অগ্রগতি এখানে পুনরুদ্ধারের জন্য সেভ থাকবে।",
@@ -297,7 +373,11 @@
     "Progress synced.": "অগ্রগতি সিঙ্ক হয়েছে।",
     "This device’s progress saved · Online backup up to date": "এই ডিভাইসের অগ্রগতি সেভ হয়েছে · অনলাইন ব্যাকআপ হালনাগাদ",
     "{country} Puzzle": "{country}-এর ধাঁধা",
-    "{country} complete!": "{country}-এর ধাঁধা সম্পূর্ণ!"
+    "{country} complete!": "{country}-এর ধাঁধা সম্পূর্ণ!",
+    "Update the game to sync this larger save. Your full local progress remains on this device.": "বড় সেভটি সিঙ্ক করতে গেম আপডেট করুন। আপনার সব স্থানীয় অগ্রগতি এই ডিভাইসেই আছে।",
+    "A private save transfer is incomplete or busy. Sync again to resume. Your local progress is unchanged.": "ব্যক্তিগত সেভ স্থানান্তর অসম্পূর্ণ বা ব্যস্ত। আবার সিঙ্ক করুন। স্থানীয় অগ্রগতি অপরিবর্তিত।",
+    "Online save integrity check failed. Local progress is unchanged.": "অনলাইন সেভ যাচাই ব্যর্থ হয়েছে। স্থানীয় অগ্রগতি অপরিবর্তিত।",
+    "Recovery save is unavailable. Your local progress is unchanged.": "রিকভারি সেভ পাওয়া যাচ্ছে না। স্থানীয় অগ্রগতি অপরিবর্তিত।"
   },
   "ru": {
     "Continue with the progress on this device? The other progress stays available as a recovery save here.": "Продолжить с прогрессом этого устройства? Другой прогресс останется здесь в резервном сохранении.",
@@ -312,7 +392,11 @@
     "Progress synced.": "Прогресс синхронизирован.",
     "This device’s progress saved · Online backup up to date": "Прогресс этого устройства сохранён · Онлайн-копия актуальна",
     "{country} Puzzle": "Пазл: {country}",
-    "{country} complete!": "Пазл «{country}» завершён!"
+    "{country} complete!": "Пазл «{country}» завершён!",
+    "Update the game to sync this larger save. Your full local progress remains on this device.": "Обновите игру, чтобы синхронизировать это большое сохранение. Весь локальный прогресс остаётся на устройстве.",
+    "A private save transfer is incomplete or busy. Sync again to resume. Your local progress is unchanged.": "Передача личного сохранения не завершена или занята. Повторите синхронизацию. Локальный прогресс не изменился.",
+    "Online save integrity check failed. Local progress is unchanged.": "Проверка целостности онлайн-сохранения не удалась. Локальный прогресс не изменился.",
+    "Recovery save is unavailable. Your local progress is unchanged.": "Копия восстановления недоступна. Локальный прогресс не изменился."
   },
   "ja": {
     "Continue with the progress on this device? The other progress stays available as a recovery save here.": "この端末の進行状況で続けますか？もう一方の進行状況は復旧用セーブデータとしてここに残ります。",
@@ -327,7 +411,11 @@
     "Progress synced.": "進行状況を同期しました。",
     "This device’s progress saved · Online backup up to date": "この端末の進行状況を保存済み · オンラインバックアップは最新です",
     "{country} Puzzle": "{country}のパズル",
-    "{country} complete!": "{country}のパズルが完成しました！"
+    "{country} complete!": "{country}のパズルが完成しました！",
+    "Update the game to sync this larger save. Your full local progress remains on this device.": "この大きなセーブを同期するにはゲームを更新してください。すべてのローカル進行状況はこの端末に残っています。",
+    "A private save transfer is incomplete or busy. Sync again to resume. Your local progress is unchanged.": "非公開セーブの転送が未完了または混雑中です。再同期してください。ローカル進行状況は変更されていません。",
+    "Online save integrity check failed. Local progress is unchanged.": "オンラインセーブの整合性確認に失敗しました。ローカル進行状況は変更されていません。",
+    "Recovery save is unavailable. Your local progress is unchanged.": "復元用セーブを利用できません。ローカル進行状況は変更されていません。"
   },
   "id": {
     "Continue with the progress on this device? The other progress stays available as a recovery save here.": "Lanjut dengan progres pada perangkat ini? Progres lainnya tetap tersedia di sini sebagai simpanan pemulihan.",
@@ -342,6 +430,10 @@
     "Progress synced.": "Progres tersinkronisasi.",
     "This device’s progress saved · Online backup up to date": "Progres perangkat ini tersimpan · Cadangan daring sudah mutakhir",
     "{country} Puzzle": "Puzzle {country}",
-    "{country} complete!": "Puzzle {country} selesai!"
+    "{country} complete!": "Puzzle {country} selesai!",
+    "Update the game to sync this larger save. Your full local progress remains on this device.": "Perbarui game untuk menyinkronkan simpanan yang lebih besar ini. Seluruh progres lokal tetap ada di perangkat ini.",
+    "A private save transfer is incomplete or busy. Sync again to resume. Your local progress is unchanged.": "Transfer simpanan pribadi belum selesai atau sibuk. Sinkronkan lagi untuk melanjutkan. Progres lokal tidak berubah.",
+    "Online save integrity check failed. Local progress is unchanged.": "Pemeriksaan integritas simpanan daring gagal. Progres lokal tidak berubah.",
+    "Recovery save is unavailable. Your local progress is unchanged.": "Simpanan pemulihan tidak tersedia. Progres lokal tidak berubah."
   }
 }

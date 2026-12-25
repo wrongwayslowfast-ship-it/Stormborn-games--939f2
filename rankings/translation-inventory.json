@@ -54,7 +54,7 @@
     "Wildlife populations depend on routes between feeding areas and breeding grounds."
   ],
   "locale-master-geography-play.json": [
-    "All 199 countries and territories are in place. Keep exploring cultural collections in My World.",
+    "All 237 countries and territories are in place. Keep exploring cultural collections in My World.",
     "All {count} pieces placed in {time} with {misses} misses. Great work!",
     "Atlantic",
     "Central Mexico",
@@ -80,7 +80,15 @@
     "{area} location",
     "{count} assists",
     "Choose a country or territory…",
-    "Geography puzzle available. No cultural collection is available for this territory yet."
+    "Geography puzzle available. No cultural collection is available for this territory yet.",
+    "Search geography areas",
+    "Choose a geography area",
+    "Choose the nearby geography area",
+    "These map areas are close together. Select the one you intended.",
+    "Select for placement",
+    "Your geography areas",
+    "Geography areas placed",
+    "{count} matching areas"
   ],
   "locale-master-groups-events.json": [
     "Create or join a group first.",
@@ -198,7 +206,11 @@
     "This device’s progress saved · Online backup up to date",
     "Use the save for {name} with {coins} coins and {countries} placed countries? Your current app progress stays available under Switch to recovery save. This does not merge the two saves.",
     "{country} Puzzle",
-    "{country} complete!"
+    "{country} complete!",
+    "Update the game to sync this larger save. Your full local progress remains on this device.",
+    "A private save transfer is incomplete or busy. Sync again to resume. Your local progress is unchanged.",
+    "Online save integrity check failed. Local progress is unchanged.",
+    "Recovery save is unavailable. Your local progress is unchanged."
   ],
   "locale-master-transfer-errors.json": [
     "Both devices changed. Both saves are intact. Choose which one to continue.",

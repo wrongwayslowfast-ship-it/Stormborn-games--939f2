@@ -5,7 +5,9 @@ import {createRequire} from 'node:module'
 import {createLibrary,inventoryPath} from './library-tree.mjs'
 const require=createRequire(import.meta.url)
 const Economy=require('../planet/economy.js')
-const slots=vm.runInNewContext(fs.readFileSync('planet/global-collections.js','utf8')+'\n;CollectionShelves',{Economy})
+const expanded=process.env.EXPANDED==='1'
+const extra=expanded?'const STORMBORN_TERRITORY_COLLECTIONS='+fs.readFileSync('planet/territory-collectibles.json','utf8')+';\n':''
+const slots=vm.runInNewContext(extra+fs.readFileSync('planet/global-collections.js','utf8')+'\n;CollectionShelves',{Economy})
 const map=new Map();let etag=0,interrupt=false
 const store={
  async getWithMetadata(key){return structuredClone(map.get(key)||null)},
@@ -25,7 +27,7 @@ for(const meta of slots)for(let i=0;i<meta.count;i++){
  pages.get(key).value[id]={count,owned,fixed:[...owned],version:1,completed:1797696000000}
  total++
 }
-assert.equal(total,10000);assert.equal(pages.size,1000)
+assert.equal(total,expanded?11950:10000);assert.equal(pages.size,expanded?1195:1000)
 const wallet=['profiles','solo','wallet'],changes=[...pages.values(),{path:wallet,value:{coins:1500,revision:1}}]
 const first=await library.patch('qa-player',0,changes)
 assert.equal(first.revision,1)
