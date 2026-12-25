@@ -61,7 +61,8 @@ const metrics={},records=[],unknown=[],errors=[]
   const before=records.filter(x=>x.action==='finish').length
   const t=performance.now();await aCtx.setOffline(false);await a.waitForFunction(()=>Sync.pending(League.player).length===0)
   metrics.androidOfflineReconnectMs=performance.now()-t;assert.equal(records.filter(x=>x.action==='finish').length,before+1)
-  await w.goto(website+'/index.html?rankings=1');await waitRows(w,100);assert.equal(await w.locator('#swRankPage').innerText(),'1–100 / 106')
+  // The cache immediately displays 105 existing players; wait for the real refresh to expose the newly synced player.
+  await w.goto(website+'/index.html?rankings=1');await w.waitForFunction(()=>document.querySelector('#swRankPage')?.textContent==='1–100 / 106');await waitRows(w,100);assert.equal(await w.locator('#swRankPage').innerText(),'1–100 / 106')
   await w.locator('#swNextRank').click();await waitRows(w,6);assert.equal(await w.locator('#swRankPage').innerText(),'101–106 / 106')
   // Both origins join the same synthetic group with separate identities.
   for(const p of [a,w]){if(p===a)await p.goto(app+'/index.html?rankings=1');await p.evaluate(({url,g})=>{League.player.group=g;League.put('profiles',League.profiles);Sync.configure(url,g)}, {url:official,g:group});await p.reload();await waitRows(p,3)}
