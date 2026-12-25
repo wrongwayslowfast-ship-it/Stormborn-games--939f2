@@ -1,0 +1,26 @@
+const assert=require('node:assert/strict'),memory=require('./service-test.cjs'),{createHash}=require('node:crypto')
+const path=require.resolve('./service.cjs')
+const serviceA=require(path)
+delete require.cache[path]
+const serviceB=require(path)
+const store=memory(),now=Date.now(),token='a'.repeat(48),scope='world'
+const hash=s=>createHash('sha256').update(s).digest('hex')
+const run=(uid,attempt,end=now)=>({id:'singapore',mode:'normal',uid,attempt,first:true,end,ms:5000,hints:0,misses:[],events:[0,1,2,3,4].map(i=>[i,i,1000*(i+1)])})
+;(async()=>{
+ const a=run('1'.repeat(24),'2'.repeat(24))
+ const call=(s,action,run,at=now)=>s.handle(store,{token,scope,name:'Synthetic',action,run},at)
+ const replies=await Promise.all(Array.from({length:12},(_,i)=>call(i%2?serviceA:serviceB,'finish',a)))
+ assert.equal(replies.filter(r=>r==='community').length,1);assert.equal(replies.filter(r=>r==='duplicate').length,11)
+ // Changing a run UID cannot re-submit the same stable gameplay attempt.
+ assert.equal(await call(serviceB,'finish',{...a,uid:'3'.repeat(24)}),'duplicate')
+ const b=run('4'.repeat(24),'5'.repeat(24)),c=run('6'.repeat(24),'7'.repeat(24))
+ const starts=await Promise.all([call(serviceA,'start',b,now-5000),call(serviceB,'start',c,now-5000)])
+ assert.deepEqual(starts,['started','started'])
+ const finished=await Promise.all([call(serviceB,'finish',b),call(serviceA,'finish',c)])
+ assert.deepEqual(finished,['timed','timed'])
+ const data=await store.get(hash(scope)+'/'+hash(token))
+ assert.equal(data.runs.length,3);assert.equal(new Set(data.runs.map(r=>r.uid)).size,3)
+ const first=await serviceA.handle(store,{action:'rank',token,scope,filter:{map:'singapore',mode:'all',period:'all',n:1,limit:100,offset:0}},now)
+ assert.equal(first.total,1);assert.equal(first.results[0].position,1);assert.equal(first.self.position,1)
+ console.log('PASS: independent service module instances sharing one atomic CAS test store; duplicate attempts rejected, two timed simultaneous unique finishes retained, shared rank correct. Not deployed Netlify concurrency proof.')
+})().catch(e=>{console.error(e);process.exitCode=1})
