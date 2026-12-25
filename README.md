@@ -1,5 +1,17 @@
 # Stormborn Worlds
 
+## Puerto Rico geography and small-island accessibility (1.4.5 release candidate)
+
+Puerto Rico (PR / PRI) has a separate, playable 78-municipio board in the
+Caribbean library. Complete Puerto Rico's board (not the United States'
+50-state board) to earn its independent World Builder placement. World Builder
+now has 199 geography placements and 208 registered puzzles; all original
+puzzle and placement IDs, inventory items, rewards and save keys remain.
+Puerto Rico's cultural shelf is not yet populated; the existing 10,000
+collectibles remain unchanged. The World Builder picker also lists unearned
+territories, and ambiguous tiny-island touches never choose a neighbor.
+See [geography audit and data provenance](planet/GEOGRAPHY-AUDIT.md).
+
 ## Leaderboard reliability (1.4.4)
 
 Deterministic tie ordering, shared ranks across 100-row pages, bounded timed

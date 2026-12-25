@@ -23,8 +23,10 @@
     "All {count} pieces placed in {time} with {misses} misses. Great work!": "تم وضع القطع الـ {count} في {time} مع {misses} أخطاء. أحسنت!",
     "{count} assists": "عدد المساعدات: {count}",
     "Storage full. Ranking could not be saved.": "مساحة التخزين ممتلئة. تعذر حفظ الترتيب.",
-    "All 198 countries and territories are in place. Keep exploring cultural collections in My World.": "أصبحت الدول والأقاليم الـ198 في أماكنها. تابع استكشاف المجموعات الثقافية في عالمي.",
-    "{area} location": "موقع {area}"
+    "All 199 countries and territories are in place. Keep exploring cultural collections in My World.": "أصبحت الدول والأقاليم الـ199 في أماكنها. تابع استكشاف المجموعات الثقافية في عالمي.",
+    "{area} location": "موقع {area}",
+    "Choose a country or territory…": "اختر دولة أو إقليمًا…",
+    "Geography puzzle available. No cultural collection is available for this territory yet.": "لغز الجغرافيا متاح. لا توجد مجموعة ثقافية لهذا الإقليم بعد."
   },
   "bn": {
     "New game": "নতুন খেলা",
@@ -50,8 +52,10 @@
     "All {count} pieces placed in {time} with {misses} misses. Great work!": "{time} সময়ে সব {count} টুকরো বসানো হয়েছে, ভুল {misses}টি। দারুণ!",
     "{count} assists": "{count}টি সহায়তা",
     "Storage full. Ranking could not be saved.": "স্টোরেজ পূর্ণ। র‍্যাঙ্কিং সংরক্ষণ করা যায়নি।",
-    "All 198 countries and territories are in place. Keep exploring cultural collections in My World.": "সব ১৯৮টি দেশ ও অঞ্চল সঠিক স্থানে রয়েছে। আমার বিশ্বে সাংস্কৃতিক সংগ্রহ অন্বেষণ করুন।",
-    "{area} location": "{area}-এর অবস্থান"
+    "All 199 countries and territories are in place. Keep exploring cultural collections in My World.": "সব ১৯৯টি দেশ ও অঞ্চল সঠিক স্থানে রয়েছে। আমার বিশ্বে সাংস্কৃতিক সংগ্রহ অন্বেষণ করুন।",
+    "{area} location": "{area}-এর অবস্থান",
+    "Choose a country or territory…": "একটি দেশ বা অঞ্চল বেছে নিন…",
+    "Geography puzzle available. No cultural collection is available for this territory yet.": "ভূগোলের ধাঁধা উপলব্ধ। এই অঞ্চলের সাংস্কৃতিক সংগ্রহ এখনো নেই।"
   },
   "de": {
     "New game": "Neues Spiel",
@@ -77,8 +81,10 @@
     "All {count} pieces placed in {time} with {misses} misses. Great work!": "Alle {count} Teile in {time} mit {misses} Fehlern platziert. Gut gemacht!",
     "{count} assists": "{count} Hilfen",
     "Storage full. Ranking could not be saved.": "Speicher voll. Die Rangliste konnte nicht gespeichert werden.",
-    "All 198 countries and territories are in place. Keep exploring cultural collections in My World.": "Alle 198 Länder und Gebiete sind platziert. Erkunde weitere kulturelle Sammlungen in Meine Welt.",
-    "{area} location": "Position von {area}"
+    "All 199 countries and territories are in place. Keep exploring cultural collections in My World.": "Alle 199 Länder und Gebiete sind platziert. Erkunde weitere kulturelle Sammlungen in Meine Welt.",
+    "{area} location": "Position von {area}",
+    "Choose a country or territory…": "Land oder Gebiet auswählen…",
+    "Geography puzzle available. No cultural collection is available for this territory yet.": "Geografie-Puzzle verfügbar. Für dieses Gebiet gibt es noch keine Kultursammlung."
   },
   "es": {
     "New game": "Nueva partida",
@@ -104,8 +110,10 @@
     "All {count} pieces placed in {time} with {misses} misses. Great work!": "Colocaste las {count} piezas en {time} con {misses} errores. ¡Bien hecho!",
     "{count} assists": "{count} ayudas",
     "Storage full. Ranking could not be saved.": "Almacenamiento lleno. No se pudo guardar la clasificación.",
-    "All 198 countries and territories are in place. Keep exploring cultural collections in My World.": "Los 198 países y territorios están en su sitio. Sigue explorando colecciones culturales en Mi mundo.",
-    "{area} location": "Ubicación de {area}"
+    "All 199 countries and territories are in place. Keep exploring cultural collections in My World.": "Los 199 países y territorios están en su sitio. Sigue explorando colecciones culturales en Mi mundo.",
+    "{area} location": "Ubicación de {area}",
+    "Choose a country or territory…": "Elige un país o territorio…",
+    "Geography puzzle available. No cultural collection is available for this territory yet.": "Rompecabezas geográfico disponible. Este territorio aún no tiene colección cultural."
   },
   "fa": {
     "New game": "بازی جدید",
@@ -131,8 +139,10 @@
     "All {count} pieces placed in {time} with {misses} misses. Great work!": "هر {count} قطعه در {time} با {misses} اشتباه قرار گرفت. آفرین!",
     "{count} assists": "{count} راهنمایی",
     "Storage full. Ranking could not be saved.": "فضای ذخیره‌سازی پر است. رتبه ذخیره نشد.",
-    "All 198 countries and territories are in place. Keep exploring cultural collections in My World.": "هر ۱۹۸ کشور و قلمرو در مکان مناسب قرار دارند. به کاوش مجموعه‌های فرهنگی در دنیای من ادامه دهید.",
-    "{area} location": "مکان {area}"
+    "All 199 countries and territories are in place. Keep exploring cultural collections in My World.": "هر ۱۹۹ کشور و قلمرو در مکان مناسب قرار دارند. به کاوش مجموعه‌های فرهنگی در دنیای من ادامه دهید.",
+    "{area} location": "مکان {area}",
+    "Choose a country or territory…": "یک کشور یا قلمرو انتخاب کنید…",
+    "Geography puzzle available. No cultural collection is available for this territory yet.": "پازل جغرافیا موجود است. هنوز مجموعه فرهنگی برای این قلمرو در دسترس نیست."
   },
   "fil": {
     "New game": "Bagong laro",
@@ -158,8 +168,10 @@
     "All {count} pieces placed in {time} with {misses} misses. Great work!": "Nailagay ang lahat ng {count} piraso sa {time} na may {misses} pagkakamali. Magaling!",
     "{count} assists": "{count} tulong",
     "Storage full. Ranking could not be saved.": "Puno ang storage. Hindi na-save ang ranggo.",
-    "All 198 countries and territories are in place. Keep exploring cultural collections in My World.": "Nasa tamang lugar ang lahat ng 198 bansa at teritoryo. Galugarin pa ang mga koleksiyong kultural sa Aking Mundo.",
-    "{area} location": "Lokasyon ng {area}"
+    "All 199 countries and territories are in place. Keep exploring cultural collections in My World.": "Nasa tamang lugar ang lahat ng 199 bansa at teritoryo. Galugarin pa ang mga koleksiyong kultural sa Aking Mundo.",
+    "{area} location": "Lokasyon ng {area}",
+    "Choose a country or territory…": "Pumili ng bansa o teritoryo…",
+    "Geography puzzle available. No cultural collection is available for this territory yet.": "Available ang puzzle sa heograpiya. Wala pang koleksiyong kultural para sa teritoryong ito."
   },
   "fr": {
     "New game": "Nouvelle partie",
@@ -185,8 +197,10 @@
     "All {count} pieces placed in {time} with {misses} misses. Great work!": "Les {count} pièces ont été placées en {time} avec {misses} erreurs. Bravo !",
     "{count} assists": "{count} aides",
     "Storage full. Ranking could not be saved.": "Stockage plein. Impossible d’enregistrer le classement.",
-    "All 198 countries and territories are in place. Keep exploring cultural collections in My World.": "Les 198 pays et territoires sont en place. Continuez à explorer les collections culturelles dans Mon monde.",
-    "{area} location": "Emplacement de {area}"
+    "All 199 countries and territories are in place. Keep exploring cultural collections in My World.": "Les 199 pays et territoires sont en place. Continuez à explorer les collections culturelles dans Mon monde.",
+    "{area} location": "Emplacement de {area}",
+    "Choose a country or territory…": "Choisissez un pays ou territoire…",
+    "Geography puzzle available. No cultural collection is available for this territory yet.": "Puzzle géographique disponible. Ce territoire n’a pas encore de collection culturelle."
   },
   "he": {
     "New game": "משחק חדש",
@@ -212,8 +226,10 @@
     "All {count} pieces placed in {time} with {misses} misses. Great work!": "כל {count} החלקים הוצבו תוך {time}, עם {misses} טעויות. כל הכבוד!",
     "{count} assists": "{count} עזרות",
     "Storage full. Ranking could not be saved.": "האחסון מלא. לא ניתן לשמור את הדירוג.",
-    "All 198 countries and territories are in place. Keep exploring cultural collections in My World.": "כל 198 המדינות והטריטוריות במקומן. המשיכו לחקור את אוספי התרבות בעולם שלי.",
-    "{area} location": "המיקום של {area}"
+    "All 199 countries and territories are in place. Keep exploring cultural collections in My World.": "כל 199 המדינות והטריטוריות במקומן. המשיכו לחקור את אוספי התרבות בעולם שלי.",
+    "{area} location": "המיקום של {area}",
+    "Choose a country or territory…": "בחרו מדינה או טריטוריה…",
+    "Geography puzzle available. No cultural collection is available for this territory yet.": "חידת הגאוגרפיה זמינה. עדיין אין אוסף תרבותי לטריטוריה זו."
   },
   "hi": {
     "New game": "नया खेल",
@@ -239,8 +255,10 @@
     "All {count} pieces placed in {time} with {misses} misses. Great work!": "सभी {count} टुकड़े {time} में {misses} गलतियों के साथ रख दिए। बहुत बढ़िया!",
     "{count} assists": "{count} सहायताएँ",
     "Storage full. Ranking could not be saved.": "स्टोरेज भर गया है। रैंकिंग सेव नहीं हो सकी।",
-    "All 198 countries and territories are in place. Keep exploring cultural collections in My World.": "सभी 198 देश और क्षेत्र अपने स्थान पर हैं। मेरी दुनिया में सांस्कृतिक संग्रह देखना जारी रखें।",
-    "{area} location": "{area} का स्थान"
+    "All 199 countries and territories are in place. Keep exploring cultural collections in My World.": "सभी 199 देश और क्षेत्र अपने स्थान पर हैं। मेरी दुनिया में सांस्कृतिक संग्रह देखना जारी रखें।",
+    "{area} location": "{area} का स्थान",
+    "Choose a country or territory…": "कोई देश या क्षेत्र चुनें…",
+    "Geography puzzle available. No cultural collection is available for this territory yet.": "भूगोल पहेली उपलब्ध है। इस क्षेत्र के लिए अभी कोई सांस्कृतिक संग्रह नहीं है।"
   },
   "id": {
     "New game": "Permainan baru",
@@ -266,8 +284,10 @@
     "All {count} pieces placed in {time} with {misses} misses. Great work!": "Semua {count} keping ditempatkan dalam {time} dengan {misses} kesalahan. Bagus!",
     "{count} assists": "{count} bantuan",
     "Storage full. Ranking could not be saved.": "Penyimpanan penuh. Peringkat tidak dapat disimpan.",
-    "All 198 countries and territories are in place. Keep exploring cultural collections in My World.": "Semua 198 negara dan wilayah sudah ditempatkan. Terus jelajahi koleksi budaya di Duniaku.",
-    "{area} location": "Lokasi {area}"
+    "All 199 countries and territories are in place. Keep exploring cultural collections in My World.": "Semua 199 negara dan wilayah sudah ditempatkan. Terus jelajahi koleksi budaya di Duniaku.",
+    "{area} location": "Lokasi {area}",
+    "Choose a country or territory…": "Pilih negara atau wilayah…",
+    "Geography puzzle available. No cultural collection is available for this territory yet.": "Teka-teki geografi tersedia. Koleksi budaya belum tersedia untuk wilayah ini."
   },
   "it": {
     "New game": "Nuova partita",
@@ -293,8 +313,10 @@
     "All {count} pieces placed in {time} with {misses} misses. Great work!": "Tutti i {count} pezzi posizionati in {time} con {misses} errori. Ottimo lavoro!",
     "{count} assists": "{count} aiuti",
     "Storage full. Ranking could not be saved.": "Spazio esaurito. Impossibile salvare la classifica.",
-    "All 198 countries and territories are in place. Keep exploring cultural collections in My World.": "Tutti i 198 paesi e territori sono al loro posto. Continua a esplorare le collezioni culturali in Il mio mondo.",
-    "{area} location": "Posizione di {area}"
+    "All 199 countries and territories are in place. Keep exploring cultural collections in My World.": "Tutti i 199 paesi e territori sono al loro posto. Continua a esplorare le collezioni culturali in Il mio mondo.",
+    "{area} location": "Posizione di {area}",
+    "Choose a country or territory…": "Scegli un paese o territorio…",
+    "Geography puzzle available. No cultural collection is available for this territory yet.": "Puzzle geografico disponibile. Non è ancora disponibile una collezione culturale per questo territorio."
   },
   "ja": {
     "New game": "新しいゲーム",
@@ -320,8 +342,10 @@
     "All {count} pieces placed in {time} with {misses} misses. Great work!": "全{count}ピースを{time}で配置し、ミスは{misses}回でした。お見事！",
     "{count} assists": "アシスト{count}回",
     "Storage full. Ranking could not be saved.": "ストレージがいっぱいです。ランキングを保存できませんでした。",
-    "All 198 countries and territories are in place. Keep exploring cultural collections in My World.": "198の国と地域がすべて配置されました。マイワールドで文化コレクションを探索しましょう。",
-    "{area} location": "{area}の位置"
+    "All 199 countries and territories are in place. Keep exploring cultural collections in My World.": "199の国と地域がすべて配置されました。マイワールドで文化コレクションを探索しましょう。",
+    "{area} location": "{area}の位置",
+    "Choose a country or territory…": "国または地域を選択…",
+    "Geography puzzle available. No cultural collection is available for this territory yet.": "地理パズルを利用できます。この地域の文化コレクションはまだありません。"
   },
   "ko": {
     "New game": "새 게임",
@@ -347,8 +371,10 @@
     "All {count} pieces placed in {time} with {misses} misses. Great work!": "{time} 동안 모든 {count}개 조각을 배치하고 {misses}번 실수했습니다. 잘했어요!",
     "{count} assists": "도움 {count}회",
     "Storage full. Ranking could not be saved.": "저장 공간이 가득 찼습니다. 순위를 저장하지 못했습니다.",
-    "All 198 countries and territories are in place. Keep exploring cultural collections in My World.": "198개 국가와 지역을 모두 배치했습니다. 나의 세계에서 문화 컬렉션을 계속 탐험하세요.",
-    "{area} location": "{area} 위치"
+    "All 199 countries and territories are in place. Keep exploring cultural collections in My World.": "199개 국가와 지역을 모두 배치했습니다. 나의 세계에서 문화 컬렉션을 계속 탐험하세요.",
+    "{area} location": "{area} 위치",
+    "Choose a country or territory…": "국가 또는 지역 선택…",
+    "Geography puzzle available. No cultural collection is available for this territory yet.": "지리 퍼즐을 이용할 수 있습니다. 이 지역의 문화 컬렉션은 아직 없습니다."
   },
   "nl": {
     "New game": "Nieuw spel",
@@ -374,8 +400,10 @@
     "All {count} pieces placed in {time} with {misses} misses. Great work!": "Alle {count} stukjes geplaatst in {time} met {misses} fouten. Goed gedaan!",
     "{count} assists": "{count} hulpmiddelen",
     "Storage full. Ranking could not be saved.": "Opslag vol. De ranglijst kon niet worden opgeslagen.",
-    "All 198 countries and territories are in place. Keep exploring cultural collections in My World.": "Alle 198 landen en gebieden staan op hun plek. Ontdek meer culturele collecties in Mijn wereld.",
-    "{area} location": "Locatie van {area}"
+    "All 199 countries and territories are in place. Keep exploring cultural collections in My World.": "Alle 199 landen en gebieden staan op hun plek. Ontdek meer culturele collecties in Mijn wereld.",
+    "{area} location": "Locatie van {area}",
+    "Choose a country or territory…": "Kies een land of gebied…",
+    "Geography puzzle available. No cultural collection is available for this territory yet.": "Geografiepuzzel beschikbaar. Er is nog geen culturele collectie voor dit gebied."
   },
   "pl": {
     "New game": "Nowa gra",
@@ -401,8 +429,10 @@
     "All {count} pieces placed in {time} with {misses} misses. Great work!": "Umieszczono wszystkie elementy ({count}) w czasie {time}, popełniając {misses} błędów. Świetnie!",
     "{count} assists": "Liczba pomocy: {count}",
     "Storage full. Ranking could not be saved.": "Brak miejsca. Nie udało się zapisać rankingu.",
-    "All 198 countries and territories are in place. Keep exploring cultural collections in My World.": "Wszystkie 198 krajów i terytoriów są na właściwym miejscu. Odkrywaj kolekcje kulturowe w Moim świecie.",
-    "{area} location": "Położenie: {area}"
+    "All 199 countries and territories are in place. Keep exploring cultural collections in My World.": "Wszystkie 199 krajów i terytoriów są na właściwym miejscu. Odkrywaj kolekcje kulturowe w Moim świecie.",
+    "{area} location": "Położenie: {area}",
+    "Choose a country or territory…": "Wybierz kraj lub terytorium…",
+    "Geography puzzle available. No cultural collection is available for this territory yet.": "Dostępna jest układanka geograficzna. To terytorium nie ma jeszcze kolekcji kulturowej."
   },
   "pt": {
     "New game": "Novo jogo",
@@ -428,8 +458,10 @@
     "All {count} pieces placed in {time} with {misses} misses. Great work!": "Todas as {count} peças foram colocadas em {time}, com {misses} erros. Parabéns!",
     "{count} assists": "{count} ajudas",
     "Storage full. Ranking could not be saved.": "Armazenamento cheio. Não foi possível salvar a classificação.",
-    "All 198 countries and territories are in place. Keep exploring cultural collections in My World.": "Todos os 198 países e territórios estão em seus lugares. Continue explorando coleções culturais em Meu mundo.",
-    "{area} location": "Localização de {area}"
+    "All 199 countries and territories are in place. Keep exploring cultural collections in My World.": "Todos os 199 países e territórios estão em seus lugares. Continue explorando coleções culturais em Meu mundo.",
+    "{area} location": "Localização de {area}",
+    "Choose a country or territory…": "Escolha um país ou território…",
+    "Geography puzzle available. No cultural collection is available for this territory yet.": "Quebra-cabeça geográfico disponível. Ainda não há coleção cultural para este território."
   },
   "ru": {
     "New game": "Новая игра",
@@ -455,8 +487,10 @@
     "All {count} pieces placed in {time} with {misses} misses. Great work!": "Все фрагменты ({count}) размещены за {time}, ошибок: {misses}. Отлично!",
     "{count} assists": "Помощь: {count}",
     "Storage full. Ranking could not be saved.": "Хранилище заполнено. Не удалось сохранить рейтинг.",
-    "All 198 countries and territories are in place. Keep exploring cultural collections in My World.": "Все 198 стран и территорий на месте. Продолжайте изучать культурные коллекции в разделе Мой мир.",
-    "{area} location": "Местоположение: {area}"
+    "All 199 countries and territories are in place. Keep exploring cultural collections in My World.": "Все 199 стран и территорий на месте. Продолжайте изучать культурные коллекции в разделе Мой мир.",
+    "{area} location": "Местоположение: {area}",
+    "Choose a country or territory…": "Выберите страну или территорию…",
+    "Geography puzzle available. No cultural collection is available for this territory yet.": "Географическая головоломка доступна. Культурной коллекции для этой территории пока нет."
   },
   "sw": {
     "New game": "Mchezo mpya",
@@ -482,8 +516,10 @@
     "All {count} pieces placed in {time} with {misses} misses. Great work!": "Vipande vyote {count} vimewekwa kwa muda wa {time} na makosa {misses}. Hongera!",
     "{count} assists": "Misaada {count}",
     "Storage full. Ranking could not be saved.": "Hifadhi imejaa. Nafasi haikuweza kuhifadhiwa.",
-    "All 198 countries and territories are in place. Keep exploring cultural collections in My World.": "Nchi na maeneo yote 198 yamewekwa mahali pake. Endelea kuchunguza makusanyo ya kitamaduni katika Dunia Yangu.",
-    "{area} location": "Eneo la {area}"
+    "All 199 countries and territories are in place. Keep exploring cultural collections in My World.": "Nchi na maeneo yote 199 yamewekwa mahali pake. Endelea kuchunguza makusanyo ya kitamaduni katika Dunia Yangu.",
+    "{area} location": "Eneo la {area}",
+    "Choose a country or territory…": "Chagua nchi au eneo…",
+    "Geography puzzle available. No cultural collection is available for this territory yet.": "Fumbo la jiografia linapatikana. Bado hakuna mkusanyiko wa utamaduni wa eneo hili."
   },
   "th": {
     "New game": "เกมใหม่",
@@ -509,8 +545,10 @@
     "All {count} pieces placed in {time} with {misses} misses. Great work!": "วางครบ {count} ชิ้นในเวลา {time} ผิดพลาด {misses} ครั้ง ยอดเยี่ยม!",
     "{count} assists": "ใช้ตัวช่วย {count} ครั้ง",
     "Storage full. Ranking could not be saved.": "พื้นที่จัดเก็บเต็ม ไม่สามารถบันทึกอันดับได้",
-    "All 198 countries and territories are in place. Keep exploring cultural collections in My World.": "จัดวางครบทั้ง 198 ประเทศและดินแดนแล้ว สำรวจคอลเลกชันวัฒนธรรมต่อในโลกของฉัน",
-    "{area} location": "ตำแหน่งของ {area}"
+    "All 199 countries and territories are in place. Keep exploring cultural collections in My World.": "จัดวางครบทั้ง 199 ประเทศและดินแดนแล้ว สำรวจคอลเลกชันวัฒนธรรมต่อในโลกของฉัน",
+    "{area} location": "ตำแหน่งของ {area}",
+    "Choose a country or territory…": "เลือกประเทศหรือดินแดน…",
+    "Geography puzzle available. No cultural collection is available for this territory yet.": "มีปริศนาภูมิศาสตร์ให้เล่น แต่ยังไม่มีคอลเลกชันวัฒนธรรมสำหรับดินแดนนี้"
   },
   "tr": {
     "New game": "Yeni oyun",
@@ -536,8 +574,10 @@
     "All {count} pieces placed in {time} with {misses} misses. Great work!": "{count} parçanın tamamı {time} sürede, {misses} hatayla yerleştirildi. Harika!",
     "{count} assists": "{count} yardım",
     "Storage full. Ranking could not be saved.": "Depolama alanı dolu. Sıralama kaydedilemedi.",
-    "All 198 countries and territories are in place. Keep exploring cultural collections in My World.": "198 ülke ve bölgenin tümü yerinde. Dünyam bölümündeki kültürel koleksiyonları keşfetmeye devam et.",
-    "{area} location": "{area} konumu"
+    "All 199 countries and territories are in place. Keep exploring cultural collections in My World.": "199 ülke ve bölgenin tümü yerinde. Dünyam bölümündeki kültürel koleksiyonları keşfetmeye devam et.",
+    "{area} location": "{area} konumu",
+    "Choose a country or territory…": "Ülke veya bölge seçin…",
+    "Geography puzzle available. No cultural collection is available for this territory yet.": "Coğrafya bulmacası mevcut. Bu bölge için henüz kültürel koleksiyon yok."
   },
   "uk": {
     "New game": "Нова гра",
@@ -563,8 +603,10 @@
     "All {count} pieces placed in {time} with {misses} misses. Great work!": "Усі {count} елементів розміщено за {time}, помилок: {misses}. Чудово!",
     "{count} assists": "Допомог: {count}",
     "Storage full. Ranking could not be saved.": "Сховище заповнено. Не вдалося зберегти рейтинг.",
-    "All 198 countries and territories are in place. Keep exploring cultural collections in My World.": "Усі 198 країн і територій на своїх місцях. Продовжуйте відкривати культурні колекції у Моєму світі.",
-    "{area} location": "Розташування: {area}"
+    "All 199 countries and territories are in place. Keep exploring cultural collections in My World.": "Усі 199 країн і територій на своїх місцях. Продовжуйте відкривати культурні колекції у Моєму світі.",
+    "{area} location": "Розташування: {area}",
+    "Choose a country or territory…": "Виберіть країну або територію…",
+    "Geography puzzle available. No cultural collection is available for this territory yet.": "Географічна головоломка доступна. Для цієї території ще немає культурної колекції."
   },
   "vi": {
     "New game": "Trò chơi mới",
@@ -590,8 +632,10 @@
     "All {count} pieces placed in {time} with {misses} misses. Great work!": "Đã đặt tất cả {count} mảnh trong {time}, với {misses} lần sai. Rất tốt!",
     "{count} assists": "{count} lần trợ giúp",
     "Storage full. Ranking could not be saved.": "Bộ nhớ đầy. Không thể lưu thứ hạng.",
-    "All 198 countries and territories are in place. Keep exploring cultural collections in My World.": "Tất cả 198 quốc gia và vùng lãnh thổ đã được đặt đúng chỗ. Tiếp tục khám phá các bộ sưu tập văn hóa trong Thế giới của tôi.",
-    "{area} location": "Vị trí của {area}"
+    "All 199 countries and territories are in place. Keep exploring cultural collections in My World.": "Tất cả 199 quốc gia và vùng lãnh thổ đã được đặt đúng chỗ. Tiếp tục khám phá các bộ sưu tập văn hóa trong Thế giới của tôi.",
+    "{area} location": "Vị trí của {area}",
+    "Choose a country or territory…": "Chọn một quốc gia hoặc vùng lãnh thổ…",
+    "Geography puzzle available. No cultural collection is available for this territory yet.": "Có câu đố địa lý. Vùng lãnh thổ này chưa có bộ sưu tập văn hóa."
   },
   "zh": {
     "New game": "新游戏",
@@ -617,7 +661,9 @@
     "All {count} pieces placed in {time} with {misses} misses. Great work!": "用时{time}，拼完全部{count}块，错误{misses}次。真棒！",
     "{count} assists": "辅助{count}次",
     "Storage full. Ranking could not be saved.": "存储空间已满，无法保存排名。",
-    "All 198 countries and territories are in place. Keep exploring cultural collections in My World.": "198个国家和地区均已就位。在我的世界中继续探索文化藏品。",
-    "{area} location": "{area}的位置"
+    "All 199 countries and territories are in place. Keep exploring cultural collections in My World.": "199个国家和地区均已就位。在我的世界中继续探索文化藏品。",
+    "{area} location": "{area}的位置",
+    "Choose a country or territory…": "选择国家或地区…",
+    "Geography puzzle available. No cultural collection is available for this territory yet.": "地理拼图已开放。该地区暂时还没有文化收藏。"
   }
 }

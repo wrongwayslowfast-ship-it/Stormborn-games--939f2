@@ -10,6 +10,7 @@ on:
       - planet/**
       - scripts/embed-rankings.py
       - scripts/geography-placement.js
+      - scripts/territory_puzzles.py
       - scripts/worlds_i18n.py
       - scripts/worlds_i18n_test.py
       - storage/**
@@ -56,6 +57,10 @@ jobs:
           node rankings/geography-placement-unit-test.cjs
           node rankings/geography-placement-browser-test.cjs /tmp/worlds-web-test.html
           node rankings/geography-placement-browser-test.cjs /tmp/worlds-android-test.html
+          node rankings/geography-anchor-test.cjs /tmp/worlds-web-test.html
+          node rankings/geography-anchor-test.cjs /tmp/worlds-android-test.html
+          node rankings/puerto-rico-browser-test.cjs /tmp/worlds-web-test.html /tmp/worlds-android-test.html
+          node rankings/legacy-geography-test.cjs /tmp/worlds-web-test.html /tmp/worlds-android-test.html
           node rankings/locale-geography-play-test.cjs /tmp/worlds-web-test.html
           node rankings/locale-geography-play-test.cjs /tmp/worlds-android-test.html
           node rankings/polar-tutorial-test.cjs /tmp/worlds-web-test.html
@@ -91,8 +96,8 @@ jobs:
         run: |
           VERSION=$(node -p "require('./release.json').version")
           CODE=$(node -p "require('./release.json').androidVersionCode")
-          test "$VERSION" = '1.4.4'
-          test "$CODE" -gt 134
+          test "$VERSION" = '1.4.5'
+          test "$CODE" = 136
           grep -F "stormborn-worlds-$VERSION" sw.js
           echo "WORLDS_VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "WORLDS_CODE=$CODE" >> "$GITHUB_ENV"
@@ -105,7 +110,7 @@ jobs:
           app=(root/'www/index.html').read_text()
           expected=web.replace('<html lang="en">','<html lang="en" data-worlds-app="android">',1).replace('id="swSaveBadge" hidden','id="swSaveBadge"',1)
           assert app==expected.replace("location.href='/?game=usa'", "location.href='/index.html?game=usa'").replace("location.href='/'", "location.href='/index.html'")
-          assert 'OFFLINE EDITION' not in app and 'v1.4.4 · Works offline' in app
+          assert 'OFFLINE EDITION' not in app and 'v1.4.5 · Works offline' in app
           PY2
           cd /tmp/stormborn-app
           npm init -y
@@ -169,14 +174,44 @@ jobs:
           grep -F "package: name='com.stormborn.worldpuzzles' versionCode='$WORLDS_CODE' versionName='$WORLDS_VERSION'" "$RUNNER_TEMP/apk-badging.txt"
           grep -F "uses-permission: name='android.permission.INTERNET'" "$RUNNER_TEMP/apk-badging.txt"
           unzip -t "$APK" | tail -1
-          cp "$APK" "$RUNNER_TEMP/Stormborn-Worlds-v1.4.4-update.apk"
+          cp "$APK" "$RUNNER_TEMP/Stormborn-Worlds-v1.4.5-update.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: Stormborn-Worlds-v1.4.4-verified-update
-          path: ${{ runner.temp }}/Stormborn-Worlds-v1.4.4-update.apk
+          name: Stormborn-Worlds-v1.4.5-verified-update
+          path: ${{ runner.temp }}/Stormborn-Worlds-v1.4.5-update.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: Stormborn-Worlds-v1.4.4-unsigned-AAB
+          name: Stormborn-Worlds-v1.4.5-unsigned-AAB
           path: /tmp/stormborn-app/android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
+  publish-update:
+    # An APK is released only by a verified main-branch build. Candidate
+    # branches and pull requests never create a public download.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Stormborn-Worlds-v1.4.5-verified-update
+          path: release-apk
+      - name: Publish the verified in-place Android update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test -s release-apk/Stormborn-Worlds-v1.4.5-update.apk
+          sha256sum release-apk/Stormborn-Worlds-v1.4.5-update.apk
+          # Do not overwrite an existing release or signed artifact. A
+          # different existing tag needs explicit review instead.
+          if gh release view v1.4.5 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "A v1.4.5 release already exists; refusing to replace it."
+            exit 1
+          fi
+          gh release create v1.4.5 release-apk/Stormborn-Worlds-v1.4.5-update.apk \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Stormborn Worlds v1.4.5" \
+            --notes "Verified Android test-signature in-place update. Puerto Rico geography and World Builder accessibility repairs; the existing package identity and signing certificate are retained. Install over the existing app; do not uninstall or clear data. No production leaderboard test records are included."

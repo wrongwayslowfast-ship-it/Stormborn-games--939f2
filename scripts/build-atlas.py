@@ -69,6 +69,6 @@ for g in catalog:
     nearby = [r for r in outlines if abs(r[0][0]-c[0])<120 and abs(r[0][1]-c[1])<100]
     b = bounds(p for r in nearby or outlines for p in r)
     atlas[k] = dict(d=path(outlines),c=c,b=b,size=size,iso=iso)
-assert len(atlas)==198
+assert len(atlas)==199
 land = path([r for code in world if code not in used and code!='ATA' for r in project(code)])
 Path('planet/atlas.json').write_text(json.dumps(dict(geometry=atlas,land=land),separators=(',',':')))

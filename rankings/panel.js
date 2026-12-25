@@ -118,7 +118,7 @@
    .filter(p=>p.value!=null).sort((a,b)=>(a.value-b.value)*(SRE.low.has(n)?1:-1)||(a.name<b.name?-1:a.name>b.name?1:0)||(a.tag<b.tag?-1:a.tag>b.tag?1:0))
   text('Rule',SRE.rules[n-1]+'. '+(SRE.low.has(n)?'Lower':'Higher')+' wins.'+(n<=6&&filtered.size>1?' Times adjusted to 10 weighted pieces on Normal. Select one map for actual times.':'')+
    ([28,29,30,32,35].includes(n)?' Compare the first three and latest three of at least six finishes on the same map and difficulty.':''))
-  if(map==='!earth')text('Rule',n===23?'Percentage of the 198 countries placed.':n===19?'Unique countries placed.':'Placement results only. Each country counts as one piece. Difficulty and replay awards do not apply.')
+  if(map==='!earth')text('Rule',n===23?'Percentage of the '+SRE.worldMaps(maps).size+' countries placed.':n===19?'Unique countries placed.':'Placement results only. Each country counts as one piece. Difficulty and replay awards do not apply.')
   const online=scope==='online'
   el('Verify').hidden=!online
   el('Refresh').hidden=!online
@@ -168,7 +168,7 @@
   box.replaceChildren()
   const earth=World.totals()
   row(box,'Stormborn Coins',earth.s.coins.toLocaleString())
-  row(box,'Earth assembled',earth.placed.length+' / 198')
+  row(box,'Earth assembled',earth.placed.length+' / '+SRE.worldMaps(maps).size)
   row(box,'Cultural objects',InventoryLibrary.stats(earth.s).completed)
   row(box,'Maps stamped',all.size+' / '+maps.size)
   row(box,'Tracked finishes',history.length)
@@ -178,10 +178,14 @@
   for(const [category,title] of [[10,'Accuracy'],[37,'Proficiency'],[28,'Improvement · points']]){
    row(box,title,SRE.format(category,SRE.score(category,history,maps)))
   }
+  // The original trophy requirements are permanent; adding Puerto Rico
+  // expands the completion denominator but cannot revoke a legacy trophy.
+  const legacy=typeof STORMBORN_LEGACY_GEOGRAPHY==='undefined'?{maps:[...maps.keys()],world:[...SRE.worldMaps(maps).keys()]}:STORMBORN_LEGACY_GEOGRAPHY
+  const placed=new Set(earth.placed)
   const h=document.createElement('h3');h.textContent='Trophy room';box.append(h)
   for(const [title,n] of [['First stamp',all.size],['Explorer',all.size>=10],['Perfect run',history.some(r=>!r.misses.length)],
     ['Solo navigator',history.some(r=>!r.hints)],['Triple crown',[...all.values()].some(t=>t.length===3)],
-    ['World atlas',all.size===maps.size],['Planet builder',earth.placed.length===198],['Curator',InventoryLibrary.stats(earth.s).placed>0]])row(box,title,n?'🏅 Earned':'Locked')
+    ['World atlas',legacy.maps.every(id=>all.has(id))],['Planet builder',legacy.world.every(id=>placed.has(id))],['Curator',InventoryLibrary.stats(earth.s).placed>0]])row(box,title,n?'🏅 Earned':'Locked')
   for(const [region,ids] of Object.entries(collections)){
    const d=document.createElement('details'),s=document.createElement('summary')
    s.textContent=titles[region]+' · '+ids.filter(id=>all.has(id)).length+'/'+ids.length
@@ -688,10 +692,10 @@
   [/^Place (.+) on the map\.$/,'Place {area} on the map.',['area']],
   [/^Not quite — try another location for (.+)\.$/,'Not quite — try another location for {area}.',['area']],
   [/^Try placing (.+) inside its map location\.$/,'Try placing {area} inside its map location.',['area']],
-  [/^(.+) fits! (\d+) (?:countries(?: and territories)?|federal entities|provinces and (?:cities|territories)|regions|states|pieces) left\.$/,'{area} fits! {count} pieces left.',['area','count']],
+  [/^(.+) fits! (\d+) (?:countries(?: and territories)?|federal entities|provinces and (?:cities|territories)|regions|states|municipios|pieces) left\.$/,'{area} fits! {count} pieces left.',['area','count']],
   [/^The highlighted area is (.+)\.$/,'The highlighted area is {area}.',['area']],
   [/^You completed (.+)!$/,'You completed {area}!',['area']],
-  [/^All (\d+) (?:countries(?: and territories)?|federal entities|provinces and (?:cities|territories)|regions|states|pieces) placed in (\d+:\d{2}) with (\d+) misses\. Great work!$/,'All {count} pieces placed in {time} with {misses} misses. Great work!',['count','time','misses']],
+  [/^All (\d+) (?:countries(?: and territories)?|federal entities|provinces and (?:cities|territories)|regions|states|municipios|pieces) placed in (\d+:\d{2}) with (\d+) misses\. Great work!$/,'All {count} pieces placed in {time} with {misses} misses. Great work!',['count','time','misses']],
   [/^(\d+) assists$/,'{count} assists',['count']],
   [/^Daily · (.+) · (easy|normal|hard) →$/,'Daily · {country} · {difficulty} →',['country','difficulty']],
   [/^(\d+) countries and territories$/,'{count} countries and territories',['count']],

@@ -3,8 +3,9 @@ import json
 import math
 import re
 from pathlib import Path
+from territory_puzzles import insert_territories
 
-page = (Path(__file__).resolve().parents[1] / 'index.html').read_text()
+page = insert_territories((Path(__file__).resolve().parents[1] / 'index.html').read_text())
 links = re.findall(r'href="\?game=([^"]+)"', page)
 assert page.count('id="playUSA"') == 1
 links.append('usa')

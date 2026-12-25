@@ -3,9 +3,9 @@ const Economy=require('./economy.js')
 const {items,art}=vm.runInNewContext(['vietnam','art'].map(n=>fs.readFileSync('planet/'+n+'.js','utf8')).join('\n')+'\n;({items:VietnamPack(),art:postcard})',{Economy})
 const rows=JSON.parse(fs.readFileSync('rankings/catalog.json'))
 const atlas=JSON.parse(fs.readFileSync('planet/atlas.json'))
-assert.equal(Object.keys(atlas.geometry).length,198)
+assert.equal(Object.keys(atlas.geometry).length,199)
 assert.deepEqual(Object.keys(atlas.geometry).sort(),rows.filter(m=>!m.board).map(m=>m.id).sort())
-assert.equal(new Set(Object.values(atlas.geometry).map(m=>m.iso)).size,198)
+assert.equal(new Set(Object.values(atlas.geometry).map(m=>m.iso)).size,199)
 const vn=JSON.parse(fs.readFileSync('index.html','utf8').match(/SGE.register\((\{"id":"vietnam".*?\})\);/)[1])
 assert.equal(items.length,50)
 for(const k of ['art','id','name'])assert.equal(new Set(items.map(i=>i[k])).size,50)
@@ -22,7 +22,7 @@ for(const [k,t] of Economy.config.tiers.entries()){
   assert(!/undefined|NaN/.test(art(item)))
  }
 }
-console.log('Validated 198 unique countries, 50 distinct illustrations, metadata and 5 layouts')
+console.log('Validated 199 unique countries and territories, 50 distinct illustrations, metadata and 5 layouts')
 
 const html=fs.readFileSync('index.html','utf8')
 const usaMarker=html.indexOf("root.SGE.register({id:'usa'")

@@ -101,7 +101,7 @@ const World=(()=>{
   const info=document.createElement('p'),r=s.placed[id]
   info.textContent=(r?'Placed in '+(r.ms/1000).toFixed(1)+'s · '+r.misses.length+' misses · '+r.hints+' assists. ':s.unlocked[id]?'Ready for placement. ':'Finish this country puzzle to unlock it. ')+lines.map(([m,x])=>m+' '+timeText(x.seconds)).join(' · ')
   box.append(info)
-  for(const [label,url] of [['Visit puzzle','?game='+encodeURIComponent(id)],['My World','?planet=my&country='+encodeURIComponent(id)],['Close','']]){
+  for(const [label,url] of [['Visit puzzle','?game='+encodeURIComponent(id)],...(typeof CollectionShelves!=='undefined'&&CollectionShelves.some(m=>m.country===id)?[['My World','?planet=my&country='+encodeURIComponent(id)]]:[]),['Close','']]){
    const b=document.createElement('button');b.textContent=label;b.onclick=()=>url?location.href=url:box.close();box.append(b)
   }
   box.showModal()
@@ -109,9 +109,11 @@ const World=(()=>{
  function afterRender(){
   const {ready,placed}=totals()
   const select=document.getElementById('visitCountry')
-  select.replaceChildren(new Option('Revisit a country…',''))
-  for(const id of placed.sort((a,b)=>names[a].localeCompare(names[b])))select.add(new Option(names[id],id))
-  select.hidden=!placed.length
+  if(select.options.length!==ids.length+1){
+   select.replaceChildren(new Option('Choose a country or territory…',''))
+   for(const id of ids.slice().sort((a,b)=>names[a].localeCompare(names[b])))select.add(new Option(names[id],id))
+  }
+  select.hidden=false
   select.onchange=()=>{if(select.value)card(select.value);select.value=''}
   if(!ready.length&&!session.complete)say('All earned countries placed. Complete another country puzzle to add it here.')
   if(session.complete)say('Your world is complete. Keep building with cultural objects.')

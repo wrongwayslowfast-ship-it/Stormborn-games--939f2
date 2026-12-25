@@ -5,12 +5,13 @@ import re
 import sys
 from pathlib import Path
 from worlds_i18n import load_master, warn_new_candidates
+from territory_puzzles import insert_territories
 
 root = Path(__file__).resolve().parents[1]
 
 
 def compile_game(android=False):
-    s = (root / "index.html").read_text()
+    s = insert_territories((root / "index.html").read_text())
     for message in warn_new_candidates():
         locations = ", ".join(message["locations"])
         missing = ", ".join(message["not_in_json_packs"])
@@ -48,7 +49,10 @@ def compile_game(android=False):
             master, _ = load_master(root / "rankings")
             master_copy = "const STORMBORN_MASTER_LOCALES = " + json.dumps(master, ensure_ascii=True).replace("<", "\\u003c") + ";\n"
             recovery_copy = "const STORMBORN_RECOVERY_LOCALES = " + json.dumps(restore, ensure_ascii=True).replace("<", "\\u003c") + ";\n"
-            content = master_copy + recovery_copy + "const STORMBORN_EXTRA_LOCALES = " + json.dumps(locales, ensure_ascii=True).replace("<", "\\u003c") + ";\n" + content
+            legacy = json.loads((root / "rankings" / "legacy-geography.json").read_text())
+            assert len(legacy["maps"]) == 207 and len(legacy["world"]) == 198
+            legacy_copy = "const STORMBORN_LEGACY_GEOGRAPHY = " + json.dumps(legacy, separators=(',', ':')) + ";\n"
+            content = master_copy + recovery_copy + legacy_copy + "const STORMBORN_EXTRA_LOCALES = " + json.dumps(locales, ensure_ascii=True).replace("<", "\\u003c") + ";\n" + content
         tag = {"css": "style", "js": "script"}.get(name.split(".")[-1])
         if tag:
             content = f"<{tag}>\n{content}</{tag}>"
@@ -59,6 +63,17 @@ def compile_game(android=False):
         tag = "style" if name.endswith(".css") else "script"
         attrs = ' type="application/json" id="atlas-data"' if name.endswith(".json") else ""
         inject(name, "planet", f"<{tag}{attrs}>\n{content}</{tag}>")
+
+    # Segmented inventory needs the permanent collection address table during
+    # World Builder's initial render, not only after the home UI loads. Existing
+    # players with purchased pieces otherwise hit CollectionShelves before its
+    # definition. Move the unchanged catalog before InventoryLibrary/World.
+    collection_start = s.index("<!-- planet:global-collections.js -->")
+    collection_end = s.index("<!-- /planet -->", collection_start) + len("<!-- /planet -->")
+    collection_block = s[collection_start:collection_end]
+    s = s[:collection_start] + s[collection_end:]
+    library_start = s.index("<!-- planet:library.js -->")
+    s = s[:library_start] + collection_block + s[library_start:]
 
     version = json.loads((root / "release.json").read_text())["version"]
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
@@ -85,11 +100,18 @@ map.addEventListener('touchstart',e=>{
  if(e.touches.length>1)placementMultiTouch=true;
 },{capture:true,passive:true});
 map.addEventListener('touchend',e=>{
- if(placementMultiTouch||!session.selected||suppressClick||!touchNav||touchNav.moved||touchNav.n!==1||e.touches.length||e.changedTouches.length!==1)return;
+ if(placementMultiTouch||(!session.selected&&!building)||suppressClick||!touchNav||touchNav.moved||touchNav.n!==1||e.touches.length||e.changedTouches.length!==1)return;
  const t=e.changedTouches[0];
  if(Math.hypot(t.clientX-touchNav.x,t.clientY-touchNav.y)>5)return;
  // Chromium may retarget a near-ocean tap to an adjacent SVG path. The exact
  // screen coordinate preserves neighboring geography and hard-mode accuracy.
+ if(!session.selected){
+  if(e.target.closest?.('#objectLayer'))return;
+  const country=worldCountryAt(t.clientX,t.clientY);
+  e.preventDefault();blockMapClickUntil=Date.now()+350;
+  if(country)World.card(country);
+  return;
+ }
  const target=targetAt(t.clientX,t.clientY);
  e.preventDefault();blockMapClickUntil=Date.now()+350;
  if(target)place(target);
