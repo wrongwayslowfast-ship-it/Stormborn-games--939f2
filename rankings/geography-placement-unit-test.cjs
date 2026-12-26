@@ -27,3 +27,11 @@ const fallback=vm.runInNewContext(source+'\nselectedNear',{session,paths:{HI:p},
 assert(fallback(18.5,20.5),'Conservative old WebView fallback')
 assert(!fallback(50,20.5),'Fallback remains bounded')
 console.log('PASS geography hit tests: tiny island, 18px/9px radius, zoom, placed/unplaced neighbor, hard mode, completed selection, outside map')
+
+// Multipart anchor eligibility: union bbox is huge; anchored component is tiny.
+const componentSize=vm.runInNewContext(source+'\nanchorTargetSize')
+const multipart={b:[0,0,100,100],c:[10.5,10.5],d:'M10,10L11,10L11,11L10,11ZM80,80L100,80L100,100L80,100Z'}
+assert.equal(componentSize(multipart),1)
+assert.equal(componentSize({b:[0,0,100,100],c:[10,10],d:'M0,0L100,0L100,100L0,100Z'}),100)
+assert.equal(componentSize({b:[0,0,100,100],c:[10,10],d:'M0,0C20,0,20,20,0,20Z'}),100,'Unknown SVG geometry remains unchanged')
+console.log('PASS tiny anchor component sizing independent of disconnected geometry bounding box')

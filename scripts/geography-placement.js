@@ -1,3 +1,30 @@
+// Multi-part territories can span hundreds of map units while their actual
+// placement anchor lies in a tiny enclave. Size the existing hint marker by
+// the *anchor-containing* polygon, not the bounding box of all disconnected land.
+const anchorTargetSizes=new WeakMap()
+function anchorTargetSize(g){
+ if(!g)return Infinity;
+ if(anchorTargetSizes.has(g))return anchorTargetSizes.get(g);
+ const baseline=g.size??Math.min(g.b[2],g.b[3]);let result=baseline;
+ if(Array.isArray(g.c)&&g.c.length===2&&typeof g.d==='string'){
+  const [cx,cy]=g.c;
+  // Our generated geography consists of simple absolute M/L/Z rings. If
+  // an imported geometry uses other SVG commands, retain the legacy size.
+  if(!/[^MLZ0-9.,+eE\s-]/.test(g.d))for(const match of g.d.matchAll(/M([^M]*?)Z/g)){
+   const nums=match[1].match(/-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/g)?.map(Number)??[];
+   if(nums.length<6||nums.length%2||nums.some(n=>!Number.isFinite(n)))continue;
+   let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity,inside=false;
+   for(let i=0,j=nums.length-2;i<nums.length;j=i,i+=2){
+    const x=nums[i],y=nums[i+1],xx=nums[j],yy=nums[j+1];
+    x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+    if((y>cy)!==(yy>cy)&&cx<(xx-x)*(cy-y)/(yy-y)+x)inside=!inside;
+   }
+   if(inside&&x1>x0&&y1>y0)result=Math.min(result,x1-x0,y1-y0);
+  }
+ }
+ anchorTargetSizes.set(g,result);return result;
+}
+
 // Selected piece touch assistance. All hit distances are in screen CSS pixels,
 // so the same tolerance works on the website and in the Android WebView.
 const placementPaths = new WeakMap();

@@ -73,6 +73,27 @@ assert(file,'Pass the compiled HTML path')
   await touch('touchMove',[[cx+35,cy+20,1]])
   await touch('touchEnd',[])
   assert.deepEqual(await page.evaluate(()=>({count:session.placed.size,miss:document.getElementById('miss').textContent})),before,'Pan/pinch never place or count a miss')
+  // Real user's Puducherry reproduction: 35 India regions already placed,
+  // detached territory remains (huge aggregate bbox, tiny anchor component).
+  await page.goto('http://localhost:4168/?game=india')
+  await page.selectOption('#mode','easy')
+  const prep=await page.evaluate(()=>{
+   const id=Object.keys(names).find(k=>names[k]==='Puducherry');
+   for(const other of ids.filter(k=>k!==id)){setSelected(other);place(other)}
+   return {id,placed:session.placed.size,oldSize:Math.min(...geometry[id].b.slice(2)),component:anchorTargetSize(geometry[id])}
+  })
+  assert.equal(prep.placed,35);assert(prep.oldSize>=45&&prep.component<4)
+  await page.locator('.piece[data-id="'+prep.id+'"]').tap()
+  await page.locator('#focus').tap()
+  await page.locator('#map').scrollIntoViewIfNeeded()
+  const puducherry=page.locator('#microstateTarget');assert(await puducherry.isVisible(),'Puducherry hint marker must be visible')
+  const target=await puducherry.boundingBox();assert(target&&target.width>=40&&target.height>=40)
+  const previousMisses=await page.locator('#miss').innerText()
+  await page.touchscreen.tap(target.x+target.width/2,target.y+target.height/2)
+  assert.equal(await page.locator('#count').innerText(),'36/36');assert.equal(await page.locator('#miss').innerText(),previousMisses)
+  assert(await page.locator('#win').isVisible(),'Last India piece completes puzzle')
+  await page.reload();assert.equal(await page.locator('#count').innerText(),'36/36','Completion saved after reload')
+  console.log('PASS India 35/36 Puducherry hint becomes touch-sized, completes, and saves')
   assert.deepEqual(errors,[])
   console.log('PASS mobile expanded touch targets for Hawaii and Rhode Island; no misses; reload retains placement')
  }finally{await browser.close()}

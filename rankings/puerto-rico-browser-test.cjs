@@ -40,7 +40,7 @@ const islands=countries.filter(x=>x.region==='caribbean').map(x=>x.id)
   assert.equal(old.coins,230);assert.deepEqual(old.earned,['usa']);assert.deepEqual(old.placed,['usa']);assert(Object.keys(old.items).length)
   // Same origin and persistent player, only replace the bundled site/app bytes.
   html=fs.readFileSync(files[i]);await goto('?game=singapore&upgrade=1')
-  assert(await p.evaluate(()=>[...document.querySelectorAll('span.brand')].some(x=>x.textContent.includes('v1.4.7 · Works offline'))))
+  assert(await p.evaluate(()=>[...document.querySelectorAll('span.brand')].some(x=>x.textContent.includes('v1.4.8 · Works offline'))))
   assert.equal(await p.locator('#count').innerText(),'1/5','Unfinished old puzzle survives candidate upgrade')
   await goto('?game=world&upgrade=1')
   assert.deepEqual(await snapshot(),old,'Old v1.4.4 progress survives candidate upgrade')

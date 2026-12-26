@@ -146,6 +146,15 @@ map.addEventListener('wheel',e=>"""
     if old not in s:
         raise ValueError("Geography tray anchor missing")
     s = s.replace(old, "const pad=Math.max(.01,Math.min(b[2],b[3])*.06);", 1)
+    # Multipart pieces can have a large total bounding box yet a tiny actual
+    # anchor, e.g. India/Puducherry. Use the anchored ring for marker and auto zoom.
+    for source, replacement in [
+        ("const size=geometry[id].size ?? Math.min(b[2],b[3]);", "const size=anchorTargetSize(geometry[id]);"),
+        ("(geometry[id].size??Math.min(geometry[id].b[2],geometry[id].b[3]))<45", "anchorTargetSize(geometry[id])<45"),
+    ]:
+        if s.count(source) != 1:
+            raise ValueError("Geography anchor component size hook missing or duplicated")
+        s = s.replace(source, replacement, 1)
     # The existing microstate marker can be visually transparent but still
     # intercept taps on adjacent geography. Make hidden markers noninteractive.
     old = "marker.style.opacity=session.mode==='easy'||hintId===id||Math.max(b[2],b[3])<=12?'1':'0';"
