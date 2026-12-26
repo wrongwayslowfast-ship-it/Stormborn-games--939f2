@@ -148,7 +148,8 @@ const World=(()=>{
    const results=menu.filter(row=>tokens.every(t=>normalize([...row.terms,...row.terms.map(v=>window.StormbornTranslate?.(v)||v)].join(' ')).includes(t)))
    select.replaceChildren(new Option('Choose a country or territory…',''))
    for(const row of results)select.add(new Option(row.title,row.value))
-   count.textContent=results.length+' matching areas'
+   const independent=results.filter(row=>!row.route).length
+   count.textContent='Matches: '+results.length+' · Independent placements: '+independent+' · Linked subareas: '+(results.length-independent)
   }
   input.oninput=filter
   input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(select.options.length===2){select.selectedIndex=1;select.dispatchEvent(new Event('change'))}else select.focus()}}

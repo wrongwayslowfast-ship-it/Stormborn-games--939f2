@@ -34,7 +34,8 @@
     "Select for placement": "اختر للوضع",
     "Your geography areas": "مناطقك الجغرافية",
     "Geography areas placed": "المناطق الجغرافية الموضوعة",
-    "{count} matching areas": "{count} مناطق مطابقة"
+    "{count} matching areas": "{count} مناطق مطابقة",
+    "Matches: {count} · Independent placements: {independent} · Linked subareas: {linked}": "{count} نتيجة · {independent} موضعًا مستقلًا · {linked} منطقة فرعية مرتبطة"
   },
   "bn": {
     "New game": "নতুন খেলা",
@@ -71,7 +72,8 @@
     "Select for placement": "স্থাপনের জন্য বেছে নিন",
     "Your geography areas": "আপনার ভৌগোলিক এলাকা",
     "Geography areas placed": "স্থাপিত ভৌগোলিক এলাকা",
-    "{count} matching areas": "{count}টি মিলে যাওয়া এলাকা"
+    "{count} matching areas": "{count}টি মিলে যাওয়া এলাকা",
+    "Matches: {count} · Independent placements: {independent} · Linked subareas: {linked}": "{count}টি ফল · {independent}টি স্বতন্ত্র স্থাপন · {linked}টি সংযুক্ত উপ-অঞ্চল"
   },
   "de": {
     "New game": "Neues Spiel",
@@ -108,7 +110,8 @@
     "Select for placement": "Zum Platzieren auswählen",
     "Your geography areas": "Deine Geografiegebiete",
     "Geography areas placed": "Platzierte Geografiegebiete",
-    "{count} matching areas": "{count} passende Gebiete"
+    "{count} matching areas": "{count} passende Gebiete",
+    "Matches: {count} · Independent placements: {independent} · Linked subareas: {linked}": "{count} Treffer · {independent} eigenständige Platzierungen · {linked} verknüpfte Teilgebiete"
   },
   "es": {
     "New game": "Nueva partida",
@@ -145,7 +148,8 @@
     "Select for placement": "Seleccionar para colocar",
     "Your geography areas": "Tus áreas geográficas",
     "Geography areas placed": "Áreas geográficas colocadas",
-    "{count} matching areas": "{count} áreas coincidentes"
+    "{count} matching areas": "{count} áreas coincidentes",
+    "Matches: {count} · Independent placements: {independent} · Linked subareas: {linked}": "{count} resultados · {independent} colocaciones independientes · {linked} subáreas vinculadas"
   },
   "fa": {
     "New game": "بازی جدید",
@@ -182,7 +186,8 @@
     "Select for placement": "انتخاب برای جانمایی",
     "Your geography areas": "مناطق جغرافیایی شما",
     "Geography areas placed": "مناطق جغرافیایی جانمایی شده",
-    "{count} matching areas": "{count} منطقه مطابق"
+    "{count} matching areas": "{count} منطقه مطابق",
+    "Matches: {count} · Independent placements: {independent} · Linked subareas: {linked}": "{count} نتیجه · {independent} جای‌گذاری مستقل · {linked} زیرناحیهٔ پیوسته"
   },
   "fil": {
     "New game": "Bagong laro",
@@ -219,7 +224,8 @@
     "Select for placement": "Piliin upang ilagay",
     "Your geography areas": "Mga lugar mo sa mapa",
     "Geography areas placed": "Mga lugar na nailagay",
-    "{count} matching areas": "{count} katugmang lugar"
+    "{count} matching areas": "{count} katugmang lugar",
+    "Matches: {count} · Independent placements: {independent} · Linked subareas: {linked}": "{count} tugma · {independent} hiwalay na paglalagay · {linked} kaugnay na subrehiyon"
   },
   "fr": {
     "New game": "Nouvelle partie",
@@ -256,7 +262,8 @@
     "Select for placement": "Sélectionner pour placer",
     "Your geography areas": "Vos zones géographiques",
     "Geography areas placed": "Zones géographiques placées",
-    "{count} matching areas": "{count} zones correspondantes"
+    "{count} matching areas": "{count} zones correspondantes",
+    "Matches: {count} · Independent placements: {independent} · Linked subareas: {linked}": "{count} résultats · {independent} placements indépendants · {linked} sous-régions associées"
   },
   "he": {
     "New game": "משחק חדש",
@@ -293,7 +300,8 @@
     "Select for placement": "בחירה להצבה",
     "Your geography areas": "האזורים הגאוגרפיים שלכם",
     "Geography areas placed": "אזורים גאוגרפיים שהוצבו",
-    "{count} matching areas": "{count} אזורים תואמים"
+    "{count} matching areas": "{count} אזורים תואמים",
+    "Matches: {count} · Independent placements: {independent} · Linked subareas: {linked}": "{count} תוצאות · {independent} מיקומים עצמאיים · {linked} אזורי משנה מקושרים"
   },
   "hi": {
     "New game": "नया खेल",
@@ -330,7 +338,8 @@
     "Select for placement": "रखने के लिए चुनें",
     "Your geography areas": "आपके भौगोलिक क्षेत्र",
     "Geography areas placed": "रखे गए भौगोलिक क्षेत्र",
-    "{count} matching areas": "{count} मेल खाते क्षेत्र"
+    "{count} matching areas": "{count} मेल खाते क्षेत्र",
+    "Matches: {count} · Independent placements: {independent} · Linked subareas: {linked}": "{count} परिणाम · {independent} स्वतंत्र स्थान · {linked} जुड़े उपक्षेत्र"
   },
   "id": {
     "New game": "Permainan baru",
@@ -367,7 +376,8 @@
     "Select for placement": "Pilih untuk ditempatkan",
     "Your geography areas": "Wilayah geografis Anda",
     "Geography areas placed": "Wilayah geografis yang ditempatkan",
-    "{count} matching areas": "{count} wilayah cocok"
+    "{count} matching areas": "{count} wilayah cocok",
+    "Matches: {count} · Independent placements: {independent} · Linked subareas: {linked}": "{count} hasil · {independent} penempatan mandiri · {linked} subwilayah tertaut"
   },
   "it": {
     "New game": "Nuova partita",
@@ -404,7 +414,8 @@
     "Select for placement": "Seleziona per posizionare",
     "Your geography areas": "Le tue aree geografiche",
     "Geography areas placed": "Aree geografiche posizionate",
-    "{count} matching areas": "{count} aree corrispondenti"
+    "{count} matching areas": "{count} aree corrispondenti",
+    "Matches: {count} · Independent placements: {independent} · Linked subareas: {linked}": "{count} risultati · {independent} posizionamenti indipendenti · {linked} sottoaree collegate"
   },
   "ja": {
     "New game": "新しいゲーム",
@@ -441,7 +452,8 @@
     "Select for placement": "配置するエリアを選択",
     "Your geography areas": "あなたの地理エリア",
     "Geography areas placed": "配置済みの地理エリア",
-    "{count} matching areas": "一致するエリア {count} 件"
+    "{count} matching areas": "一致するエリア {count} 件",
+    "Matches: {count} · Independent placements: {independent} · Linked subareas: {linked}": "{count} 件 · 独立配置 {independent} 件 · 関連地域 {linked} 件"
   },
   "ko": {
     "New game": "새 게임",
@@ -478,7 +490,8 @@
     "Select for placement": "배치할 영역 선택",
     "Your geography areas": "내 지리 영역",
     "Geography areas placed": "배치한 지리 영역",
-    "{count} matching areas": "일치하는 영역 {count}개"
+    "{count} matching areas": "일치하는 영역 {count}개",
+    "Matches: {count} · Independent placements: {independent} · Linked subareas: {linked}": "검색 결과 {count}개 · 독립 배치 {independent}개 · 연결된 하위 지역 {linked}개"
   },
   "nl": {
     "New game": "Nieuw spel",
@@ -515,7 +528,8 @@
     "Select for placement": "Selecteer om te plaatsen",
     "Your geography areas": "Je geografische gebieden",
     "Geography areas placed": "Geplaatste geografische gebieden",
-    "{count} matching areas": "{count} passende gebieden"
+    "{count} matching areas": "{count} passende gebieden",
+    "Matches: {count} · Independent placements: {independent} · Linked subareas: {linked}": "{count} resultaten · {independent} zelfstandige plaatsingen · {linked} gekoppelde deelgebieden"
   },
   "pl": {
     "New game": "Nowa gra",
@@ -552,7 +566,8 @@
     "Select for placement": "Wybierz do umieszczenia",
     "Your geography areas": "Twoje obszary geograficzne",
     "Geography areas placed": "Umieszczone obszary geograficzne",
-    "{count} matching areas": "{count} pasujących obszarów"
+    "{count} matching areas": "{count} pasujących obszarów",
+    "Matches: {count} · Independent placements: {independent} · Linked subareas: {linked}": "{count} wyników · {independent} samodzielnych umieszczeń · {linked} powiązanych podobszarów"
   },
   "pt": {
     "New game": "Novo jogo",
@@ -589,7 +604,8 @@
     "Select for placement": "Selecionar para colocar",
     "Your geography areas": "Suas áreas geográficas",
     "Geography areas placed": "Áreas geográficas colocadas",
-    "{count} matching areas": "{count} áreas correspondentes"
+    "{count} matching areas": "{count} áreas correspondentes",
+    "Matches: {count} · Independent placements: {independent} · Linked subareas: {linked}": "{count} resultados · {independent} colocações independentes · {linked} subáreas vinculadas"
   },
   "ru": {
     "New game": "Новая игра",
@@ -626,7 +642,8 @@
     "Select for placement": "Выбрать для размещения",
     "Your geography areas": "Ваши географические области",
     "Geography areas placed": "Размещённые географические области",
-    "{count} matching areas": "Подходящих областей: {count}"
+    "{count} matching areas": "Подходящих областей: {count}",
+    "Matches: {count} · Independent placements: {independent} · Linked subareas: {linked}": "{count} результатов · {independent} самостоятельных размещений · {linked} связанных областей"
   },
   "sw": {
     "New game": "Mchezo mpya",
@@ -663,7 +680,8 @@
     "Select for placement": "Chagua ili kuweka",
     "Your geography areas": "Maeneo yako ya kijiografia",
     "Geography areas placed": "Maeneo yaliyowekwa",
-    "{count} matching areas": "Maeneo {count} yanayolingana"
+    "{count} matching areas": "Maeneo {count} yanayolingana",
+    "Matches: {count} · Independent placements: {independent} · Linked subareas: {linked}": "Matokeo {count} · maeneo {independent} ya kujitegemea · maeneo madogo {linked} yaliyounganishwa"
   },
   "th": {
     "New game": "เกมใหม่",
@@ -700,7 +718,8 @@
     "Select for placement": "เลือกเพื่อวาง",
     "Your geography areas": "พื้นที่ทางภูมิศาสตร์ของคุณ",
     "Geography areas placed": "พื้นที่ทางภูมิศาสตร์ที่วางแล้ว",
-    "{count} matching areas": "พบ {count} พื้นที่"
+    "{count} matching areas": "พบ {count} พื้นที่",
+    "Matches: {count} · Independent placements: {independent} · Linked subareas: {linked}": "{count} ผลลัพธ์ · {independent} พื้นที่จัดวางแยก · {linked} พื้นที่ย่อยที่เชื่อมโยง"
   },
   "tr": {
     "New game": "Yeni oyun",
@@ -737,7 +756,8 @@
     "Select for placement": "Yerleştirmek için seç",
     "Your geography areas": "Coğrafi alanların",
     "Geography areas placed": "Yerleştirilen coğrafi alanlar",
-    "{count} matching areas": "{count} eşleşen alan"
+    "{count} matching areas": "{count} eşleşen alan",
+    "Matches: {count} · Independent placements: {independent} · Linked subareas: {linked}": "{count} sonuç · {independent} bağımsız yerleştirme · {linked} bağlantılı alt bölge"
   },
   "uk": {
     "New game": "Нова гра",
@@ -774,7 +794,8 @@
     "Select for placement": "Вибрати для розміщення",
     "Your geography areas": "Ваші географічні області",
     "Geography areas placed": "Розміщені географічні області",
-    "{count} matching areas": "Знайдено областей: {count}"
+    "{count} matching areas": "Знайдено областей: {count}",
+    "Matches: {count} · Independent placements: {independent} · Linked subareas: {linked}": "{count} результатів · {independent} самостійних розміщень · {linked} пов’язаних підрегіонів"
   },
   "vi": {
     "New game": "Trò chơi mới",
@@ -811,7 +832,8 @@
     "Select for placement": "Chọn để đặt",
     "Your geography areas": "Các khu vực địa lý của bạn",
     "Geography areas placed": "Các khu vực địa lý đã đặt",
-    "{count} matching areas": "{count} khu vực phù hợp"
+    "{count} matching areas": "{count} khu vực phù hợp",
+    "Matches: {count} · Independent placements: {independent} · Linked subareas: {linked}": "{count} kết quả · {independent} vùng đặt độc lập · {linked} tiểu vùng liên kết"
   },
   "zh": {
     "New game": "新游戏",
@@ -848,6 +870,7 @@
     "Select for placement": "选择以放置",
     "Your geography areas": "您的地理区域",
     "Geography areas placed": "已放置的地理区域",
-    "{count} matching areas": "{count} 个匹配区域"
+    "{count} matching areas": "{count} 个匹配区域",
+    "Matches: {count} · Independent placements: {independent} · Linked subareas: {linked}": "{count} 个结果 · {independent} 个独立放置区域 · {linked} 个关联子区域"
   }
 }

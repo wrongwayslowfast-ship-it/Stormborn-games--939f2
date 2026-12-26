@@ -699,6 +699,7 @@
   [/^All (\d+) (?:countries(?: and territories)?|federal entities|provinces and (?:cities|territories)|regions|states|municipios|land outlines|geography areas|pieces) placed in (\d+:\d{2}) with (\d+) misses\. Great work!$/,'All {count} pieces placed in {time} with {misses} misses. Great work!',['count','time','misses']],
   [/^(\d+) assists$/,'{count} assists',['count']],
   [/^(\d+) matching areas$/,'{count} matching areas',['count']],
+  [/^Matches: (\d+) · Independent placements: (\d+) · Linked subareas: (\d+)$/,'Matches: {count} · Independent placements: {independent} · Linked subareas: {linked}',['count','independent','linked']],
   [/^Daily · (.+) · (easy|normal|hard) →$/,'Daily · {country} · {difficulty} →',['country','difficulty']],
   [/^(\d+) countries and territories$/,'{count} countries and territories',['count']],
   [/^Finish another geography puzzle for ([\d,.]+) coins\.$/,'Finish another geography puzzle for {coins} coins.',['coins']],

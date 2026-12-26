@@ -41,11 +41,11 @@ const plain=value=>value.replace(/[\u2066-\u2069]/g,'')
    assert.equal(await p.locator('#mode').inputValue(),'easy')
    assert.match(await p.locator('#count').innerText(),/^1\//)
    const feedback=await p.evaluate(()=>{
-    const raw=['Try placing Hawaii inside its map location.','Could not save. Check available storage and try again.','All 50 states placed in 2:10 with 3 misses. Great work! 4 assists · 130.000s Storage full. Ranking could not be saved.']
+    const raw=['Try placing Hawaii inside its map location.','Matches: 269 · Independent placements: 237 · Linked subareas: 32','Could not save. Check available storage and try again.','All 50 states placed in 2:10 with 3 misses. Great work! 4 assists · 130.000s Storage full. Ranking could not be saved.']
     return raw.map(s=>({s,t:window.StormbornTranslate(s)}))
    })
    for(const {s,t} of feedback)if(code!=='en')assert.notEqual(t,s,code+': '+s)
-   assert.match(plain(feedback[2].t),/50/);assert.match(plain(feedback[2].t),/2:10/);assert.match(plain(feedback[2].t),/130\.000/)
+   assert.match(plain(feedback[3].t),/50/);assert.match(plain(feedback[3].t),/2:10/);assert.match(plain(feedback[3].t),/130\.000/)
    const label=await p.evaluate(()=>paths[ids[1]].getAttribute('aria-label'))
    if(code!=='en')assert.notEqual(label,await p.evaluate(()=>names[ids[1]]+' location'),code+': map accessibility')
    if(code!=='en')assert.notEqual(await p.title(),'United States Puzzle · Stormborn',code+': puzzle title')
