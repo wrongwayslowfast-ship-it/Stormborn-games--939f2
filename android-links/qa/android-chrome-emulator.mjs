@@ -63,7 +63,7 @@ const approvalMode=process.env.WORLDS_QA_BROWSER_APPROVAL==='1'
 try{
  assert.equal(shell('getprop','ro.kernel.qemu'),'1','Not running in an Android emulator')
  const version=shell('dumpsys','package',app).match(/versionName=([^\s]+)/)?.[1]
- assert.equal(version,approvalMode?'1.4.0':'1.3.0')
+ assert.equal(version,approvalMode?'1.4.6':'1.3.0')
  console.log('Installed retained-signature APK v'+version+' on Android emulator')
  shell('pm','verify-app-links','--re-verify',app)
  console.log('Association state:',shell('pm','get-app-links',app).split('\n').filter(l=>l.includes('stormborngames.netlify.app')).join(' ').trim())
@@ -160,7 +160,7 @@ try{
    World.totals().s.coins===1500 && World.totals().placed.length===5 &&
    [CollectionShelves.length,...['greenland','arctic','antarctica'].map(id=>Object.keys(SGE.get(id).names).length)]
   `),60000)
-  assert.deepEqual(counts,[200,6,8,8])
+  assert.deepEqual(counts,[239,6,8,8])
   console.log('Bundled Android WebView registered all collections and three new boards.')
  }
  console.log(approvalMode?'PASS: signed app opened Android Chrome, received the existing browser save on return, and restored 1,500 coins and 5 countries without a code.':'PASS: actual Android Chrome tap → signed Android app → restore preview → 1,500 coins and 5 countries loaded.')
